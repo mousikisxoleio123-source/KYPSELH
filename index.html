@@ -913,6 +913,125 @@
       margin-top: 1.2rem;
     }
 
+    /* Πλαίσιο Κλειδώματος Εισόδου (Passcode Gate) */
+    .auth-gate-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      transition: opacity 0.25s ease;
+    }
+
+    .auth-gate-backdrop.unlocked {
+      display: none;
+    }
+
+    .auth-gate-box {
+      background: var(--surface-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem 1.85rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+
+    .auth-gate-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 0.95rem;
+      border-radius: 14px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+
+    .auth-gate-box h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-gate-box p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-gate-input {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 11px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: center;
+      font-family: inherit;
+      background: var(--bg-color);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-gate-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .auth-gate-error {
+      display: none;
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    .auth-gate-error.show {
+      display: block;
+    }
+
+    .auth-gate-submit {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.76rem 1rem;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .auth-gate-submit:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    @keyframes authShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .auth-gate-box.shake {
+      animation: authShake 0.32s ease;
+    }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -1016,6 +1135,28 @@
   </style>
 </head>
 <body>
+
+  <!-- Πλαίσιο Εισαγωγής Κωδικού Πρόσβασης -->
+  <div class="auth-gate-backdrop" id="auth-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="auth-gate-box" id="auth-gate-box">
+      <div class="auth-gate-icon" aria-hidden="true">🔒</div>
+      <h2 id="auth-gate-title">Πρόσβαση στην Εφαρμογή</h2>
+      <p>Πληκτρολογήστε τον κωδικό πρόσβασης για να συνεχίσετε.</p>
+      <form id="auth-gate-form" onsubmit="verifyAppPasscode(event)">
+        <input
+          type="password"
+          id="auth-gate-input"
+          class="auth-gate-input"
+          placeholder="Κωδικός πρόσβασης"
+          autocomplete="current-password"
+          required
+          autofocus
+        />
+        <div class="auth-gate-error" id="auth-gate-error">Λάθος κωδικός πρόσβασης. Δοκιμάστε ξανά.</div>
+        <button type="submit" class="auth-gate-submit">Είσοδος</button>
+      </form>
+    </div>
+  </div>
 
   <a class="brand-logo-corner" href="index.html" title="Αρχική σελίδα">
     <img src="logoy.png" alt="Λογότυπο εφαρμογής" />
@@ -1168,6 +1309,60 @@
   </footer>
 
   <script>
+    /* Διαχείριση προσωρινού κωδικού πρόσβασης (έτοιμο για μελλοντική παραμετροποίηση από τον χρήστη) */
+    const DEFAULT_APP_PASSCODE = "a1973b";
+    const AUTH_SESSION_STORAGE_KEY = "kypseli_auth_unlocked_v1";
+
+    function getActiveAppPasscode() {
+      return DEFAULT_APP_PASSCODE;
+    }
+
+    function initAppPasscodeGate() {
+      const backdrop = document.getElementById("auth-gate-backdrop");
+      const inputEl = document.getElementById("auth-gate-input");
+      if (!backdrop) return;
+
+      try {
+        if (sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) === "1") {
+          backdrop.classList.add("unlocked");
+          return;
+        }
+      } catch (e) {}
+
+      if (inputEl) {
+        setTimeout(() => inputEl.focus(), 60);
+      }
+    }
+
+    function verifyAppPasscode(event) {
+      if (event) event.preventDefault();
+      const backdrop = document.getElementById("auth-gate-backdrop");
+      const box = document.getElementById("auth-gate-box");
+      const inputEl = document.getElementById("auth-gate-input");
+      const errorEl = document.getElementById("auth-gate-error");
+      if (!inputEl || !backdrop) return;
+
+      const entered = inputEl.value.trim();
+      if (entered === getActiveAppPasscode()) {
+        try {
+          sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, "1");
+        } catch (e) {}
+        if (errorEl) errorEl.classList.remove("show");
+        backdrop.classList.add("unlocked");
+      } else {
+        if (errorEl) errorEl.classList.add("show");
+        inputEl.value = "";
+        inputEl.focus();
+        if (box) {
+          box.classList.remove("shake");
+          void box.offsetWidth;
+          box.classList.add("shake");
+        }
+      }
+    }
+
+    initAppPasscodeGate();
+
     const THEME_STORAGE_KEY = "kypseli_theme_mode_v1";
 
     function syncThemeToggleButton() {
