@@ -116,7 +116,6 @@
       padding-left: 215px;
     }
 
-    /* Κινούμενο λογότυπο */
     #kypseli-animated-brand-logo {
       position: fixed;
       top: 84px;
@@ -144,29 +143,18 @@
     }
 
     @keyframes logoApproachAndSettle {
-      0% {
-        opacity: 0;
-        transform: translate(20px, -14px) scale(0.28);
-      }
-      65% {
-        opacity: 1;
-        transform: translate(0, 14px) scale(1.06);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(0, 6px) scale(1);
-      }
+      0% { opacity: 0; transform: translate(20px, -14px) scale(0.28); }
+      65% { opacity: 1; transform: translate(0, 14px) scale(1.06); }
+      100% { opacity: 1; transform: translate(0, 6px) scale(1); }
     }
 
-    /* 3D Κυψέλες Κουμπιών */
     .hex-wrap {
       display: inline-flex;
       align-items: center;
       gap: 0.42rem;
     }
 
-    .icon-sq-btn,
-    .icon-pill-btn {
+    .icon-sq-btn {
       position: relative;
       width: 54px;
       height: 54px;
@@ -186,27 +174,13 @@
               drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
     }
 
-    .hex-wrap > :nth-child(odd) {
-      transform: rotate(-4deg);
-    }
+    .hex-wrap > :nth-child(odd) { transform: rotate(-4deg); }
+    .hex-wrap > :nth-child(even) { transform: rotate(4deg); }
+    .hex-wrap > :nth-child(odd):hover { transform: translateY(-3px) rotate(-7deg) scale(1.08); }
+    .hex-wrap > :nth-child(even):hover { transform: translateY(-3px) rotate(7deg) scale(1.08); }
 
-    .hex-wrap > :nth-child(even) {
-      transform: rotate(4deg);
-    }
-
-    .hex-wrap > :nth-child(odd):hover {
-      transform: translateY(-3px) rotate(-7deg) scale(1.08);
-    }
-
-    .hex-wrap > :nth-child(even):hover {
-      transform: translateY(-3px) rotate(7deg) scale(1.08);
-    }
-
-    .icon-sq-btn:active,
-    .icon-pill-btn:active {
+    .icon-sq-btn:active {
       transform: translateY(2px) scale(0.95);
-      filter: drop-shadow(0 1px 0 var(--hex-shadow, rgba(15, 23, 42, 0.28)))
-              drop-shadow(0 3px 6px rgba(15, 23, 42, 0.15));
     }
 
     .hex-frame {
@@ -243,90 +217,31 @@
       width: 20px;
       height: 20px;
       display: block;
-      filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
-    }
-
-    .icon-pill-btn svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
     }
 
     .btn-home-sq {
-      --hex-top: #7cc4fa;
-      --hex-bottom: #3b82f6;
-      --hex-rim-light: #bfdbfe;
-      --hex-rim-dark: #1d4ed8;
-      --hex-shadow: #1e3a8a;
-      --hex-color: #1e293b;
+      --hex-top: #7cc4fa; --hex-bottom: #3b82f6; --hex-rim-light: #bfdbfe; --hex-rim-dark: #1d4ed8; --hex-shadow: #1e3a8a; --hex-color: #1e293b;
     }
-
     .btn-sb-sq {
-      --hex-top: #94a3b8;
-      --hex-bottom: #475569;
-      --hex-rim-light: #cbd5e1;
-      --hex-rim-dark: #334155;
-      --hex-shadow: #1e293b;
-      --hex-color: #0f172a;
-      font-size: 1.12rem;
-      font-weight: 900;
+      --hex-top: #94a3b8; --hex-bottom: #475569; --hex-rim-light: #cbd5e1; --hex-rim-dark: #334155; --hex-shadow: #1e293b; --hex-color: #0f172a; font-size: 1.12rem; font-weight: 900;
     }
-
     .btn-sb-sq.connected {
-      --hex-top: #86efac;
-      --hex-bottom: #4ade80;
-      --hex-rim-light: #bbf7d0;
-      --hex-rim-dark: #16a34a;
-      --hex-shadow: #14532d;
-      --hex-color: #14532d;
+      --hex-top: #86efac; --hex-bottom: #4ade80; --hex-rim-light: #bbf7d0; --hex-rim-dark: #16a34a; --hex-shadow: #14532d; --hex-color: #14532d;
     }
-
     .btn-sb-sq.disconnected {
-      --hex-top: #fca5a5;
-      --hex-bottom: #f87171;
-      --hex-rim-light: #fecaca;
-      --hex-rim-dark: #dc2626;
-      --hex-shadow: #7f1d1d;
-      --hex-color: #7f1d1d;
+      --hex-top: #fca5a5; --hex-bottom: #f87171; --hex-rim-light: #fecaca; --hex-rim-dark: #dc2626; --hex-shadow: #7f1d1d; --hex-color: #7f1d1d;
     }
-
     .btn-new-lesson-sq {
-      --hex-top: #86efac;
-      --hex-bottom: #4ade80;
-      --hex-rim-light: #bbf7d0;
-      --hex-rim-dark: #16a34a;
-      --hex-shadow: #14532d;
-      --hex-color: #14532d;
+      --hex-top: #86efac; --hex-bottom: #4ade80; --hex-rim-light: #bbf7d0; --hex-rim-dark: #16a34a; --hex-shadow: #14532d; --hex-color: #14532d;
     }
-
     .btn-frame-sq {
-      --hex-top: #fde047;
-      --hex-bottom: #eab308;
-      --hex-rim-light: #fef08a;
-      --hex-rim-dark: #ca8a04;
-      --hex-shadow: #713f12;
-      --hex-color: #422006;
+      --hex-top: #fde047; --hex-bottom: #eab308; --hex-rim-light: #fef08a; --hex-rim-dark: #ca8a04; --hex-shadow: #713f12; --hex-color: #422006;
     }
-
-    .btn-tab-edit,
-    .btn-tab-edit.active {
-      --hex-top: #fde047;
-      --hex-bottom: #facc15;
-      --hex-rim-light: #fef08a;
-      --hex-rim-dark: #ca8a04;
-      --hex-shadow: #713f12;
-      --hex-color: #422006;
+    .btn-tab-edit, .btn-tab-edit.active {
+      --hex-top: #fde047; --hex-bottom: #facc15; --hex-rim-light: #fef08a; --hex-rim-dark: #ca8a04; --hex-shadow: #713f12; --hex-color: #422006;
     }
-
-    .btn-tab-hist,
-    .btn-tab-hist.active {
-      --hex-top: #93c5fd;
-      --hex-bottom: #60a5fa;
-      --hex-rim-light: #dbeafe;
-      --hex-rim-dark: #2563eb;
-      --hex-shadow: #1e3a8a;
-      --hex-color: #1e293b;
+    .btn-tab-hist, .btn-tab-hist.active {
+      --hex-top: #93c5fd; --hex-bottom: #60a5fa; --hex-rim-light: #dbeafe; --hex-rim-dark: #2563eb; --hex-shadow: #1e3a8a; --hex-color: #1e293b;
     }
 
     .tab-badge {
@@ -339,7 +254,6 @@
       line-height: 1.25;
     }
 
-    /* Μπάρες πλοήγησης & κουμπιά */
     .grade-subnav-bar {
       display: flex;
       justify-content: space-between;
@@ -407,7 +321,6 @@
       border-radius: 999px;
     }
 
-    /* Φόρμα Μαθήματος */
     .workspace-card {
       background: var(--surface-color);
       border: 1px solid var(--border-color);
@@ -493,22 +406,15 @@
         inset 0 2px 4px rgba(255, 255, 255, 0.95),
         inset 0 -4px 7px rgba(15, 23, 42, 0.2),
         0 4px 10px rgba(15, 23, 42, 0.08);
-      transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     #subpage-editor .form-grid .form-group > input:focus,
     #subpage-editor .form-grid .form-group > select:focus,
     #subpage-editor .form-grid .form-group > textarea:focus {
       outline: none;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 48%),
-        linear-gradient(155deg, #ffffff 0%, #fff1f2 58%, #fecdd3 100%);
       border-color: var(--accent);
-      box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.98),
-        inset 0 -4px 7px rgba(190, 18, 60, 0.22),
-        0 0 0 3px rgba(217, 104, 122, 0.18),
-        0 6px 14px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 0 0 3px rgba(66, 150, 127, 0.2);
     }
 
     .section-title-bar {
@@ -528,7 +434,6 @@
       color: #1e293b;
     }
 
-    /* Πλαίσια Δραστηριοτήτων */
     .frames-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -697,7 +602,6 @@
         inset 0 2px 4px rgba(255, 255, 255, 0.95),
         inset 0 -5px 8px rgba(15, 23, 42, 0.18),
         0 4px 10px rgba(15, 23, 42, 0.07);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .active-item-box.is-completed {
@@ -829,9 +733,7 @@
         inset 0 -3px 6px rgba(15, 23, 42, 0.15);
     }
 
-    .mat-input {
-      padding: 0.56rem 0.8rem;
-    }
+    .mat-input { padding: 0.56rem 0.8rem; }
 
     .mat-textarea {
       min-height: 112px;
@@ -850,19 +752,6 @@
     .active-item-box.is-completed .m-title {
       text-decoration: line-through;
       font-weight: 600;
-    }
-
-    .category-wrapper .active-item-box .mat-input:focus,
-    .category-wrapper .active-item-box .mat-textarea:focus {
-      outline: none;
-      background-image:
-        radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 50%),
-        linear-gradient(155deg, #ffffff 0%, #ffffff 100%);
-      border-color: var(--accent);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 1),
-        inset 0 -3px 5px rgba(37, 99, 235, 0.16),
-        0 0 0 2px rgba(37, 99, 235, 0.2);
     }
 
     .link-label-header {
@@ -885,7 +774,6 @@
       cursor: pointer;
       font-family: inherit;
       flex-shrink: 0;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .mini-plus-btn {
@@ -906,10 +794,6 @@
       background: #fff1f2;
       color: #e11d48;
       font-size: 0.72rem;
-    }
-
-    .mini-remove-btn:hover {
-      background: #ffe4e6;
     }
 
     .links-stack-list {
@@ -945,13 +829,6 @@
       white-space: nowrap;
       flex-shrink: 0;
       border: 1px solid #cbd5e1;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .btn-delicate-link:hover {
-      background: #f1f5f9;
-      color: #0f172a;
-      border-color: #94a3b8;
     }
 
     .btn-delicate-link.input-btn {
@@ -967,7 +844,6 @@
       pointer-events: none;
     }
 
-    /* Ιστορικό & Προβολές */
     .history-page-card {
       background: var(--surface-color);
       border: 1px solid var(--border-color);
@@ -1012,9 +888,7 @@
       font-family: inherit;
     }
 
-    .history-toolbar input {
-      min-width: 240px;
-    }
+    .history-toolbar input { min-width: 240px; }
 
     .mode-switch-pill {
       position: relative;
@@ -1027,8 +901,6 @@
       border: 1.5px solid #7dd3fc;
       background: #e0f2fe;
       cursor: pointer;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
     .mode-switch-pill.is-table {
@@ -1044,15 +916,13 @@
       height: 30px;
       border-radius: 50%;
       background: #0284c7;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
-      transition: transform 0.24s cubic-bezier(0.34, 1.3, 0.64, 1), background-color 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.24s cubic-bezier(0.34, 1.3, 0.64, 1), background-color 0.24s ease;
       z-index: 1;
     }
 
     .mode-switch-pill.is-table .mode-switch-thumb {
       transform: translateX(36px);
       background: #7c3aed;
-      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
     }
 
     .mode-switch-icon {
@@ -1064,22 +934,11 @@
       align-items: center;
       justify-content: center;
       color: #0369a1;
-      transition: color 0.2s ease;
     }
 
-    .mode-switch-pill.is-table .mode-switch-icon {
-      color: #6d28d9;
-    }
-
-    .mode-switch-icon.active {
-      color: #ffffff;
-    }
-
-    .mode-switch-icon svg {
-      width: 16px;
-      height: 16px;
-      display: block;
-    }
+    .mode-switch-pill.is-table .mode-switch-icon { color: #6d28d9; }
+    .mode-switch-icon.active { color: #ffffff; }
+    .mode-switch-icon svg { width: 16px; height: 16px; display: block; }
 
     .saved-grid {
       display: grid;
@@ -1097,12 +956,6 @@
       flex-direction: column;
       gap: 0.65rem;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .saved-card:hover {
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
-      transform: translateY(-1px);
     }
 
     .saved-card-top-bar {
@@ -1311,7 +1164,6 @@
       gap: 0.35rem;
     }
 
-    /* Λεπτομέρειες Μαθήματος */
     .lesson-detail-card {
       background: var(--surface-color);
       border: 1px solid var(--border-color);
@@ -1427,7 +1279,6 @@
       font-size: 0.95rem;
     }
 
-    /* Modals & Toast & Footer */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1440,9 +1291,7 @@
       padding: 1rem;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       background: #ffffff;
@@ -1453,16 +1302,8 @@
       box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
     }
 
-    .modal-box h3 {
-      font-size: 1.18rem;
-      margin-bottom: 0.45rem;
-    }
-
-    .modal-box p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
-    }
+    .modal-box h3 { font-size: 1.18rem; margin-bottom: 0.45rem; }
+    .modal-box p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
     .sb-error-banner {
       background: #fef2f2;
@@ -1475,17 +1316,8 @@
       word-break: break-word;
     }
 
-    .modal-field {
-      margin-bottom: 0.95rem;
-    }
-
-    .modal-field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 0.3rem;
-      color: var(--text-main);
-    }
+    .modal-field { margin-bottom: 0.95rem; }
+    .modal-field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; }
 
     .modal-box input {
       width: 100%;
@@ -1494,11 +1326,6 @@
       border-radius: 9px;
       font-size: 0.92rem;
       font-family: inherit;
-    }
-
-    .modal-box input:focus {
-      outline: none;
-      border-color: var(--accent);
     }
 
     .modal-actions {
@@ -1525,9 +1352,7 @@
       z-index: 200;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     footer {
       text-align: center;
@@ -1537,63 +1362,31 @@
     }
 
     @media (max-width: 1380px) {
-      .frames-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .frames-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 1280px) {
-      .form-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .form-grid { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 1200px) {
-      #kypseli-animated-brand-logo img {
-        height: 150px;
-        max-width: 420px;
-      }
-
-      body.has-animated-brand-logo main {
-        padding-left: 170px;
-      }
+      #kypseli-animated-brand-logo img { height: 150px; max-width: 420px; }
+      body.has-animated-brand-logo main { padding-left: 170px; }
     }
 
     @media (max-width: 860px) {
       header { padding: 1rem; }
       .header-content, main { width: 100%; }
       main { padding: 0 0.85rem; }
-      .frames-grid {
-        grid-template-columns: 1fr;
-      }
-      .workspace-card,
-      .history-page-card,
-      .lesson-detail-card {
-        padding: 1.15rem;
-      }
-      .form-grid,
-      .form-row-bottom,
-      .saved-activities-list,
-      .detail-frames-grid {
-        grid-template-columns: 1fr;
-      }
+      .frames-grid { grid-template-columns: 1fr; }
+      .workspace-card, .history-page-card, .lesson-detail-card { padding: 1.15rem; }
+      .form-grid, .form-row-bottom, .saved-activities-list, .detail-frames-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 720px) {
-      #kypseli-animated-brand-logo {
-        position: static;
-        margin: 0.5rem 0 0 0.75rem;
-        align-self: flex-start;
-      }
-
-      #kypseli-animated-brand-logo img {
-        height: 135px;
-        max-width: 360px;
-      }
-
-      body.has-animated-brand-logo main {
-        padding-left: 0.85rem;
-      }
+      #kypseli-animated-brand-logo { position: static; margin: 0.5rem 0 0 0.75rem; align-self: flex-start; }
+      #kypseli-animated-brand-logo img { height: 135px; max-width: 360px; }
+      body.has-animated-brand-logo main { padding-left: 0.85rem; }
     }
   </style>
 </head>
@@ -1601,16 +1394,16 @@
 
   <header>
     <div class="header-content">
-      <a class="header-left" href="Index.html" onclick="event.preventDefault(); goHome();" title="Αρχική σελίδα">
+      <a class="header-left" href="index.html" onclick="event.preventDefault(); goHome();" title="Αρχική σελίδα">
         <div class="grade-pill">Β'</div>
         <div class="header-title">
           <h1>Β' Τάξη Δημοτικού</h1>
-          <p>Προγραμματισμός Διδακτέας Ύλης & Αρχείο Χρονιάς</p>
+          <p>Προγραμματισμός Διδακτέας Ύλης &amp; Αρχείο Χρονιάς</p>
         </div>
       </a>
 
       <div class="header-right-controls hex-wrap">
-        <a class="icon-sq-btn btn-home-sq" href="Index.html" onclick="event.preventDefault(); goHome();" title="Αρχική σελίδα"></a>
+        <a class="icon-sq-btn btn-home-sq" href="index.html" onclick="event.preventDefault(); goHome();" title="Αρχική σελίδα"></a>
         <button type="button" class="icon-sq-btn btn-sb-sq disconnected" id="sb-status-btn" onclick="openSupabaseModal()" title="Supabase"></button>
       </div>
     </div>
@@ -1621,8 +1414,8 @@
 
       <nav class="grade-subnav-bar">
         <div class="bar-left-group hex-wrap">
-          <button type="button" class="icon-pill-btn btn-tab-edit active" id="tab-btn-editor" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
-          <button type="button" class="icon-pill-btn btn-tab-hist" id="tab-btn-history" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+          <button type="button" class="icon-sq-btn btn-tab-edit active" id="tab-btn-editor" onclick="switchGradeSubPage('editor')" title="Εισαγωγή &amp; Επεξεργασία Μαθήματος"></button>
+          <button type="button" class="icon-sq-btn btn-tab-hist" id="tab-btn-history" onclick="switchGradeSubPage('history')" title="Ιστορικό &amp; Παρουσίαση Μαθημάτων"></button>
         </div>
 
         <div class="bar-right-group hex-wrap">
@@ -1631,7 +1424,6 @@
         </div>
       </nav>
 
-      <!-- ΣΕΛΙΔΑ 1: ΕΙΣΑΓΩΓΗ / ΕΠΕΞΕΡΓΑΣΙΑ -->
       <section id="subpage-editor" class="workspace-card">
         <div class="workspace-header">
           <div class="workspace-title-group">
@@ -1680,15 +1472,15 @@
           </div>
 
           <div class="section-title-bar">
-            <h3>Υλικό & Δραστηριότητες Μαθήματος (έως 4 στοιχεία ανά πλαίσιο — αποθηκεύονται αυτόματα καθώς γράφετε)</h3>
+            <h3>Υλικό &amp; Δραστηριότητες Μαθήματος (έως 4 στοιχεία ανά πλαίσιο — αποθηκεύονται αυτόματα καθώς γράφετε)</h3>
           </div>
 
           <div id="nine-frames-container" class="frames-grid"></div>
 
           <div class="form-footer-actions">
             <div class="bar-left-group hex-wrap">
-              <button type="button" class="icon-pill-btn btn-tab-edit active" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
-              <button type="button" class="icon-pill-btn btn-tab-hist" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+              <button type="button" class="icon-sq-btn btn-tab-edit active" onclick="switchGradeSubPage('editor')" title="Εισαγωγή &amp; Επεξεργασία Μαθήματος"></button>
+              <button type="button" class="icon-sq-btn btn-tab-hist" onclick="switchGradeSubPage('history')" title="Ιστορικό &amp; Παρουσίαση Μαθημάτων"></button>
             </div>
 
             <div class="bar-right-group hex-wrap">
@@ -1699,11 +1491,10 @@
         </form>
       </section>
 
-      <!-- ΣΕΛΙΔΑ 2: ΙΣΤΟΡΙΚΟ & ΠΑΡΟΥΣΙΑΣΗ -->
       <section id="subpage-history" class="history-page-card" style="display:none;">
         <div class="history-header">
           <h2>
-            <span>Ιστορικό & Παρουσίαση • Β' Τάξη Δημοτικού</span>
+            <span>Ιστορικό &amp; Παρουσίαση • Β' Τάξη Δημοτικού</span>
             <span class="count-pill" id="history-total-badge">0 μαθήματα</span>
           </h2>
 
@@ -1756,12 +1547,10 @@
         <div id="saved-lessons-container"></div>
       </section>
 
-      <!-- ΣΕΛΙΔΑ 3: ΚΑΘΑΡΗ ΠΑΡΟΥΣΙΑΣΗ ΕΝΟΣ ΜΑΘΗΜΑΤΟΣ -->
       <section id="subpage-lesson-detail" class="lesson-detail-card" style="display:none;"></section>
     </div>
   </main>
 
-  <!-- Modal Νέου Πλαισίου Μαθήματος -->
   <div class="modal-backdrop" id="new-frame-modal">
     <div class="modal-box">
       <h3>Προσθήκη Νέου Πλαισίου</h3>
@@ -1776,10 +1565,9 @@
     </div>
   </div>
 
-  <!-- Modal Supabase -->
   <div class="modal-backdrop" id="supabase-modal">
     <div class="modal-box">
-      <h3>Ρυθμίσεις & Κατάσταση Supabase</h3>
+      <h3>Ρυθμίσεις &amp; Κατάσταση Supabase</h3>
       <p>Η σύνδεση είναι ήδη αποθηκευμένη στον κώδικα. Αλλάξτε τα στοιχεία μόνο αν χρειαστεί.</p>
       <div id="sb-error-box" class="sb-error-banner" style="display:none;"></div>
       <div class="modal-field">
@@ -1794,7 +1582,7 @@
         <button type="button" class="btn" onclick="syncLocalToSupabase()" title="Μεταφορά τοπικών μαθημάτων στο Supabase">☁️ Συγχρονισμός Τοπικών</button>
         <div style="display:flex; gap:0.5rem;">
           <button type="button" class="btn" onclick="closeSupabaseModal()">Κλείσιμο</button>
-          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος & Αποθήκευση</button>
+          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος &amp; Αποθήκευση</button>
         </div>
       </div>
     </div>
@@ -1803,7 +1591,7 @@
   <div class="toast" id="toast">Έτοιμο!</div>
 
   <footer>
-    Β' Τάξη Δημοτικού • Προγραμματισμός Ύλης & Αρχείο Χρονιάς
+    Β' Τάξη Δημοτικού • Προγραμματισμός Ύλης &amp; Αρχείο Χρονιάς
   </footer>
 
   <script>
@@ -1846,66 +1634,39 @@
 
     const DEFAULT_FRAMES = [
       {
-        name: "Βιβλίο",
-        addLabel: "+ Νέο",
-        className: "mat-vivlio",
-        isCustom: false,
+        name: "Βιβλίο", addLabel: "+ Νέο", className: "mat-vivlio", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#1976d2"/><rect x="10" y="4" width="19" height="28" rx="2" fill="#2196f3"/><rect x="11" y="26" width="17" height="4" fill="#e3f2fd"/><path d="M22 4v10l-3-2-3 2V4z" fill="#ff7043"/></svg>`
       },
       {
-        name: "Τετράδιο Εργασιών",
-        addLabel: "+ Νέο",
-        className: "mat-tetradio",
-        isCustom: false,
+        name: "Τετράδιο Εργασιών", addLabel: "+ Νέο", className: "mat-tetradio", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="8" y="4" width="21" height="28" rx="3" fill="#66bb6a"/><rect x="6" y="8" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="14" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="20" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="26" width="4" height="2" rx="1" fill="#37474f"/><rect x="13" y="9" width="11" height="4" rx="1" fill="#e8f5e9"/></svg>`
       },
       {
-        name: "Μεταλλόφωνο",
-        addLabel: "+ Νέο",
-        className: "mat-metallofono",
-        isCustom: false,
+        name: "Μεταλλόφωνο", addLabel: "+ Νέο", className: "mat-metallofono", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><polygon points="4,13 32,9 32,27 4,23" fill="#8d6e63"/><rect x="7" y="13" width="3.5" height="10" rx="1" fill="#ef5350"/><rect x="12" y="12.5" width="3.5" height="11" rx="1" fill="#ffa726"/><rect x="17" y="12" width="3.5" height="12" rx="1" fill="#ffee58"/><rect x="22" y="11.5" width="3.5" height="13" rx="1" fill="#66bb6a"/><rect x="27" y="11" width="3.5" height="14" rx="1" fill="#42a5f5"/></svg>`
       },
       {
-        name: "Πεντάγραμμο",
-        addLabel: "+ Νέο",
-        className: "mat-pentagrammo",
-        isCustom: false,
+        name: "Πεντάγραμμο", addLabel: "+ Νέο", className: "mat-pentagrammo", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="24" rx="3" fill="#fff8e1" stroke="#ffb74d" stroke-width="1.5"/><line x1="7" y1="12" x2="29" y2="12" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="16" x2="29" y2="16" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="20" x2="29" y2="20" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="24" x2="29" y2="24" stroke="#5d4037" stroke-width="1.2"/><circle cx="14" cy="22" r="2.5" fill="#d84315"/><path d="M16.2 22V11l7-2v11" fill="none" stroke="#d84315" stroke-width="1.8"/><circle cx="21" cy="20" r="2.5" fill="#d84315"/></svg>`
       },
       {
-        name: "Τραγούδια",
-        addLabel: "+ Νέο",
-        className: "mat-tragoudia",
-        isCustom: false,
+        name: "Τραγούδια", addLabel: "+ Νέο", className: "mat-tragoudia", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#f8bbd0"/><circle cx="13" cy="24" r="3.5" fill="#c2185b"/><circle cx="23" cy="21" r="3.5" fill="#c2185b"/><path d="M16 24V10l10-3v14" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round"/></svg>`
       },
       {
-        name: "Παρουσιάσεις",
-        addLabel: "+ Νέα",
-        className: "mat-parousiaseis",
-        isCustom: false,
+        name: "Παρουσιάσεις", addLabel: "+ Νέα", className: "mat-parousiaseis", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#ffb300"/><rect x="11" y="12" width="14" height="10" rx="1.5" fill="#ffffff"/><rect x="13" y="14" width="10" height="6" fill="#ffe082"/></svg>`
       },
       {
-        name: "Εφαρμογές",
-        addLabel: "+ Νέα",
-        className: "mat-efarmoges",
-        isCustom: false,
+        name: "Εφαρμογές", addLabel: "+ Νέα", className: "mat-efarmoges", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="20" rx="3" fill="#455a64"/><rect x="6" y="8" width="24" height="15" fill="#ffffff"/><rect x="7" y="9" width="3.5" height="13" fill="#ef5350"/><rect x="10.8" y="9" width="3.5" height="13" fill="#ffa726"/><rect x="14.6" y="9" width="3.5" height="13" fill="#ffee58"/><rect x="18.4" y="9" width="3.5" height="13" fill="#66bb6a"/><rect x="22.2" y="9" width="3.5" height="13" fill="#29b6f6"/><rect x="26" y="9" width="3" height="13" fill="#ab47bc"/><rect x="14" y="26" width="8" height="3" fill="#78909c"/><rect x="10" y="29" width="16" height="2" rx="1" fill="#546e7a"/></svg>`
       },
       {
-        name: "Φύλλα εργασίας",
-        addLabel: "+ Νέο",
-        className: "mat-fylla",
-        isCustom: false,
+        name: "Φύλλα εργασίας", addLabel: "+ Νέο", className: "mat-fylla", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M8 4h14l6 6v22H8z" fill="#eceff1" stroke="#b0bec5" stroke-width="1.5"/><path d="M22 4v6h6" fill="#cfd8dc"/><line x1="12" y1="14" x2="24" y2="14" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="19" x2="24" y2="19" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="24" x2="20" y2="24" stroke="#607d8b" stroke-width="1.8"/></svg>`
       },
       {
-        name: "Παιχνίδια",
-        addLabel: "+ Νέο",
-        className: "mat-paixnidia",
-        isCustom: false,
+        name: "Παιχνίδια", addLabel: "+ Νέο", className: "mat-paixnidia", isCustom: false,
         icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#4dd0e1"/><circle cx="18" cy="14" r="5" fill="#ffe0b2"/><path d="M13 13c0-3 10-3 10 0" fill="#5d4037"/><rect x="12" y="20" width="12" height="9" rx="3" fill="#ff7043"/><circle cx="9" cy="10" r="2" fill="#ffeb3b"/><circle cx="27" cy="11" r="2" fill="#e91e63"/></svg>`
       }
     ];
@@ -1930,7 +1691,7 @@
       if (document.getElementById("kypseli-animated-brand-logo")) return;
       const link = document.createElement("a");
       link.id = "kypseli-animated-brand-logo";
-      link.href = "Index.html";
+      link.href = "index.html";
       link.title = "Επιστροφή στην πρώτη σελίδα";
 
       const img = document.createElement("img");
@@ -1943,20 +1704,15 @@
     }
 
     function mountHexButtons() {
-      const buttons = document.querySelectorAll(".icon-sq-btn, .icon-pill-btn");
+      const buttons = document.querySelectorAll(".icon-sq-btn");
       buttons.forEach(btn => {
         let innerContent = "";
-        if (btn.classList.contains("btn-home-sq")) {
-          innerContent = HEX_ICONS.home;
-        } else if (btn.id === "sb-status-btn" || btn.classList.contains("btn-sb-sq")) {
-          innerContent = "S";
-        } else if (btn.classList.contains("btn-new-lesson-sq")) {
-          innerContent = HEX_ICONS.plus;
-        } else if (btn.classList.contains("btn-frame-sq")) {
-          innerContent = HEX_ICONS.framePlus;
-        } else if (btn.classList.contains("btn-tab-edit")) {
-          innerContent = HEX_ICONS.edit;
-        } else if (btn.classList.contains("btn-tab-hist")) {
+        if (btn.classList.contains("btn-home-sq")) innerContent = HEX_ICONS.home;
+        else if (btn.id === "sb-status-btn" || btn.classList.contains("btn-sb-sq")) innerContent = "S";
+        else if (btn.classList.contains("btn-new-lesson-sq")) innerContent = HEX_ICONS.plus;
+        else if (btn.classList.contains("btn-frame-sq")) innerContent = HEX_ICONS.framePlus;
+        else if (btn.classList.contains("btn-tab-edit")) innerContent = HEX_ICONS.edit;
+        else if (btn.classList.contains("btn-tab-hist")) {
           const existingBadge = btn.querySelector(".tab-badge");
           const count = existingBadge ? existingBadge.textContent.trim() : String(gradeLessons.length);
           const badgeId = btn.id === "tab-btn-history" ? ' id="subnav-history-count"' : ' id="footer-history-count"';
@@ -2004,9 +1760,7 @@
         if (trimmed.startsWith("[")) {
           try {
             const parsed = JSON.parse(trimmed);
-            if (Array.isArray(parsed)) {
-              return parsed.map(x => String(x || "").trim()).filter(Boolean);
-            }
+            if (Array.isArray(parsed)) return parsed.map(x => String(x || "").trim()).filter(Boolean);
           } catch (e) {}
         }
         return [trimmed];
@@ -2122,6 +1876,23 @@
       localStorage.setItem(getLocalStorageKey(), JSON.stringify(lessons));
     }
 
+    function upsertLocalLesson(lessonObj, finalTitle, editId) {
+      const localList = getLocalLessons();
+      if (editId) {
+        const idx = localList.findIndex(x => String(x.id) === String(editId));
+        if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
+      } else {
+        const newLocalId = 'local_' + Date.now();
+        localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
+        document.getElementById('edit-id').value = newLocalId;
+        document.getElementById('form-heading').textContent = 'Επεξεργασία Μαθήματος';
+      }
+      setLocalLessons(localList);
+      gradeLessons = sortLessonsNewestFirst(localList);
+      updateSubnavBadge();
+      renderSavedList();
+    }
+
     function sortLessonsNewestFirst(list) {
       return [...(list || [])].sort((a, b) => {
         const dateA = a.mondayDate ? new Date(a.mondayDate + "T00:00:00").getTime() : null;
@@ -2183,9 +1954,7 @@
       }
 
       updateSubnavBadge();
-      if (currentSubPage === 'history') {
-        renderSavedList();
-      }
+      if (currentSubPage === 'history') renderSavedList();
     }
 
     async function syncLocalToSupabase() {
@@ -2216,7 +1985,7 @@
 
     async function goHome() {
       await flushAutoSave();
-      window.location.href = "Index.html";
+      window.location.href = "index.html";
     }
 
     function scheduleAutoSave() {
@@ -2312,17 +2081,10 @@
           };
 
           if (editId) {
-            const { error } = await supabaseClient
-              .from("school_lessons")
-              .update(dbPayload)
-              .eq("id", editId);
+            const { error } = await supabaseClient.from("school_lessons").update(dbPayload).eq("id", editId);
             if (error) throw error;
           } else {
-            const { data, error } = await supabaseClient
-              .from("school_lessons")
-              .insert(dbPayload)
-              .select("id")
-              .single();
+            const { data, error } = await supabaseClient.from("school_lessons").insert(dbPayload).select("id").single();
             if (error) throw error;
             if (data && data.id) {
               document.getElementById('edit-id').value = data.id;
@@ -2331,24 +2093,12 @@
           }
           await refreshGradeLessons();
         } else {
-          const localList = getLocalLessons();
-          if (editId) {
-            const idx = localList.findIndex(x => x.id === editId);
-            if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
-          } else {
-            const newLocalId = 'local_' + Date.now();
-            localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
-            document.getElementById('edit-id').value = newLocalId;
-            document.getElementById('form-heading').textContent = 'Επεξεργασία Μαθήματος';
-          }
-          setLocalLessons(localList);
-          gradeLessons = sortLessonsNewestFirst(localList);
-          updateSubnavBadge();
-          renderSavedList();
+          upsertLocalLesson(lessonObj, finalTitle, editId);
         }
       } catch (err) {
         const msg = err && err.message ? err.message : "Άγνωστο σφάλμα";
         updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", msg);
+        upsertLocalLesson(lessonObj, finalTitle, editId);
       } finally {
         isSavingInProgress = false;
         if (pendingSaveAfterCurrent) {
@@ -2387,8 +2137,7 @@
     }
 
     function syncActiveInputToState(catName, triggerSave = false) {
-      const wrapper = Array.from(document.querySelectorAll('.category-wrapper'))
-        .find(el => el.dataset.category === catName);
+      const wrapper = Array.from(document.querySelectorAll('.category-wrapper')).find(el => el.dataset.category === catName);
       if (!wrapper) return;
       const idx = activeSlot[catName] || 0;
       const item = formState[catName]?.[idx];
@@ -2450,8 +2199,7 @@
       }
       links.push('');
       renderSingleCategory(catName);
-      const wrapper = Array.from(document.querySelectorAll('.category-wrapper'))
-        .find(el => el.dataset.category === catName);
+      const wrapper = Array.from(document.querySelectorAll('.category-wrapper')).find(el => el.dataset.category === catName);
       if (wrapper) {
         const inputs = wrapper.querySelectorAll('.m-link-item');
         if (inputs.length > 0) inputs[inputs.length - 1].focus();
@@ -2464,11 +2212,8 @@
       const item = formState[catName]?.[idx];
       if (!item) return;
       const links = ensureItemLinksArray(item);
-      if (links.length <= 1) {
-        item.links = [''];
-      } else {
-        links.splice(linkIdx, 1);
-      }
+      if (links.length <= 1) item.links = [''];
+      else links.splice(linkIdx, 1);
       item.link = serializeLinksField(item.links);
       renderSingleCategory(catName);
       scheduleAutoSave();
@@ -2493,12 +2238,10 @@
         input.focus();
         return;
       }
-
       if (activeFrames.some(f => f.name.toLowerCase() === name.toLowerCase())) {
         showToast(`Το πλαίσιο «${name}» υπάρχει ήδη!`);
         return;
       }
-
       syncAllCategoriesToState();
       const customCount = activeFrames.filter(f => f.isCustom).length;
       activeFrames.push(createCustomFrameObj(name, customCount));
@@ -2542,7 +2285,6 @@
     function deleteActiveSubItem(catName) {
       const list = formState[catName];
       const idx = activeSlot[catName] || 0;
-
       if (list.length > 1) {
         list.splice(idx, 1);
         activeSlot[catName] = Math.max(0, idx - 1);
@@ -2561,9 +2303,7 @@
       const item = formState[catName][activeSlot[catName] || 0];
       const linksList = parseLinksField(item.link, item.links);
       const text = [item.title, item.description, ...linksList].filter(Boolean).join('\n');
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Αντιγράφηκε στο πρόχειρο!');
-      });
+      navigator.clipboard.writeText(text).then(() => showToast('Αντιγράφηκε στο πρόχειρο!'));
     }
 
     function buildCategoryHTML(frame) {
@@ -2582,9 +2322,7 @@
         ? `<button type="button" class="btn-remove-frame" onclick="removeCustomFrame(${safeCatAttr})" title="Αφαίρεση πλαισίου">✕</button>`
         : '';
 
-      const dockedItems = list
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ idx }) => idx !== currentIdx);
+      const dockedItems = list.map((item, idx) => ({ item, idx })).filter(({ idx }) => idx !== currentIdx);
 
       const dockedBarHTML = dockedItems.length > 0
         ? `
@@ -2680,16 +2418,12 @@
 
     function renderSingleCategory(catName) {
       const frame = activeFrames.find(f => f.name === catName);
-      const existingEl = Array.from(document.querySelectorAll('.category-wrapper'))
-        .find(el => el.dataset.category === catName);
-      if (frame && existingEl) {
-        existingEl.outerHTML = buildCategoryHTML(frame);
-      }
+      const existingEl = Array.from(document.querySelectorAll('.category-wrapper')).find(el => el.dataset.category === catName);
+      if (frame && existingEl) existingEl.outerHTML = buildCategoryHTML(frame);
     }
 
     function renderAllFrames() {
-      const container = document.getElementById('nine-frames-container');
-      container.innerHTML = activeFrames.map(frame => buildCategoryHTML(frame)).join('');
+      document.getElementById('nine-frames-container').innerHTML = activeFrames.map(frame => buildCategoryHTML(frame)).join('');
     }
 
     function resetBlankForm() {
@@ -2706,9 +2440,7 @@
     }
 
     async function switchGradeSubPage(pageName) {
-      if (currentSubPage === 'editor' && pageName !== 'editor') {
-        await flushAutoSave();
-      }
+      if (currentSubPage === 'editor' && pageName !== 'editor') await flushAutoSave();
       currentSubPage = pageName;
 
       document.getElementById('subpage-editor').style.display = pageName === 'editor' ? 'block' : 'none';
@@ -2802,19 +2534,13 @@
       updateSubnavBadge();
 
       if (document.getElementById('edit-id').value === String(lessonId)) resetBlankForm();
-      if (currentSubPage === 'detail') {
-        await switchGradeSubPage('history');
-      } else {
-        renderSavedList();
-      }
+      if (currentSubPage === 'detail') await switchGradeSubPage('history');
+      else renderSavedList();
       showToast('Το μάθημα διαγράφηκε.');
 
       try {
         if (isSupabaseConnected && supabaseClient && !String(lessonId).startsWith('local_')) {
-          const { error } = await supabaseClient
-            .from("school_lessons")
-            .delete()
-            .eq("id", lessonId);
+          const { error } = await supabaseClient.from("school_lessons").delete().eq("id", lessonId);
           if (error) throw error;
         } else {
           setLocalLessons(backupLocal.filter(x => String(x.id) !== String(lessonId)));
@@ -2896,7 +2622,7 @@
           ${l.notes ? `<div class="lesson-detail-notes"><strong>Σημειώσεις:</strong> ${escapeHTML(l.notes)}</div>` : ''}
         </div>
 
-        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό & Δραστηριότητες Μαθήματος</h3>
+        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό &amp; Δραστηριότητες Μαθήματος</h3>
         ${framesHTML
           ? `<div class="detail-frames-grid">${framesHTML}</div>`
           : `<div class="empty-history-state">Δεν έχουν καταχωρηθεί δραστηριότητες ή links σε αυτό το μάθημα.</div>`
@@ -2925,13 +2651,7 @@
           if (m !== monthFilter) return false;
         }
         if (searchQuery) {
-          const haystack = [
-            l.lessonTitle,
-            l.description,
-            l.notes,
-            l.date,
-            JSON.stringify(l.content || {})
-          ].join(' ').toLowerCase();
+          const haystack = [l.lessonTitle, l.description, l.notes, l.date, JSON.stringify(l.content || {})].join(' ').toLowerCase();
           if (!haystack.includes(searchQuery)) return false;
         }
         return true;
@@ -2940,11 +2660,7 @@
       totalBadge.textContent = `${filtered.length} από ${allGradeLessons.length} μαθήματα`;
 
       if (filtered.length === 0) {
-        containerEl.innerHTML = `
-          <div class="empty-history-state">
-            Δεν βρέθηκαν καταχωρημένα μαθήματα για τα επιλεγμένα κριτήρια.
-          </div>
-        `;
+        containerEl.innerHTML = `<div class="empty-history-state">Δεν βρέθηκαν καταχωρημένα μαθήματα για τα επιλεγμένα κριτήρια.</div>`;
         return;
       }
 
@@ -3005,8 +2721,8 @@
               <thead>
                 <tr>
                   <th>Ημερομηνία / Εβδ.</th>
-                  <th>Τίτλος & Περιγραφή Μαθήματος</th>
-                  <th>Δραστηριότητες & Άμεσα Links</th>
+                  <th>Τίτλος &amp; Περιγραφή Μαθήματος</th>
+                  <th>Δραστηριότητες &amp; Άμεσα Links</th>
                   <th style="text-align:right;">Ενέργειες</th>
                 </tr>
               </thead>
