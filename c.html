@@ -65,6 +65,7 @@
       gap: 0.9rem;
       text-decoration: none;
       color: inherit;
+      cursor: pointer;
     }
 
     .grade-pill {
@@ -164,8 +165,7 @@
       gap: 0.42rem;
     }
 
-    .icon-sq-btn,
-    .icon-pill-btn {
+    .icon-sq-btn {
       position: relative;
       width: 54px;
       height: 54px;
@@ -201,8 +201,7 @@
       transform: translateY(-3px) rotate(7deg) scale(1.08);
     }
 
-    .icon-sq-btn:active,
-    .icon-pill-btn:active {
+    .icon-sq-btn:active {
       transform: translateY(2px) scale(0.95);
       filter: drop-shadow(0 1px 0 var(--hex-shadow, rgba(15, 23, 42, 0.28)))
               drop-shadow(0 3px 6px rgba(15, 23, 42, 0.15));
@@ -242,13 +241,6 @@
       width: 20px;
       height: 20px;
       display: block;
-      filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
-    }
-
-    .icon-pill-btn svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
       filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
     }
 
@@ -466,12 +458,12 @@
       outline: none;
       background-image:
         radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 48%),
-        linear-gradient(155deg, #ffffff 0%, #fff1f2 58%, #fecdd3 100%);
+        linear-gradient(155deg, #ffffff 0%, #eff6ff 58%, #dbeafe 100%);
       border-color: var(--accent);
       box-shadow:
         inset 0 2px 4px rgba(255, 255, 255, 0.98),
-        inset 0 -4px 7px rgba(190, 18, 60, 0.22),
-        0 0 0 3px rgba(217, 104, 122, 0.18),
+        inset 0 -4px 7px rgba(37, 99, 235, 0.18),
+        0 0 0 3px rgba(82, 130, 204, 0.22),
         0 6px 14px rgba(15, 23, 42, 0.1);
     }
 
@@ -1639,13 +1631,13 @@
         <div class="grade-pill">Γ'</div>
         <div class="header-title">
           <h1>Γ' Τάξη Δημοτικού</h1>
-          <p>Εισαγωγή στο πεντάγραμμο, νότες & οργανική εκτέλεση • Προγραμματισμός Διδακτέας Ύλης</p>
+          <p>Εισαγωγή στο πεντάγραμμο, νότες &amp; οργανική εκτέλεση • Προγραμματισμός Διδακτέας Ύλης</p>
         </div>
       </a>
 
       <div class="header-right-controls hex-wrap">
         <a class="icon-sq-btn btn-home-sq" href="index.html" onclick="event.preventDefault(); navigateToHome();" title="Αρχική σελίδα"></a>
-        <button type="button" class="icon-sq-btn btn-sb-sq connected" id="sb-status-btn" onclick="openSupabaseModal()" title="Supabase: Συνδεδεμένο"></button>
+        <button type="button" class="icon-sq-btn btn-sb-sq disconnected" id="sb-status-btn" onclick="openSupabaseModal()" title="Supabase"></button>
       </div>
     </div>
   </header>
@@ -1653,8 +1645,8 @@
   <main>
     <nav class="grade-subnav-bar">
       <div class="bar-left-group hex-wrap">
-        <button type="button" class="icon-pill-btn btn-tab-edit active" id="tab-btn-editor" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
-        <button type="button" class="icon-pill-btn btn-tab-hist" id="tab-btn-history" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+        <button type="button" class="icon-sq-btn btn-tab-edit active" id="tab-btn-editor" onclick="switchGradeSubPage('editor')" title="Εισαγωγή &amp; Επεξεργασία Μαθήματος"></button>
+        <button type="button" class="icon-sq-btn btn-tab-hist" id="tab-btn-history" onclick="switchGradeSubPage('history')" title="Ιστορικό &amp; Παρουσίαση Μαθημάτων"></button>
       </div>
 
       <div class="bar-right-group hex-wrap">
@@ -1704,7 +1696,7 @@
 
           <div class="form-row-bottom">
             <div class="form-group">
-              <label for="f-description">Περιγραφή Μαθήματος (σκέψεις, τακτικές & μέθοδοι)</label>
+              <label for="f-description">Περιγραφή Μαθήματος (σκέψεις, τακτικές &amp; μέθοδοι)</label>
               <textarea id="f-description" class="lesson-desc-textarea" rows="3" placeholder="Καταγράψτε αναλυτικά τις σκέψεις, τις διδακτικές τακτικές, τις μεθόδους και τους στόχους του μαθήματος..." oninput="scheduleAutoSave()"></textarea>
             </div>
             <div class="form-group">
@@ -1715,15 +1707,15 @@
         </div>
 
         <div class="section-title-bar">
-          <h3>Υλικό & Δραστηριότητες Μαθήματος (έως 4 στοιχεία ανά πλαίσιο)</h3>
+          <h3>Υλικό &amp; Δραστηριότητες Μαθήματος (έως 4 στοιχεία ανά πλαίσιο)</h3>
         </div>
 
         <div id="nine-frames-container" class="frames-grid"></div>
 
         <div class="form-footer-actions">
           <div class="bar-left-group hex-wrap">
-            <button type="button" class="icon-pill-btn btn-tab-edit active" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
-            <button type="button" class="icon-pill-btn btn-tab-hist" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+            <button type="button" class="icon-sq-btn btn-tab-edit active" onclick="switchGradeSubPage('editor')" title="Εισαγωγή &amp; Επεξεργασία Μαθήματος"></button>
+            <button type="button" class="icon-sq-btn btn-tab-hist" onclick="switchGradeSubPage('history')" title="Ιστορικό &amp; Παρουσίαση Μαθημάτων"></button>
           </div>
 
           <div class="bar-right-group hex-wrap">
@@ -1738,7 +1730,7 @@
     <section id="subpage-history" class="history-page-card" style="display:none;">
       <div class="history-header">
         <h2>
-          <span>Ιστορικό & Παρουσίαση • Γ' Τάξη Δημοτικού</span>
+          <span>Ιστορικό &amp; Παρουσίαση • Γ' Τάξη Δημοτικού</span>
           <span class="count-pill" id="history-total-badge">0 μαθήματα</span>
         </h2>
 
@@ -1813,7 +1805,7 @@
   <!-- Modal Supabase -->
   <div class="modal-backdrop" id="supabase-modal">
     <div class="modal-box">
-      <h3>Ρυθμίσεις & Κατάσταση Supabase</h3>
+      <h3>Ρυθμίσεις &amp; Κατάσταση Supabase</h3>
       <p>Η σύνδεση είναι ήδη αποθηκευμένη στον κώδικα. Αλλάξτε τα στοιχεία μόνο αν χρειαστεί.</p>
       <div id="sb-error-box" class="sb-error-banner" style="display:none;"></div>
       <div class="modal-field">
@@ -1828,7 +1820,7 @@
         <button type="button" class="btn" onclick="syncLocalToSupabase()" title="Μεταφορά τοπικών μαθημάτων στο Supabase">☁️ Συγχρονισμός Τοπικών</button>
         <div style="display:flex; gap:0.5rem;">
           <button type="button" class="btn" onclick="closeSupabaseModal()">Κλείσιμο</button>
-          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος & Αποθήκευση</button>
+          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος &amp; Αποθήκευση</button>
         </div>
       </div>
     </div>
@@ -1837,7 +1829,7 @@
   <div class="toast" id="toast">Έτοιμο!</div>
 
   <footer>
-    Γ' Τάξη Δημοτικού • Προγραμματισμός Διδακτέας Ύλης & Αρχείο Χρονιάς
+    Γ' Τάξη Δημοτικού • Προγραμματισμός Διδακτέας Ύλης &amp; Αρχείο Χρονιάς
   </footer>
 
   <script>
@@ -1964,7 +1956,7 @@
       if (document.getElementById("kypseli-animated-brand-logo")) return;
       const link = document.createElement("a");
       link.id = "kypseli-animated-brand-logo";
-      link.href = "Index.html";
+      link.href = "index.html";
       link.title = "Επιστροφή στην πρώτη σελίδα";
 
       const img = document.createElement("img");
@@ -1977,7 +1969,7 @@
     }
 
     function mountHexButtons() {
-      const buttons = document.querySelectorAll(".icon-sq-btn, .icon-pill-btn");
+      const buttons = document.querySelectorAll(".icon-sq-btn");
       buttons.forEach(btn => {
         let innerContent = "";
         if (btn.classList.contains("btn-home-sq")) {
@@ -2198,6 +2190,23 @@
       localStorage.setItem(getLocalStorageKey(), JSON.stringify(list));
     }
 
+    function upsertLocalLesson(lessonObj, finalTitle, editId) {
+      const localList = getLocalLessons();
+      if (editId) {
+        const idx = localList.findIndex(x => String(x.id) === String(editId));
+        if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
+      } else {
+        const newLocalId = "local_" + Date.now();
+        localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
+        document.getElementById("edit-id").value = newLocalId;
+        document.getElementById("form-heading").textContent = "Επεξεργασία Μαθήματος";
+      }
+      setLocalLessons(localList);
+      gradeLessons = sortLessonsNewestFirst(localList);
+      updateHistoryBadge();
+      renderSavedList();
+    }
+
     function sortLessonsNewestFirst(list) {
       return [...(list || [])].sort((a, b) => {
         const dateA = a.mondayDate ? new Date(a.mondayDate + "T00:00:00").getTime() : null;
@@ -2402,24 +2411,12 @@
           }
           await refreshGradeLessons();
         } else {
-          const localList = getLocalLessons();
-          if (editId) {
-            const idx = localList.findIndex(x => x.id === editId);
-            if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
-          } else {
-            const newLocalId = "local_" + Date.now();
-            localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
-            document.getElementById("edit-id").value = newLocalId;
-            document.getElementById("form-heading").textContent = "Επεξεργασία Μαθήματος";
-          }
-          setLocalLessons(localList);
-          gradeLessons = sortLessonsNewestFirst(localList);
-          updateHistoryBadge();
-          renderSavedList();
+          upsertLocalLesson(lessonObj, finalTitle, editId);
         }
       } catch (err) {
         const msg = err && err.message ? err.message : "Άγνωστο σφάλμα";
         updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", msg);
+        upsertLocalLesson(lessonObj, finalTitle, editId);
       } finally {
         isSavingInProgress = false;
         if (pendingSaveAfterCurrent) {
@@ -2981,7 +2978,7 @@
           ${l.notes ? `<div class="lesson-detail-notes"><strong>Σημειώσεις:</strong> ${escapeHTML(l.notes)}</div>` : ""}
         </div>
 
-        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό & Δραστηριότητες Μαθήματος</h3>
+        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό &amp; Δραστηριότητες Μαθήματος</h3>
         ${framesHTML
           ? `<div class="detail-frames-grid">${framesHTML}</div>`
           : `<div class="empty-history-state">Δεν έχουν καταχωρηθεί δραστηριότητες ή links σε αυτό το μάθημα.</div>`
@@ -3090,8 +3087,8 @@
               <thead>
                 <tr>
                   <th>Εβδομάδα (Δευτ. - Παρ.)</th>
-                  <th>Τίτλος & Περιγραφή Μαθήματος</th>
-                  <th>Δραστηριότητες & Άμεσα Links</th>
+                  <th>Τίτλος &amp; Περιγραφή Μαθήματος</th>
+                  <th>Δραστηριότητες &amp; Άμεσα Links</th>
                   <th style="text-align:right;">Ενέργειες</th>
                 </tr>
               </thead>
