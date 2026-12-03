@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Λίστες • Προγραμματισμός Διδακτέας Ύλης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --accent: #0d9488;
+      --bg-color: #f1f5f9;
+      --surface-color: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .brand-logo-corner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .brand-logo-corner:hover {
+      transform: scale(1.03);
+    }
+
+    .brand-logo-corner img {
+      height: 126px;
+      width: auto;
+      max-width: 320px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.16));
+    }
+
+    .top-utility-bar {
+      width: 100%;
+      max-width: 1440px;
+      margin: 1rem auto 0;
+      padding: 0 1.5rem 0 152px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      z-index: 90;
+    }
+
+    .breadcrumb-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .page-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #f0fdfa;
+      border: 2px solid #5eead4;
+      color: #134e4a;
+      padding: 0.46rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-header-pill.clickable {
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .page-header-pill.clickable:hover {
+      background: #ccfbf1;
+      transform: translateY(-1px);
+    }
+
+    .page-header-pill h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .breadcrumb-sep {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .subcell-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      color: #0f172a;
+      padding: 0.46rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subcell-header-pill span.subcell-name {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .cells-quota-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .btn-back-subcells {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      padding: 0.46rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-back-subcells:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .top-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-left: auto;
+    }
+
+    .btn-add-cell-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #0d9488;
+      color: #ffffff;
+      border: 1.5px solid #5eead4;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-add-cell-top:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn-supabase-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 0.48rem 0.9rem;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .status-dot.connected {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .status-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 3.5rem 152px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .board-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1.25rem;
+    }
+
+    .hex-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.15rem;
+      width: 100%;
+    }
+
+    .hex-tile {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 11px 20px rgba(15, 23, 42, 0.16));
+    }
+
+    .hex-tile:hover {
+      transform: translateY(-4px) scale(1.025);
+      filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.24));
+    }
+
+    .hex-tile > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .hex-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 2.75rem 1.8rem 1.4rem;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .hex-header-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.24rem;
+      max-width: 190px;
+    }
+
+    .hex-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.18;
+      color: rgba(255, 255, 255, 0.98);
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+      word-break: break-word;
+    }
+
+    .hex-counter {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      color: rgba(255, 255, 255, 0.95);
+      background: rgba(15, 23, 42, 0.18);
+      padding: 0.12rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .hex-art-slot {
+      width: 128px;
+      height: 128px;
+      margin: 0.2rem auto auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hex-art-slot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hex-tile-actions {
+      position: absolute;
+      top: 42px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .hex-tile:hover .hex-tile-actions {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hex-mini-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(15, 23, 42, 0.3);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .hex-mini-action-btn:hover {
+      background: rgba(15, 23, 42, 0.55);
+      transform: scale(1.08);
+    }
+
+    .hex-mini-action-btn.delete:hover {
+      background: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .hex-add-placeholder {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.08));
+      font-family: inherit;
+    }
+
+    .hex-add-placeholder:hover {
+      transform: translateY(-4px) scale(1.025);
+      filter: drop-shadow(0 14px 24px rgba(13, 148, 136, 0.2));
+    }
+
+    .hex-add-placeholder > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .hex-add-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      color: #0f766e;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hex-add-plus {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ccfbf1;
+      border: 2px solid #5eead4;
+      color: #0f766e;
+      font-size: 1.8rem;
+      font-weight: 500;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hex-add-label {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .hex-add-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      max-width: 175px;
+    }
+
+    /* Χρωματιστά πλαίσια λιστών (όχι κυψέλες) μέσα στην επιφάνεια */
+    .lists-surface-panel {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.4rem 1.5rem 1.7rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .lists-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .lists-panel-title h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .lists-panel-title p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .lists-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    .list-frame-card {
+      background: var(--list-tint, #f0fdfa);
+      border: 1.5px solid var(--list-border, #99f6e4);
+      border-top: 5px solid var(--list-accent, #0d9488);
+      border-radius: 16px;
+      padding: 1.05rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .list-frame-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .list-frame-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .list-frame-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .list-frame-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: var(--list-accent, #0d9488);
+      color: #ffffff;
+    }
+
+    .list-frame-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      word-break: break-word;
+      line-height: 1.28;
+    }
+
+    .list-frame-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .list-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .list-icon-btn:hover {
+      background: #f8fafc;
+    }
+
+    .list-icon-btn.danger:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .list-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .list-stat-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--list-ink, #134e4a);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--list-border, #99f6e4);
+      padding: 0.18rem 0.55rem;
+      border-radius: 8px;
+    }
+
+    .list-preview-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 11px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .list-preview-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #64748b;
+    }
+
+    .list-preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .list-col-chip {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.14rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .list-frame-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+    }
+
+    .btn-open-list-frame {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--list-accent, #0d9488);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-open-list-frame:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .add-list-frame-card {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 1.35rem 1.15rem;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: #0f766e;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .add-list-frame-card:hover {
+      background: #f0fdfa;
+      border-color: #0d9488;
+      transform: translateY(-2px);
+    }
+
+    .add-list-plus-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ccfbf1;
+      border: 1.5px solid #5eead4;
+      color: #0f766e;
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .add-list-frame-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .add-list-frame-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-width: 220px;
+    }
+
+    .bottom-mini-hex-dock {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 105;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .mini-hex-tile {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.18));
+      font-family: inherit;
+    }
+
+    .mini-hex-tile:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.26));
+    }
+
+    .mini-hex-tile > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .mini-hex-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 1.45rem 0.75rem 0.65rem;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .mini-hex-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: rgba(255, 255, 255, 0.98);
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.24);
+    }
+
+    .mini-hex-art-slot {
+      width: 58px;
+      height: 58px;
+      margin: 0.18rem auto auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-hex-art-slot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 160;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 1.45rem 1.65rem;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+      margin-top: 2rem;
+    }
+
+    .modal-box h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: #475569;
+      margin-bottom: 1rem;
+    }
+
+    .modal-field {
+      margin-bottom: 0.95rem;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.32rem;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.15rem;
+    }
+
+    .list-sheet-surface {
+      width: 100%;
+      max-width: 1400px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.25rem 1.4rem 2rem;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    }
+
+    .sheet-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sheet-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .sheet-subcell-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-title-group h2 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sheet-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .sheet-inline-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.34rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .sheet-inline-field input {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.24rem 0.5rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .sheet-inline-field input[type="number"] {
+      width: 56px;
+      text-align: center;
+    }
+
+    .table-search-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+    }
+
+    .table-search-input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #0f172a;
+      width: 180px;
+      outline: none;
+    }
+
+    .search-count-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .search-nav-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 6px;
+      padding: 0.16rem 0.42rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .search-nav-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .search-filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      padding-left: 0.2rem;
+    }
+
+    #workspace-editor-container {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .excel-simple-table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #ffffff;
+    }
+
+    .excel-simple-table th,
+    .excel-simple-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0;
+      position: relative;
+    }
+
+    .excel-simple-table th {
+      background: #f8fafc;
+    }
+
+    .col-header-cell-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 36px;
+    }
+
+    .excel-col-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 0.7rem 0 0.55rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: inherit;
+    }
+
+    .excel-col-input:focus {
+      outline: 2px solid #0d9488;
+      outline-offset: -2px;
+      background: #ffffff;
+    }
+
+    .excel-col-input.search-match {
+      background: #fef08a;
+    }
+
+    .col-resize-handle {
+      position: absolute;
+      top: 0;
+      right: -3px;
+      width: 7px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 4;
+      background: transparent;
+      transition: background 0.12s ease;
+    }
+
+    .col-resize-handle:hover,
+    .col-resize-handle.resizing {
+      background: #0d9488;
+    }
+
+    .excel-cell-input {
+      display: block;
+      width: 100%;
+      height: 36px;
+      border: none;
+      background: #ffffff;
+      padding: 0 0.55rem;
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: #0f172a;
+      font-family: inherit;
+    }
+
+    .excel-cell-input.is-bold {
+      font-weight: 800;
+    }
+
+    .excel-cell-input.search-match {
+      background: #fef08a;
+    }
+
+    .excel-cell-input.search-current {
+      background: #fde047;
+      box-shadow: inset 0 0 0 2px #d97706;
+    }
+
+    .excel-cell-input:focus {
+      outline: 2px solid #0d9488;
+      outline-offset: -2px;
+    }
+
+    .table-context-menu {
+      position: fixed;
+      z-index: 250;
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      padding: 0.3rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .table-context-menu.open {
+      display: flex;
+    }
+
+    .context-menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 0.45rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .context-menu-item:hover {
+      background: #f1f5f9;
+    }
+
+    .context-menu-item.danger {
+      color: #b91c1c;
+    }
+
+    .context-menu-item.danger:hover {
+      background: #fef2f2;
+    }
+
+    .context-menu-sep {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 0.2rem 0.35rem;
+    }
+
+    .sheet-hint {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-primary {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 0.72rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 220;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.2rem 1.2rem 1.4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 960px) {
+      .hex-tile,
+      .hex-add-placeholder {
+        width: 220px;
+        height: 220px;
+      }
+      .hex-body {
+        padding: 2.1rem 1.25rem 1.1rem;
+      }
+      .hex-title {
+        font-size: 0.98rem;
+      }
+      .hex-art-slot {
+        width: 98px;
+        height: 98px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .brand-logo-corner {
+        position: static;
+        margin: 0.5rem 0 0 0.75rem;
+        align-self: flex-start;
+      }
+      .brand-logo-corner img {
+        height: 88px;
+        max-width: 240px;
+      }
+      .top-utility-bar,
+      main {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .lists-cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .hex-tile,
+      .hex-add-placeholder {
+        width: 170px;
+        height: 170px;
+      }
+      .hex-body {
+        padding: 1.5rem 0.8rem 0.8rem;
+      }
+      .hex-title {
+        font-size: 0.86rem;
+      }
+      .hex-counter {
+        font-size: 0.65rem;
+        padding: 0.08rem 0.42rem;
+      }
+      .hex-art-slot {
+        width: 64px;
+        height: 64px;
+      }
+      .bottom-mini-hex-dock {
+        position: static;
+        padding: 0 1rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="brand-logo-corner" href="index.html" title="Αρχική σελίδα">
+    <img src="logoy.png" alt="Λογότυπο εφαρμογής" />
+  </a>
+
+  <div class="top-utility-bar">
+    <div class="breadcrumb-group">
+      <div class="page-header-pill" id="root-breadcrumb-pill" onclick="exitSubcellToRoot()">
+        <h1>Λίστες</h1>
+        <span class="cells-quota-badge" id="cells-quota-badge">0 υποκυψέλες</span>
+      </div>
+
+      <span class="breadcrumb-sep" id="breadcrumb-sep" style="display:none;">›</span>
+
+      <div class="subcell-header-pill" id="subcell-breadcrumb-pill" style="display:none;">
+        <span class="subcell-name" id="active-subcell-title">Υποκυψέλη</span>
+        <span class="cells-quota-badge" id="subcell-tables-badge">0 λίστες</span>
+      </div>
+
+      <button type="button" class="btn-back-subcells" id="btn-back-subcells" style="display:none;" onclick="exitSubcellToRoot()">
+        ← Όλες οι Υποκυψέλες
+      </button>
+    </div>
+
+    <div class="top-actions-right">
+      <button type="button" class="btn-add-cell-top" id="btn-primary-add" onclick="handleTopAddAction()">
+        + Νέα Υποκυψέλη
+      </button>
+      <div class="btn-supabase-status" id="sb-status-box" title="Κατάσταση συγχρονισμού">
+        <span class="status-dot" id="sb-status-dot"></span>
+        <span id="sb-status-text">Supabase</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div id="lists-hex-board" class="board-wrapper"></div>
+  </main>
+
+  <div class="bottom-mini-hex-dock">
+    <a href="index.html" class="mini-hex-tile" title="Επιστροφή στην Αρχική σελίδα">
+      <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="gloss-MINI-HOME" x1="0%" y1="0%" x2="85%" y2="85%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+            <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+          </linearGradient>
+        </defs>
+        <path
+          id="mini-home-hex-path"
+          d=""
+          fill="#3b69d9"
+          stroke="#93c5fd"
+          stroke-width="6"
+          stroke-linejoin="round"
+        />
+        <path id="mini-home-hex-gloss" d="" fill="url(#gloss-MINI-HOME)" stroke="none" />
+      </svg>
+      <div class="mini-hex-body">
+        <div class="mini-hex-title">Αρχική</div>
+        <div class="mini-hex-art-slot" id="mini-home-art-slot"></div>
+      </div>
+    </a>
+  </div>
+
+  <div class="modal-backdrop" id="cell-modal">
+    <div class="modal-box" id="cell-modal-box">
+      <h3 id="cell-modal-title">Νέα Υποκυψέλη</h3>
+      <p id="cell-modal-desc">Δώστε ένα όνομα στη νέα υποκυψέλη (π.χ. Τάξεις, Υλικά).</p>
+      <div class="modal-field">
+        <label for="cell-title-input">Όνομα Υποκυψέλης</label>
+        <input type="text" id="cell-title-input" placeholder="π.χ. Τάξεις, Εκδηλώσεις..." maxlength="42" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeCellModal()">Ακύρωση</button>
+        <button type="button" class="btn btn-primary" id="cell-modal-submit-btn" onclick="submitCellModal()">Δημιουργία</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="table-editor-modal">
+    <div class="list-sheet-surface">
+      <div class="sheet-top-bar">
+        <div class="sheet-title-group">
+          <span class="sheet-subcell-tag" id="editor-subcell-label">Υποκυψέλη</span>
+          <h2 id="editor-table-heading">Νέα Λίστα</h2>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="triggerFileImport()">Εισαγωγή αρχείου</button>
+          <input type="file" id="sheet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFileImport(event)" />
+          <button type="button" class="btn btn-danger" onclick="deleteEditingTable()">Διαγραφή λίστας</button>
+          <button type="button" class="btn btn-primary" onclick="saveAndCloseTableEditor()">Αποθήκευση &amp; Κλείσιμο</button>
+          <button type="button" class="btn" onclick="closeTableEditorWithoutSave()">Ακύρωση</button>
+        </div>
+      </div>
+
+      <div class="sheet-controls-row">
+        <label class="sheet-inline-field">
+          <span>Ονομασία λίστας:</span>
+          <input
+            type="text"
+            id="active-table-name-input"
+            placeholder="π.χ. Τάξη Ε1 - Όργανα"
+            oninput="updateDraftTableName(this.value)"
+          />
+        </label>
+        <label class="sheet-inline-field">
+          <span>Στήλες:</span>
+          <input type="number" id="grid-cols-input" min="1" max="20" onchange="applyGridDimensions(this.value, null)" />
+        </label>
+        <label class="sheet-inline-field">
+          <span>Σειρές:</span>
+          <input type="number" id="grid-rows-input" min="1" max="100" onchange="applyGridDimensions(null, this.value)" />
+        </label>
+        <button type="button" class="btn" onclick="addGridColumn()">+ Στήλη</button>
+        <button type="button" class="btn" onclick="addGridRow()">+ Σειρά</button>
+
+        <div class="table-search-box">
+          <span>🔍</span>
+          <input
+            type="text"
+            id="table-search-input"
+            class="table-search-input"
+            placeholder="Αναζήτηση στη λίστα..."
+            oninput="handleSearchInput(this.value)"
+            onkeydown="handleSearchKeydown(event)"
+          />
+          <span class="search-count-badge" id="search-count-badge" style="display:none;">0 / 0</span>
+          <button type="button" class="search-nav-btn" id="search-prev-btn" style="display:none;" title="Προηγούμενο αποτέλεσμα" onclick="stepSearchMatch(-1)">▲</button>
+          <button type="button" class="search-nav-btn" id="search-next-btn" style="display:none;" title="Επόμενο αποτέλεσμα" onclick="stepSearchMatch(1)">▼</button>
+          <button type="button" class="search-nav-btn" id="search-clear-btn" style="display:none;" title="Καθαρισμός αναζήτησης" onclick="clearSearch()">✕</button>
+          <label class="search-filter-toggle" id="search-filter-wrap" style="display:none;">
+            <input type="checkbox" id="search-filter-only-checkbox" onchange="toggleSearchFilterOnly(this.checked)" />
+            <span>Μόνο ταιριαστές γραμμές</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="workspace-editor-container"></div>
+
+      <div class="sheet-hint">
+        Αναζήτηση με Enter / Shift+Enter • Δεξί κλικ σε στήλη ή γραμμή για διαγραφή/εισαγωγή • Ctrl+B για έντονα
+      </div>
+    </div>
+  </div>
+
+  <div class="table-context-menu" id="table-context-menu">
+    <button type="button" class="context-menu-item" id="ctx-insert-col-before" onclick="ctxInsertCol(0)">Εισαγωγή στήλης αριστερά</button>
+    <button type="button" class="context-menu-item" id="ctx-insert-col-after" onclick="ctxInsertCol(1)">Εισαγωγή στήλης δεξιά</button>
+    <button type="button" class="context-menu-item danger" id="ctx-delete-col" onclick="ctxDeleteCol()">Διαγραφή αυτής της στήλης</button>
+    <div class="context-menu-sep"></div>
+    <button type="button" class="context-menu-item" id="ctx-insert-row-above" onclick="ctxInsertRow(0)">Εισαγωγή γραμμής από πάνω</button>
+    <button type="button" class="context-menu-item" id="ctx-insert-row-below" onclick="ctxInsertRow(1)">Εισαγωγή γραμμής από κάτω</button>
+    <button type="button" class="context-menu-item danger" id="ctx-delete-row" onclick="ctxDeleteRow()">Διαγραφή αυτής της γραμμής</button>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <footer>
+    Λίστες & Οργάνωση • Προγραμματισμός Διδακτέας Ύλης
+  </footer>
+
+  <script>
+    const DEFAULT_SUPABASE_URL = "https://filjdwotqvtjutjdeqoh.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_NgMn7RpIEp7ePASbiMVKcQ_gyHP1sXD";
+    const SB_CONFIG_KEY = "school_planner_supabase_cfg_v1";
+    const LIST_CELLS_STORAGE_KEY = "school_lists_hex_cells_v1";
+    const DEFAULT_COL_WIDTH = 190;
+
+    const CELL_THEMES = [
+      { id: "amber",   color: "#d97706", stroke: "#fcd34d", ink: "#78350f", iconKind: "folder" },
+      { id: "emerald", color: "#2e8b57", stroke: "#86efac", ink: "#14532d", iconKind: "binder" },
+      { id: "cobalt",  color: "#3b69d9", stroke: "#93c5fd", ink: "#1e3a8a", iconKind: "hourglass" },
+      { id: "violet",  color: "#7c4dff", stroke: "#c4b5fd", ink: "#4c1d95", iconKind: "bulb" },
+      { id: "magenta", color: "#c23b72", stroke: "#f9a8d4", ink: "#831843", iconKind: "bookmark" },
+      { id: "ocean",   color: "#2b7a9b", stroke: "#7dd3fc", ink: "#164e63", iconKind: "bell" },
+      { id: "teal",    color: "#0d9488", stroke: "#5eead4", ink: "#134e4a", iconKind: "stamp" },
+      { id: "crimson", color: "#d9486b", stroke: "#fda4af", ink: "#881337", iconKind: "star" },
+      { id: "indigo",  color: "#4f46e5", stroke: "#c7d2fe", ink: "#1e1b4b", iconKind: "paperclip" },
+      { id: "pine",    color: "#2a7868", stroke: "#6ee7b7", ink: "#134e4a", iconKind: "key" }
+    ];
+
+    const LIST_FRAME_PALETTE = [
+      { accent: "#0d9488", tint: "#f0fdfa", border: "#99f6e4", ink: "#134e4a" },
+      { accent: "#2563eb", tint: "#eff6ff", border: "#bfdbfe", ink: "#1e3a8a" },
+      { accent: "#d97706", tint: "#fffbeb", border: "#fde68a", ink: "#78350f" },
+      { accent: "#7c3aed", tint: "#f5f3ff", border: "#ddd6fe", ink: "#4c1d95" },
+      { accent: "#16a34a", tint: "#f0fdf4", border: "#bbf7d0", ink: "#14532d" },
+      { accent: "#db2777", tint: "#fdf2f8", border: "#fbcfe8", ink: "#831843" },
+      { accent: "#0284c7", tint: "#f0f9ff", border: "#bae6fd", ink: "#0c4a6e" },
+      { accent: "#e11d48", tint: "#fff1f2", border: "#fecdd3", ink: "#881337" }
+    ];
+
+    function buildFineLineArtSvg(kind, inkColor) {
+      const baseAttrs = `viewBox="0 0 160 160" fill="none" stroke="${inkColor}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+
+      switch (kind) {
+        case "folder":
+          return `<svg ${baseAttrs}><path d="M22 46 C22 39 27 34 34 34 H64 L75 46 H126 C133 46 138 51 138 58 V116 C138 123 133 128 126 128 H34 C27 128 22 123 22 116 Z" fill="${inkColor}" fill-opacity="0.1" /><line x1="22" y1="62" x2="138" y2="62" stroke-width="1.35" /><line x1="42" y1="82" x2="118" y2="82" stroke-width="1.3" /><line x1="42" y1="98" x2="96" y2="98" stroke-width="1.3" /></svg>`;
+        case "binder":
+          return `<svg ${baseAttrs}><rect x="34" y="22" width="92" height="116" rx="10" fill="${inkColor}" fill-opacity="0.09" /><line x1="54" y1="22" x2="54" y2="138" stroke-width="1.4" /><circle cx="44" cy="48" r="3.5" fill="${inkColor}" fill-opacity="0.25" /><circle cx="44" cy="80" r="3.5" fill="${inkColor}" fill-opacity="0.25" /><circle cx="44" cy="112" r="3.5" fill="${inkColor}" fill-opacity="0.25" /><rect x="68" y="42" width="44" height="22" rx="4" fill="${inkColor}" fill-opacity="0.12" /><line x1="68" y1="82" x2="112" y2="82" stroke-width="1.3" /><line x1="68" y1="96" x2="104" y2="96" stroke-width="1.3" /></svg>`;
+        case "hourglass":
+          return `<svg ${baseAttrs}><rect x="38" y="20" width="84" height="8" rx="3" fill="${inkColor}" fill-opacity="0.18" /><rect x="38" y="132" width="84" height="8" rx="3" fill="${inkColor}" fill-opacity="0.18" /><path d="M48 28 C48 56 72 68 72 80 C72 92 48 104 48 132" /><path d="M112 28 C112 56 88 68 88 80 C88 92 112 104 112 132" /><path d="M55 48 H105 C101 60 88 68 80 72 C72 68 59 60 55 48 Z" fill="${inkColor}" fill-opacity="0.14" /><path d="M53 132 C58 116 70 110 80 110 C90 110 102 116 107 132 Z" fill="${inkColor}" fill-opacity="0.22" /><line x1="80" y1="74" x2="80" y2="108" stroke-dasharray="2 4" stroke-width="1.35" /></svg>`;
+        case "bulb":
+          return `<svg ${baseAttrs}><path d="M54 68 C54 46 66 32 80 32 C94 32 106 46 106 68 C106 81 97 90 93 102 H67 C63 90 54 81 54 68 Z" fill="${inkColor}" fill-opacity="0.11" /><rect x="68" y="102" width="24" height="16" rx="3" fill="${inkColor}" fill-opacity="0.18" /><line x1="68" y1="108" x2="92" y2="108" stroke-width="1.2" /><line x1="68" y1="113" x2="92" y2="113" stroke-width="1.2" /><path d="M73 118 C73 124 87 124 87 118" stroke-width="1.5" /><line x1="80" y1="14" x2="80" y2="23" /><line x1="34" y1="68" x2="43" y2="68" /><line x1="117" y1="68" x2="126" y2="68" /><line x1="46" y1="34" x2="53" y2="41" /><line x1="114" y1="34" x2="107" y2="41" /></svg>`;
+        case "bookmark":
+          return `<svg ${baseAttrs}><path d="M46 24 H114 V136 L80 112 L46 136 Z" fill="${inkColor}" fill-opacity="0.11" /><path d="M54 32 H106 V120 L80 102 L54 120 Z" stroke-width="1.15" stroke-opacity="0.7" /><polygon points="80,50 85,61 97,62 88,70 91,82 80,76 69,82 72,70 63,62 75,61" fill="${inkColor}" fill-opacity="0.18" stroke-width="1.35" /></svg>`;
+        case "bell":
+          return `<svg ${baseAttrs}><path d="M80 22 C84 22 87 25 87 29" stroke-width="1.5" /><path d="M46 98 C46 62 56 32 80 32 C104 32 114 62 114 98 L124 112 H36 L46 98 Z" fill="${inkColor}" fill-opacity="0.11" /><line x1="45" y1="98" x2="115" y2="98" stroke-width="1.25" /><path d="M68 112 C68 121 92 121 92 112" fill="${inkColor}" fill-opacity="0.22" /></svg>`;
+        case "stamp":
+          return `<svg ${baseAttrs}><path d="M68 38 C68 25 92 25 92 38 C92 48 86 56 86 72 H74 C74 56 68 48 68 38 Z" fill="${inkColor}" fill-opacity="0.16" /><rect x="42" y="72" width="76" height="22" rx="6" fill="${inkColor}" fill-opacity="0.11" /><rect x="34" y="94" width="92" height="12" rx="4" fill="${inkColor}" fill-opacity="0.2" /><line x1="28" y1="122" x2="132" y2="122" stroke-width="1.7" /></svg>`;
+        case "star":
+          return `<svg ${baseAttrs}><polygon points="80,22 96,58 135,62 105,88 114,126 80,106 46,126 55,88 25,62 64,58" fill="${inkColor}" fill-opacity="0.12" /><polygon points="80,36 91,61 118,64 98,82 104,109 80,95 56,109 62,82 42,64 69,61" stroke-width="1.15" stroke-opacity="0.7" /></svg>`;
+        case "paperclip":
+          return `<svg ${baseAttrs}><path d="M98 48 V106 C98 120 87 130 74 130 C61 130 50 120 50 106 V44 C50 32 59 24 70 24 C81 24 90 32 90 44 V102 C90 110 83 116 75 116 C67 116 61 110 61 102 V52" stroke-width="2.1" /></svg>`;
+        case "key":
+          return `<svg ${baseAttrs}><g transform="rotate(-35 80 80)"><circle cx="52" cy="80" r="22" fill="${inkColor}" fill-opacity="0.11" /><circle cx="48" cy="80" r="8" fill="${inkColor}" fill-opacity="0.18" /><line x1="74" y1="80" x2="134" y2="80" stroke-width="2" /><polyline points="112,80 112,96 122,96 122,88" stroke-width="1.8" /><line x1="130" y1="80" x2="130" y2="98" stroke-width="1.8" /></g></svg>`;
+        case "home":
+        default:
+          return `<svg ${baseAttrs}><polyline points="26,76 80,28 134,76" stroke-width="1.85" /><path d="M40 65 V130 H120 V65" fill="${inkColor}" fill-opacity="0.09" /><rect x="68" y="90" width="24" height="40" rx="3" fill="${inkColor}" fill-opacity="0.16" /><circle cx="87" cy="111" r="2" fill="${inkColor}" /></svg>`;
+      }
+    }
+
+    function makeDefaultCellEntry() {
+      return { text: "", bold: false };
+    }
+
+    function makeSingleTableObject(name = "", colsCount = 3, rowsCount = 8, colorIdx = 0) {
+      const headers = [];
+      const colWidths = [];
+      for (let c = 0; c < colsCount; c++) {
+        headers.push("");
+        colWidths.push(DEFAULT_COL_WIDTH);
+      }
+      const rows = [];
+      for (let r = 0; r < rowsCount; r++) {
+        const rowCells = [];
+        for (let c = 0; c < colsCount; c++) rowCells.push(makeDefaultCellEntry());
+        rows.push(rowCells);
+      }
+      return {
+        id: "tbl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        colorIdx: colorIdx % LIST_FRAME_PALETTE.length,
+        headers,
+        colWidths,
+        rows
+      };
+    }
+
+    function normalizeSingleTable(rawList, fallbackIdx = 0) {
+      const name = String(rawList?.name || "").trim() || `Λίστα ${fallbackIdx + 1}`;
+      const id = String(rawList?.id || ("tbl_" + fallbackIdx + "_" + Math.random().toString(36).slice(2, 5)));
+      const colorIdx = typeof rawList?.colorIdx === "number" && !isNaN(rawList.colorIdx)
+        ? Math.abs(rawList.colorIdx) % LIST_FRAME_PALETTE.length
+        : fallbackIdx % LIST_FRAME_PALETTE.length;
+      const colsCount = Math.min(20, Math.max(1,
+        Array.isArray(rawList?.headers) && rawList.headers.length > 0
+          ? rawList.headers.length
+          : (Array.isArray(rawList?.rows?.[0]) ? rawList.rows[0].length : 3)
+      ));
+      const headers = [];
+      const colWidths = [];
+      for (let c = 0; c < colsCount; c++) {
+        const rawH = String(rawList?.headers?.[c] ?? "");
+        headers.push(/^Στήλη \d+$/.test(rawH.trim()) ? "" : rawH);
+        const w = Number(rawList?.colWidths?.[c]);
+        colWidths.push(!isNaN(w) && w >= 70 && w <= 700 ? w : DEFAULT_COL_WIDTH);
+      }
+      const rawRows = Array.isArray(rawList?.rows) && rawList.rows.length > 0 ? rawList.rows : [[], [], []];
+      const rows = rawRows.slice(0, 100).map(r => {
+        const rowArr = [];
+        for (let c = 0; c < colsCount; c++) {
+          const entry = Array.isArray(r) ? r[c] : null;
+          if (entry && typeof entry === "object") {
+            rowArr.push({ text: String(entry.text || ""), bold: Boolean(entry.bold) });
+          } else {
+            rowArr.push({ text: String(entry || ""), bold: false });
+          }
+        }
+        return rowArr;
+      });
+      return { id, name, colorIdx, headers, colWidths, rows };
+    }
+
+    function normalizeSubcellTables(rawCell) {
+      if (Array.isArray(rawCell?.lists)) {
+        return rawCell.lists.map((l, idx) => normalizeSingleTable(l, idx));
+      }
+      if (rawCell?.table) {
+        return [normalizeSingleTable({ id: "tbl_legacy", name: "Λίστα 1", ...rawCell.table }, 0)];
+      }
+      return [];
+    }
+
+    function countFilledInSingleTable(tbl) {
+      if (!tbl || !Array.isArray(tbl.rows)) return 0;
+      let total = 0;
+      for (const r of tbl.rows) {
+        for (const c of r) {
+          if (String(c?.text || "").trim()) total++;
+        }
+      }
+      return total;
+    }
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+
+    let subcells = loadLocalSubcells();
+    let currentSubcellId = null;
+
+    let modalMode = "create";
+    let editingSubcellId = null;
+
+    let editingTableId = null;
+    let draftTable = null;
+
+    let searchQuery = "";
+    let searchMatches = [];
+    let currentSearchMatchIdx = -1;
+    let searchFilterOnlyRows = false;
+    let ctxTarget = { rowIdx: null, colIdx: null };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3400);
+    }
+
+    function setSupabaseStatus(state, label, titleText = "") {
+      const dot = document.getElementById("sb-status-dot");
+      const text = document.getElementById("sb-status-text");
+      const box = document.getElementById("sb-status-box");
+      if (dot) {
+        dot.classList.remove("connected", "error");
+        if (state === "connected") dot.classList.add("connected");
+        if (state === "error") dot.classList.add("error");
+      }
+      if (text) text.textContent = label;
+      if (box && titleText) box.title = titleText;
+    }
+
+    function loadLocalSubcells() {
+      try {
+        const raw = localStorage.getItem(LIST_CELLS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.map(c => ({
+              ...c,
+              lists: normalizeSubcellTables(c)
+            }));
+          }
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function persistLocalSubcells(cells) {
+      try {
+        localStorage.setItem(LIST_CELLS_STORAGE_KEY, JSON.stringify(cells));
+      } catch (e) {}
+    }
+
+    function pickNextSubcellTheme() {
+      const usedIds = new Set(subcells.map(c => c.themeId));
+      const unused = CELL_THEMES.find(t => !usedIds.has(t.id));
+      if (unused) return unused;
+      return CELL_THEMES[subcells.length % CELL_THEMES.length];
+    }
+
+    function getSubcellTheme(themeId, fallbackIdx = 0) {
+      return CELL_THEMES.find(t => t.id === themeId) || CELL_THEMES[fallbackIdx % CELL_THEMES.length];
+    }
+
+    function getListFrameTheme(tbl, idx = 0) {
+      const cIdx = typeof tbl?.colorIdx === "number" ? tbl.colorIdx : idx;
+      return LIST_FRAME_PALETTE[Math.abs(cIdx) % LIST_FRAME_PALETTE.length];
+    }
+
+    function buildRoundedRegularHexPath(cx, cy, R, cornerRadius) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angleRad = ((60 * i - 90) * Math.PI) / 180;
+        pts.push([cx + R * Math.cos(angleRad), cy + R * Math.sin(angleRad)]);
+      }
+
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const prev = pts[(i + 5) % 6];
+        const curr = pts[i];
+        const next = pts[(i + 1) % 6];
+
+        const v1x = prev[0] - curr[0];
+        const v1y = prev[1] - curr[1];
+        const len1 = Math.hypot(v1x, v1y) || 1;
+
+        const v2x = next[0] - curr[0];
+        const v2y = next[1] - curr[1];
+        const len2 = Math.hypot(v2x, v2y) || 1;
+
+        const d1 = Math.min(cornerRadius, len1 * 0.35);
+        const d2 = Math.min(cornerRadius, len2 * 0.35);
+
+        const p1x = curr[0] + (v1x / len1) * d1;
+        const p1y = curr[1] + (v1y / len1) * d1;
+        const p2x = curr[0] + (v2x / len2) * d2;
+        const p2y = curr[1] + (v2y / len2) * d2;
+
+        if (i === 0) d += `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        else d += `L ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        d += `Q ${curr[0].toFixed(1)} ${curr[1].toFixed(1)}, ${p2x.toFixed(1)} ${p2y.toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
+    function getActiveSubcell() {
+      if (!currentSubcellId) return null;
+      return subcells.find(c => c.id === currentSubcellId) || null;
+    }
+
+    function enterSubcell(subcellId) {
+      const target = subcells.find(c => c.id === subcellId);
+      if (!target) return;
+      currentSubcellId = subcellId;
+      renderBoard();
+    }
+
+    function exitSubcellToRoot() {
+      if (!currentSubcellId) return;
+      currentSubcellId = null;
+      renderBoard();
+    }
+
+    function handleTopAddAction() {
+      if (currentSubcellId) {
+        openUnusedTableHex();
+      } else {
+        openNewSubcellModal();
+      }
+    }
+
+    function renderSubcellHexTile(cell, idx) {
+      const theme = getSubcellTheme(cell.themeId, idx);
+      const pathD = buildRoundedRegularHexPath(150, 150, 142, 22);
+      const glossId = `gloss-sub-${escapeHtml(cell.id)}`;
+      const tablesCount = Array.isArray(cell.lists) ? cell.lists.length : 0;
+
+      return `
+        <div class="hex-tile" data-id="${escapeHtml(cell.id)}" onclick="enterSubcell('${escapeHtml(cell.id)}')">
+          <div class="hex-tile-actions" onclick="event.stopPropagation()">
+            <button type="button" class="hex-mini-action-btn" title="Μετονομασία υποκυψέλης" onclick="openEditSubcellModal('${escapeHtml(cell.id)}')">✎</button>
+            <button type="button" class="hex-mini-action-btn delete" title="Διαγραφή υποκυψέλης" onclick="deleteSubcell('${escapeHtml(cell.id)}')">✕</button>
+          </div>
+          <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="${glossId}" x1="0%" y1="0%" x2="85%" y2="85%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+              </linearGradient>
+            </defs>
+            <path
+              d="${pathD}"
+              fill="${theme.color}"
+              stroke="${theme.stroke}"
+              stroke-width="6"
+              stroke-linejoin="round"
+            />
+            <path d="${pathD}" fill="url(#${glossId})" stroke="none" />
+          </svg>
+          <div class="hex-body">
+            <div class="hex-header-group">
+              <div class="hex-title">${escapeHtml(cell.title)}</div>
+              <div class="hex-counter">${tablesCount} ${tablesCount === 1 ? "λίστα" : "λίστες"}</div>
+            </div>
+            <div class="hex-art-slot">${buildFineLineArtSvg(theme.iconKind, theme.ink)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListFrameCard(tbl, idx) {
+      const theme = getListFrameTheme(tbl, idx);
+      const colsCount = Array.isArray(tbl.headers) ? tbl.headers.length : 0;
+      const rowsCount = Array.isArray(tbl.rows) ? tbl.rows.length : 0;
+      const filledCount = countFilledInSingleTable(tbl);
+      const namedHeaders = (tbl.headers || []).map(h => String(h || "").trim()).filter(Boolean);
+
+      const headersHtml = namedHeaders.length > 0
+        ? `
+          <div class="list-preview-box">
+            <span class="list-preview-label">Στήλες λίστας</span>
+            <div class="list-preview-chips">
+              ${namedHeaders.map(h => `<span class="list-col-chip">${escapeHtml(h)}</span>`).join("")}
+            </div>
+          </div>
+        `
+        : "";
+
+      return `
+        <article
+          class="list-frame-card"
+          style="--list-accent:${theme.accent}; --list-tint:${theme.tint}; --list-border:${theme.border}; --list-ink:${theme.ink};"
+        >
+          <div>
+            <div class="list-frame-top">
+              <div class="list-frame-identity">
+                <span class="list-frame-badge">Λίστα #${idx + 1}</span>
+                <h3 class="list-frame-name">${escapeHtml(tbl.name || `Λίστα ${idx + 1}`)}</h3>
+              </div>
+              <div class="list-frame-actions-top">
+                <button
+                  type="button"
+                  class="list-icon-btn"
+                  title="Επεξεργασία λίστας"
+                  onclick="openExistingTableHex('${escapeHtml(tbl.id)}')"
+                >✏️</button>
+                <button
+                  type="button"
+                  class="list-icon-btn danger"
+                  title="Διαγραφή λίστας"
+                  onclick="deleteSavedTableHex('${escapeHtml(tbl.id)}')"
+                >🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-stats-strip" style="margin-top:0.65rem;">
+              <span class="list-stat-pill">${colsCount} ${colsCount === 1 ? "στήλη" : "στήλες"}</span>
+              <span class="list-stat-pill">${rowsCount} ${rowsCount === 1 ? "σειρά" : "σειρές"}</span>
+              <span class="list-stat-pill">${filledCount} συμπληρωμένα</span>
+            </div>
+          </div>
+
+          ${headersHtml}
+
+          <div class="list-frame-footer">
+            <button
+              type="button"
+              class="btn-open-list-frame"
+              onclick="openExistingTableHex('${escapeHtml(tbl.id)}')"
+            >
+              Άνοιγμα &amp; Επεξεργασία Λίστας
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderUnusedPlaceholderHex() {
+      const pathD = buildRoundedRegularHexPath(150, 150, 142, 22);
+      return `
+        <button type="button" class="hex-add-placeholder" onclick="openNewSubcellModal()" title="Νέα Υποκυψέλη">
+          <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+            <path
+              d="${pathD}"
+              fill="#f0fdfa"
+              stroke="#5eead4"
+              stroke-width="5"
+              stroke-dasharray="14 10"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="hex-add-body">
+            <div class="hex-add-plus">+</div>
+            <div class="hex-add-label">Νέα Υποκυψέλη</div>
+            <div class="hex-add-sub">Δημιουργία νέας θεματικής ενότητας</div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("lists-hex-board");
+      const rootPill = document.getElementById("root-breadcrumb-pill");
+      const quotaBadge = document.getElementById("cells-quota-badge");
+      const sepEl = document.getElementById("breadcrumb-sep");
+      const subPill = document.getElementById("subcell-breadcrumb-pill");
+      const subTitleEl = document.getElementById("active-subcell-title");
+      const subTablesBadge = document.getElementById("subcell-tables-badge");
+      const backBtn = document.getElementById("btn-back-subcells");
+      const primaryAddBtn = document.getElementById("btn-primary-add");
+
+      const activeSubcell = getActiveSubcell();
+
+      if (quotaBadge) {
+        quotaBadge.textContent = `${subcells.length} ${subcells.length === 1 ? "υποκυψέλη" : "υποκυψέλες"}`;
+      }
+
+      if (!activeSubcell) {
+        if (rootPill) rootPill.classList.remove("clickable");
+        if (sepEl) sepEl.style.display = "none";
+        if (subPill) subPill.style.display = "none";
+        if (backBtn) backBtn.style.display = "none";
+        if (primaryAddBtn) primaryAddBtn.textContent = "+ Νέα Υποκυψέλη";
+
+        const tilesHtml = [];
+        subcells.forEach((cell, idx) => {
+          tilesHtml.push(renderSubcellHexTile(cell, idx));
+        });
+        tilesHtml.push(renderUnusedPlaceholderHex());
+
+        const rows = [];
+        for (let i = 0; i < tilesHtml.length; i += 3) {
+          rows.push(tilesHtml.slice(i, i + 3));
+        }
+
+        board.innerHTML = rows
+          .map(rowItems => `<div class="hex-row">${rowItems.join("")}</div>`)
+          .join("");
+      } else {
+        const tables = Array.isArray(activeSubcell.lists) ? activeSubcell.lists : [];
+
+        if (rootPill) rootPill.classList.add("clickable");
+        if (sepEl) sepEl.style.display = "inline";
+        if (subPill) subPill.style.display = "inline-flex";
+        if (subTitleEl) subTitleEl.textContent = activeSubcell.title;
+        if (subTablesBadge) {
+          subTablesBadge.textContent = `${tables.length} ${tables.length === 1 ? "λίστα" : "λίστες"}`;
+        }
+        if (backBtn) backBtn.style.display = "inline-flex";
+        if (primaryAddBtn) primaryAddBtn.textContent = "+ Νέα Λίστα";
+
+        const cardsHtml = tables.map((tbl, idx) => renderListFrameCard(tbl, idx)).join("");
+
+        board.innerHTML = `
+          <section class="lists-surface-panel">
+            <div class="lists-panel-header">
+              <div class="lists-panel-title">
+                <h2>Λίστες ενότητας «${escapeHtml(activeSubcell.title)}»</h2>
+                <p>Κάθε λίστα εμφανίζεται ως ξεχωριστό χρωματιστό πλαίσιο με την ονομασία και τα στοιχεία της.</p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="openUnusedTableHex()">+ Προσθήκη Λίστας</button>
+            </div>
+
+            <div class="lists-cards-grid">
+              ${cardsHtml}
+              <button type="button" class="add-list-frame-card" onclick="openUnusedTableHex()">
+                <span class="add-list-plus-circle">+</span>
+                <span class="add-list-frame-title">Νέα Λίστα</span>
+                <span class="add-list-frame-desc">Δημιουργία νέου χρωματιστού πλαισίου λίστας με στήλες και γραμμές</span>
+              </button>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    function openNewSubcellModal() {
+      modalMode = "create";
+      editingSubcellId = null;
+
+      document.getElementById("cell-modal-title").textContent = "Νέα Υποκυψέλη";
+      document.getElementById("cell-modal-desc").textContent = "Δώστε ένα όνομα στη νέα υποκυψέλη (π.χ. Τάξεις, Υλικά).";
+      document.getElementById("cell-modal-submit-btn").textContent = "Δημιουργία";
+
+      const input = document.getElementById("cell-title-input");
+      input.value = "";
+      document.getElementById("cell-modal").classList.add("open");
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function openEditSubcellModal(subcellId) {
+      const cell = subcells.find(c => c.id === subcellId);
+      if (!cell) return;
+
+      modalMode = "edit";
+      editingSubcellId = subcellId;
+
+      document.getElementById("cell-modal-title").textContent = "Μετονομασία Υποκυψέλης";
+      document.getElementById("cell-modal-desc").textContent = "Αλλάξτε το όνομα της επιλεγμένης υποκυψέλης.";
+      document.getElementById("cell-modal-submit-btn").textContent = "Αποθήκευση";
+
+      const input = document.getElementById("cell-title-input");
+      input.value = cell.title;
+      document.getElementById("cell-modal").classList.add("open");
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeCellModal() {
+      document.getElementById("cell-modal").classList.remove("open");
+    }
+
+    async function submitCellModal() {
+      const input = document.getElementById("cell-title-input");
+      const title = (input.value || "").trim();
+      if (!title) {
+        showToast("Πληκτρολογήστε ένα όνομα για την υποκυψέλη.");
+        input.focus();
+        return;
+      }
+
+      if (modalMode === "create") {
+        const chosenTheme = pickNextSubcellTheme();
+        const newCell = {
+          id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          themeId: chosenTheme.id,
+          lists: [],
+          createdAt: new Date().toISOString()
+        };
+        subcells.push(newCell);
+        persistLocalSubcells(subcells);
+        const savedOk = await syncCellsToSupabase();
+        closeCellModal();
+        showToast(savedOk
+          ? `Η υποκυψέλη «${title}» αποθηκεύτηκε στο Supabase!`
+          : `Η υποκυψέλη «${title}» μπήκε τοπικά.`);
+        enterSubcell(newCell.id);
+      } else if (modalMode === "edit" && editingSubcellId) {
+        const target = subcells.find(c => c.id === editingSubcellId);
+        if (target) {
+          target.title = title;
+          persistLocalSubcells(subcells);
+          const savedOk = await syncCellsToSupabase();
+          renderBoard();
+          showToast(savedOk ? "Το όνομα αποθηκεύτηκε στο Supabase!" : "Το όνομα ενημερώθηκε τοπικά.");
+        }
+        closeCellModal();
+      }
+    }
+
+    async function deleteSubcell(subcellId) {
+      const idx = subcells.findIndex(c => c.id === subcellId);
+      if (idx === -1) return;
+      const removedTitle = subcells[idx].title;
+      subcells.splice(idx, 1);
+      if (currentSubcellId === subcellId) currentSubcellId = null;
+      persistLocalSubcells(subcells);
+      await syncCellsToSupabase();
+      renderBoard();
+      showToast(`Η υποκυψέλη «${removedTitle}» αφαιρέθηκε.`);
+    }
+
+    function openUnusedTableHex() {
+      const subcell = getActiveSubcell();
+      if (!subcell) return;
+
+      const existingCount = Array.isArray(subcell.lists) ? subcell.lists.length : 0;
+      editingTableId = null;
+      draftTable = makeSingleTableObject("", 3, 8, existingCount);
+
+      resetSearchState();
+      document.getElementById("editor-subcell-label").textContent = `Υποκυψέλη: ${subcell.title}`;
+      document.getElementById("editor-table-heading").textContent = `Νέα Λίστα #${existingCount + 1}`;
+      const nameInp = document.getElementById("active-table-name-input");
+      if (nameInp) nameInp.value = "";
+
+      syncTableControls();
+      renderTableEditor();
+
+      document.getElementById("table-editor-modal").classList.add("open");
+      setTimeout(() => {
+        if (nameInp) nameInp.focus();
+      }, 40);
+    }
+
+    function openExistingTableHex(tableId) {
+      const subcell = getActiveSubcell();
+      if (!subcell) return;
+      const foundIdx = subcell.lists.findIndex(t => t.id === tableId);
+      if (foundIdx === -1) return;
+
+      editingTableId = tableId;
+      draftTable = JSON.parse(JSON.stringify(normalizeSingleTable(subcell.lists[foundIdx], foundIdx)));
+
+      resetSearchState();
+      document.getElementById("editor-subcell-label").textContent = `Υποκυψέλη: ${subcell.title}`;
+      document.getElementById("editor-table-heading").textContent = draftTable.name;
+      const nameInp = document.getElementById("active-table-name-input");
+      if (nameInp) nameInp.value = draftTable.name;
+
+      syncTableControls();
+      renderTableEditor();
+
+      document.getElementById("table-editor-modal").classList.add("open");
+    }
+
+    function closeTableEditorWithoutSave() {
+      hideContextMenu();
+      resetSearchState();
+      document.getElementById("table-editor-modal").classList.remove("open");
+      editingTableId = null;
+      draftTable = null;
+    }
+
+    async function saveAndCloseTableEditor() {
+      const subcell = getActiveSubcell();
+      if (!subcell || !draftTable) {
+        closeTableEditorWithoutSave();
+        return;
+      }
+
+      const existingIdx = editingTableId
+        ? subcell.lists.findIndex(t => t.id === editingTableId)
+        : -1;
+
+      const fallbackNum = existingIdx !== -1 ? existingIdx + 1 : subcell.lists.length + 1;
+      const cleanedName = String(draftTable.name || "").trim() || `Λίστα ${fallbackNum}`;
+      draftTable.name = cleanedName;
+
+      const normalized = normalizeSingleTable(draftTable, fallbackNum - 1);
+
+      if (existingIdx !== -1) {
+        subcell.lists[existingIdx] = normalized;
+      } else {
+        subcell.lists.push(normalized);
+      }
+
+      persistLocalSubcells(subcells);
+      const savedOk = await syncCellsToSupabase();
+
+      closeTableEditorWithoutSave();
+      renderBoard();
+      showToast(savedOk
+        ? `Η λίστα «${cleanedName}» αποθηκεύτηκε στο Supabase!`
+        : `Η λίστα «${cleanedName}» αποθηκεύτηκε τοπικά.`);
+    }
+
+    async function deleteEditingTable() {
+      const subcell = getActiveSubcell();
+      if (!subcell) {
+        closeTableEditorWithoutSave();
+        return;
+      }
+
+      if (editingTableId) {
+        const idx = subcell.lists.findIndex(t => t.id === editingTableId);
+        if (idx !== -1) {
+          const removedName = subcell.lists[idx].name;
+          subcell.lists.splice(idx, 1);
+          persistLocalSubcells(subcells);
+          await syncCellsToSupabase();
+          showToast(`Η λίστα «${removedName}» διαγράφηκε.`);
+        }
+      }
+
+      closeTableEditorWithoutSave();
+      renderBoard();
+    }
+
+    async function deleteSavedTableHex(tableId) {
+      const subcell = getActiveSubcell();
+      if (!subcell) return;
+      const idx = subcell.lists.findIndex(t => t.id === tableId);
+      if (idx === -1) return;
+
+      const removedName = subcell.lists[idx].name;
+      subcell.lists.splice(idx, 1);
+      persistLocalSubcells(subcells);
+      await syncCellsToSupabase();
+      renderBoard();
+      showToast(`Η λίστα «${removedName}» διαγράφηκε.`);
+    }
+
+    function updateDraftTableName(val) {
+      if (!draftTable) return;
+      draftTable.name = val;
+      const heading = document.getElementById("editor-table-heading");
+      if (heading) {
+        heading.textContent = String(val || "").trim() || "Νέα Λίστα";
+      }
+    }
+
+    function syncTableControls() {
+      if (!draftTable) return;
+      document.getElementById("grid-cols-input").value = draftTable.headers.length;
+      document.getElementById("grid-rows-input").value = draftTable.rows.length;
+    }
+
+    function resetSearchState() {
+      searchQuery = "";
+      searchMatches = [];
+      currentSearchMatchIdx = -1;
+      searchFilterOnlyRows = false;
+      const inp = document.getElementById("table-search-input");
+      const badge = document.getElementById("search-count-badge");
+      const prevBtn = document.getElementById("search-prev-btn");
+      const nextBtn = document.getElementById("search-next-btn");
+      const clearBtn = document.getElementById("search-clear-btn");
+      const filterWrap = document.getElementById("search-filter-wrap");
+      const filterChk = document.getElementById("search-filter-only-checkbox");
+      if (inp) inp.value = "";
+      if (badge) badge.style.display = "none";
+      if (prevBtn) prevBtn.style.display = "none";
+      if (nextBtn) nextBtn.style.display = "none";
+      if (clearBtn) clearBtn.style.display = "none";
+      if (filterWrap) filterWrap.style.display = "none";
+      if (filterChk) filterChk.checked = false;
+    }
+
+    function recomputeSearchMatches(focusCurrent = false) {
+      const q = (searchQuery || "").trim().toLowerCase();
+      const badge = document.getElementById("search-count-badge");
+      const prevBtn = document.getElementById("search-prev-btn");
+      const nextBtn = document.getElementById("search-next-btn");
+      const clearBtn = document.getElementById("search-clear-btn");
+      const filterWrap = document.getElementById("search-filter-wrap");
+
+      if (!draftTable || !q) {
+        searchMatches = [];
+        currentSearchMatchIdx = -1;
+        if (badge) badge.style.display = "none";
+        if (prevBtn) prevBtn.style.display = "none";
+        if (nextBtn) nextBtn.style.display = "none";
+        if (clearBtn) clearBtn.style.display = "none";
+        if (filterWrap) filterWrap.style.display = "none";
+        return;
+      }
+
+      const matches = [];
+      for (let r = 0; r < draftTable.rows.length; r++) {
+        for (let c = 0; c < draftTable.rows[r].length; c++) {
+          const val = String(draftTable.rows[r][c]?.text || "").toLowerCase();
+          if (val.includes(q)) {
+            matches.push({ rowIdx: r, colIdx: c });
+          }
+        }
+      }
+
+      searchMatches = matches;
+      if (matches.length === 0) {
+        currentSearchMatchIdx = -1;
+      } else if (currentSearchMatchIdx < 0 || currentSearchMatchIdx >= matches.length) {
+        currentSearchMatchIdx = 0;
+      }
+
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.textContent = matches.length > 0
+          ? `${currentSearchMatchIdx + 1} / ${matches.length}`
+          : "0 / 0";
+      }
+      if (prevBtn) prevBtn.style.display = matches.length > 1 ? "inline-block" : "none";
+      if (nextBtn) nextBtn.style.display = matches.length > 1 ? "inline-block" : "none";
+      if (clearBtn) clearBtn.style.display = "inline-block";
+      if (filterWrap) filterWrap.style.display = "inline-flex";
+
+      if (focusCurrent && currentSearchMatchIdx >= 0) {
+        const m = searchMatches[currentSearchMatchIdx];
+        const cellEl = document.getElementById(`xl-cell-${m.rowIdx}-${m.colIdx}`);
+        if (cellEl) {
+          cellEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        }
+      }
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = val || "";
+      currentSearchMatchIdx = 0;
+      recomputeSearchMatches(false);
+      renderTableEditor();
+    }
+
+    function handleSearchKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        stepSearchMatch(event.shiftKey ? -1 : 1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        clearSearch();
+      }
+    }
+
+    function stepSearchMatch(delta) {
+      if (!searchMatches.length) return;
+      currentSearchMatchIdx = (currentSearchMatchIdx + delta + searchMatches.length) % searchMatches.length;
+      recomputeSearchMatches(true);
+      renderTableEditor();
+    }
+
+    function clearSearch() {
+      resetSearchState();
+      renderTableEditor();
+    }
+
+    function toggleSearchFilterOnly(checked) {
+      searchFilterOnlyRows = Boolean(checked);
+      renderTableEditor();
+    }
+
+    function applyGridDimensions(newColsRaw, newRowsRaw) {
+      if (!draftTable) return;
+
+      let targetCols = draftTable.headers.length;
+      let targetRows = draftTable.rows.length;
+
+      if (newColsRaw !== null) {
+        const c = parseInt(newColsRaw, 10);
+        if (!isNaN(c) && c >= 1 && c <= 20) targetCols = c;
+      }
+      if (newRowsRaw !== null) {
+        const r = parseInt(newRowsRaw, 10);
+        if (!isNaN(r) && r >= 1 && r <= 100) targetRows = r;
+      }
+
+      while (draftTable.headers.length < targetCols) {
+        draftTable.headers.push("");
+        draftTable.colWidths.push(DEFAULT_COL_WIDTH);
+      }
+      if (draftTable.headers.length > targetCols) {
+        draftTable.headers = draftTable.headers.slice(0, targetCols);
+        draftTable.colWidths = draftTable.colWidths.slice(0, targetCols);
+      }
+
+      for (const row of draftTable.rows) {
+        while (row.length < targetCols) row.push(makeDefaultCellEntry());
+        if (row.length > targetCols) row.length = targetCols;
+      }
+
+      while (draftTable.rows.length < targetRows) {
+        const newRow = [];
+        for (let c = 0; c < targetCols; c++) newRow.push(makeDefaultCellEntry());
+        draftTable.rows.push(newRow);
+      }
+      if (draftTable.rows.length > targetRows) draftTable.rows = draftTable.rows.slice(0, targetRows);
+
+      recomputeSearchMatches(false);
+      syncTableControls();
+      renderTableEditor();
+    }
+
+    function addGridColumn() {
+      if (draftTable && draftTable.headers.length < 20) applyGridDimensions(draftTable.headers.length + 1, null);
+    }
+
+    function addGridRow() {
+      if (draftTable && draftTable.rows.length < 100) applyGridDimensions(null, draftTable.rows.length + 1);
+    }
+
+    function insertColumnAt(colIdx) {
+      if (!draftTable || draftTable.headers.length >= 20) return;
+      const safeIdx = Math.max(0, Math.min(draftTable.headers.length, colIdx));
+      draftTable.headers.splice(safeIdx, 0, "");
+      draftTable.colWidths.splice(safeIdx, 0, DEFAULT_COL_WIDTH);
+      for (const row of draftTable.rows) {
+        row.splice(safeIdx, 0, makeDefaultCellEntry());
+      }
+      recomputeSearchMatches(false);
+      syncTableControls();
+      renderTableEditor();
+    }
+
+    function deleteColumnAt(colIdx) {
+      if (!draftTable) return;
+      if (draftTable.headers.length <= 1) {
+        showToast("Πρέπει να υπάρχει τουλάχιστον μία στήλη.");
+        return;
+      }
+      draftTable.headers.splice(colIdx, 1);
+      draftTable.colWidths.splice(colIdx, 1);
+      for (const row of draftTable.rows) {
+        row.splice(colIdx, 1);
+      }
+      recomputeSearchMatches(false);
+      syncTableControls();
+      renderTableEditor();
+      showToast("Η στήλη διαγράφηκε.");
+    }
+
+    function insertRowAt(rowIdx) {
+      if (!draftTable || draftTable.rows.length >= 100) return;
+      const safeIdx = Math.max(0, Math.min(draftTable.rows.length, rowIdx));
+      const newRow = [];
+      for (let c = 0; c < draftTable.headers.length; c++) newRow.push(makeDefaultCellEntry());
+      draftTable.rows.splice(safeIdx, 0, newRow);
+      recomputeSearchMatches(false);
+      syncTableControls();
+      renderTableEditor();
+    }
+
+    function deleteRowAt(rowIdx) {
+      if (!draftTable) return;
+      if (draftTable.rows.length <= 1) {
+        showToast("Πρέπει να υπάρχει τουλάχιστον μία γραμμή.");
+        return;
+      }
+      draftTable.rows.splice(rowIdx, 1);
+      recomputeSearchMatches(false);
+      syncTableControls();
+      renderTableEditor();
+      showToast("Η γραμμή διαγράφηκε.");
+    }
+
+    function openTableContextMenu(event, rowIdx, colIdx) {
+      event.preventDefault();
+      event.stopPropagation();
+      ctxTarget = { rowIdx, colIdx };
+
+      const menu = document.getElementById("table-context-menu");
+      const hasCol = typeof colIdx === "number" && colIdx >= 0;
+      const hasRow = typeof rowIdx === "number" && rowIdx >= 0;
+
+      document.getElementById("ctx-insert-col-before").style.display = hasCol ? "block" : "none";
+      document.getElementById("ctx-insert-col-after").style.display = hasCol ? "block" : "none";
+      document.getElementById("ctx-delete-col").style.display = hasCol ? "block" : "none";
+
+      document.getElementById("ctx-insert-row-above").style.display = hasRow ? "block" : "none";
+      document.getElementById("ctx-insert-row-below").style.display = hasRow ? "block" : "none";
+      document.getElementById("ctx-delete-row").style.display = hasRow ? "block" : "none";
+
+      menu.style.left = `${Math.min(window.innerWidth - 225, event.clientX)}px`;
+      menu.style.top = `${Math.min(window.innerHeight - 210, event.clientY)}px`;
+      menu.classList.add("open");
+    }
+
+    function hideContextMenu() {
+      const menu = document.getElementById("table-context-menu");
+      if (menu) menu.classList.remove("open");
+    }
+
+    function ctxInsertCol(offset) {
+      const col = ctxTarget.colIdx;
+      hideContextMenu();
+      if (typeof col === "number" && col >= 0) insertColumnAt(col + offset);
+    }
+
+    function ctxDeleteCol() {
+      const col = ctxTarget.colIdx;
+      hideContextMenu();
+      if (typeof col === "number" && col >= 0) deleteColumnAt(col);
+    }
+
+    function ctxInsertRow(offset) {
+      const row = ctxTarget.rowIdx;
+      hideContextMenu();
+      if (typeof row === "number" && row >= 0) insertRowAt(row + offset);
+    }
+
+    function ctxDeleteRow() {
+      const row = ctxTarget.rowIdx;
+      hideContextMenu();
+      if (typeof row === "number" && row >= 0) deleteRowAt(row);
+    }
+
+    function updateColumnHeader(colIdx, val) {
+      if (draftTable && draftTable.headers[colIdx] !== undefined) draftTable.headers[colIdx] = val;
+    }
+
+    function updateCellText(rowIdx, colIdx, val) {
+      const cell = draftTable?.rows?.[rowIdx]?.[colIdx];
+      if (cell) cell.text = val;
+      if (searchQuery.trim()) {
+        recomputeSearchMatches(false);
+        const badge = document.getElementById("search-count-badge");
+        if (badge) {
+          badge.textContent = searchMatches.length > 0
+            ? `${currentSearchMatchIdx + 1} / ${searchMatches.length}`
+            : "0 / 0";
+        }
+      }
+    }
+
+    function focusCell(rowIdx, colIdx) {
+      const el = document.getElementById(`xl-cell-${rowIdx}-${colIdx}`);
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }
+
+    function isBoldShortcut(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+      const k = String(event.key || "").toLowerCase();
+      return event.code === "KeyB" || k === "b" || k === "β";
+    }
+
+    function handleCellKeydown(event, rowIdx, colIdx) {
+      if (!draftTable) return;
+
+      if (isBoldShortcut(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        const cell = draftTable.rows?.[rowIdx]?.[colIdx];
+        if (!cell) return;
+        cell.bold = !cell.bold;
+        const inputEl = document.getElementById(`xl-cell-${rowIdx}-${colIdx}`);
+        if (inputEl) inputEl.classList.toggle("is-bold", cell.bold);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const nextRow = rowIdx + 1;
+        if (nextRow < draftTable.rows.length) {
+          focusCell(nextRow, colIdx);
+        } else if (draftTable.rows.length < 100) {
+          addGridRow();
+          setTimeout(() => focusCell(nextRow, colIdx), 0);
+        }
+      } else if (event.key === "ArrowDown" && rowIdx + 1 < draftTable.rows.length) {
+        event.preventDefault();
+        focusCell(rowIdx + 1, colIdx);
+      } else if (event.key === "ArrowUp" && rowIdx - 1 >= 0) {
+        event.preventDefault();
+        focusCell(rowIdx - 1, colIdx);
+      }
+    }
+
+    function handleHeaderKeydown(event, colIdx) {
+      if (isBoldShortcut(event)) {
+        event.preventDefault();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        focusCell(0, colIdx);
+      }
+    }
+
+    function handleCellPaste(event, startRow, startCol) {
+      const rawText = event.clipboardData?.getData("text/plain");
+      if (!rawText || (!rawText.includes("\t") && !rawText.includes("\n"))) return;
+
+      event.preventDefault();
+      if (!draftTable) return;
+
+      const pastedRows = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      if (pastedRows.length > 1 && pastedRows[pastedRows.length - 1] === "") pastedRows.pop();
+
+      const matrix = pastedRows.map(line => line.split("\t"));
+      const maxColsNeeded = Math.min(20, startCol + Math.max(...matrix.map(r => r.length)));
+      const maxRowsNeeded = Math.min(100, startRow + matrix.length);
+
+      if (maxColsNeeded > draftTable.headers.length || maxRowsNeeded > draftTable.rows.length) {
+        applyGridDimensions(Math.max(draftTable.headers.length, maxColsNeeded), Math.max(draftTable.rows.length, maxRowsNeeded));
+      }
+
+      matrix.forEach((pRow, rOffset) => {
+        const targetR = startRow + rOffset;
+        if (targetR >= draftTable.rows.length) return;
+        pRow.forEach((val, cOffset) => {
+          const targetC = startCol + cOffset;
+          if (targetC >= draftTable.headers.length) return;
+          draftTable.rows[targetR][targetC].text = val;
+        });
+      });
+
+      recomputeSearchMatches(false);
+      renderTableEditor();
+    }
+
+    function startColumnResize(event, colIdx) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!draftTable) return;
+
+      const startX = event.clientX;
+      const startWidth = Number(draftTable.colWidths[colIdx]) || DEFAULT_COL_WIDTH;
+      const handleEl = event.currentTarget;
+      if (handleEl) handleEl.classList.add("resizing");
+
+      function onMouseMove(moveEvent) {
+        const delta = moveEvent.clientX - startX;
+        const nextWidth = Math.max(75, Math.min(650, Math.round(startWidth + delta)));
+        draftTable.colWidths[colIdx] = nextWidth;
+        const colEl = document.getElementById(`xl-col-${colIdx}`);
+        if (colEl) colEl.style.width = `${nextWidth}px`;
+      }
+
+      function onMouseUp() {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+        if (handleEl) handleEl.classList.remove("resizing");
+      }
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    }
+
+    function renderTableEditor() {
+      const container = document.getElementById("workspace-editor-container");
+      if (!container || !draftTable) return;
+
+      const q = (searchQuery || "").trim().toLowerCase();
+      const activeMatch = (q && currentSearchMatchIdx >= 0 && searchMatches[currentSearchMatchIdx])
+        ? searchMatches[currentSearchMatchIdx]
+        : null;
+
+      const matchedRowsSet = new Set(searchMatches.map(m => m.rowIdx));
+
+      const colGroupHtml = draftTable.headers.map((_, cIdx) => {
+        const w = Number(draftTable.colWidths?.[cIdx]) || DEFAULT_COL_WIDTH;
+        return `<col id="xl-col-${cIdx}" style="width:${w}px;" />`;
+      }).join("");
+
+      const headerCellsHtml = draftTable.headers.map((h, cIdx) => {
+        const headerMatch = q && String(h || "").toLowerCase().includes(q);
+        return `
+          <th oncontextmenu="openTableContextMenu(event, null, ${cIdx})">
+            <div class="col-header-cell-wrap">
+              <input
+                type="text"
+                class="excel-col-input ${headerMatch ? "search-match" : ""}"
+                value="${escapeHtml(h)}"
+                oninput="updateColumnHeader(${cIdx}, this.value)"
+                onkeydown="handleHeaderKeydown(event, ${cIdx})"
+              />
+              <div
+                class="col-resize-handle"
+                title="Σύρετε για αλλαγή πλάτους στήλης"
+                onmousedown="startColumnResize(event, ${cIdx})"
+              ></div>
+            </div>
+          </th>
+        `;
+      }).join("");
+
+      const bodyRowsHtml = draftTable.rows.map((row, rIdx) => {
+        if (q && searchFilterOnlyRows && !matchedRowsSet.has(rIdx)) {
+          return "";
+        }
+
+        const tds = row.map((cell, cIdx) => {
+          const isMatch = q && String(cell.text || "").toLowerCase().includes(q);
+          const isCurrent = activeMatch && activeMatch.rowIdx === rIdx && activeMatch.colIdx === cIdx;
+          const cls = [
+            "excel-cell-input",
+            cell.bold ? "is-bold" : "",
+            isMatch ? "search-match" : "",
+            isCurrent ? "search-current" : ""
+          ].filter(Boolean).join(" ");
+
+          return `
+            <td oncontextmenu="openTableContextMenu(event, ${rIdx}, ${cIdx})">
+              <input
+                type="text"
+                id="xl-cell-${rIdx}-${cIdx}"
+                class="${cls}"
+                value="${escapeHtml(cell.text)}"
+                oninput="updateCellText(${rIdx}, ${cIdx}, this.value)"
+                onkeydown="handleCellKeydown(event, ${rIdx}, ${cIdx})"
+                onpaste="handleCellPaste(event, ${rIdx}, ${cIdx})"
+              />
+            </td>
+          `;
+        }).join("");
+
+        return `<tr>${tds}</tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <table class="excel-simple-table">
+          <colgroup>${colGroupHtml}</colgroup>
+          <thead><tr>${headerCellsHtml}</tr></thead>
+          <tbody>${bodyRowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function triggerFileImport() {
+      const inp = document.getElementById("sheet-file-input");
+      if (!inp) return;
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleFileImport(event) {
+      const file = event?.target?.files?.[0];
+      if (!file || !window.XLSX || !draftTable) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) return;
+
+        const sheet = workbook.Sheets[firstSheetName];
+        const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        if (!Array.isArray(rawMatrix) || rawMatrix.length === 0) {
+          showToast("Δεν βρέθηκαν δεδομένα στο αρχείο.");
+          return;
+        }
+
+        let lastRowIdx = -1;
+        let lastColIdx = -1;
+        for (let r = 0; r < rawMatrix.length; r++) {
+          const row = Array.isArray(rawMatrix[r]) ? rawMatrix[r] : [];
+          for (let c = 0; c < row.length; c++) {
+            if (String(row[c] ?? "").trim() !== "") {
+              if (r > lastRowIdx) lastRowIdx = r;
+              if (c > lastColIdx) lastColIdx = c;
+            }
+          }
+        }
+        if (lastRowIdx < 0 || lastColIdx < 0) {
+          showToast("Δεν βρέθηκαν δεδομένα στο αρχείο.");
+          return;
+        }
+
+        const boundedCols = Math.min(20, lastColIdx + 1);
+        const boundedRows = Math.min(100, lastRowIdx + 1);
+
+        const headers = [];
+        const colWidths = [];
+        for (let c = 0; c < boundedCols; c++) {
+          headers.push("");
+          colWidths.push(DEFAULT_COL_WIDTH);
+        }
+
+        const rows = [];
+        for (let r = 0; r < boundedRows; r++) {
+          const srcRow = Array.isArray(rawMatrix[r]) ? rawMatrix[r] : [];
+          const rowCells = [];
+          for (let c = 0; c < boundedCols; c++) {
+            const val = srcRow[c] === undefined || srcRow[c] === null ? "" : String(srcRow[c]);
+            rowCells.push({ text: val, bold: false });
+          }
+          rows.push(rowCells);
+        }
+
+        const baseName = file.name.replace(/\.(xlsx|xls|csv)$/i, "").trim();
+        if (!String(draftTable.name || "").trim() && baseName) {
+          draftTable.name = baseName;
+          const nameInp = document.getElementById("active-table-name-input");
+          if (nameInp) nameInp.value = baseName;
+          const heading = document.getElementById("editor-table-heading");
+          if (heading) heading.textContent = baseName;
+        }
+
+        draftTable.headers = headers;
+        draftTable.colWidths = colWidths;
+        draftTable.rows = rows;
+
+        recomputeSearchMatches(false);
+        syncTableControls();
+        renderTableEditor();
+        showToast("Η εισαγωγή ολοκληρώθηκε.");
+      } catch (e) {
+        showToast("Σφάλμα κατά την εισαγωγή του αρχείου.");
+      }
+    }
+
+    function initSupabase() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "{}");
+        const url = (saved.url || DEFAULT_SUPABASE_URL || "").trim();
+        const key = (saved.key || DEFAULT_SUPABASE_ANON_KEY || "").trim();
+        if (url && key && window.supabase) {
+          supabaseClient = window.supabase.createClient(url, key);
+          isSupabaseConnected = true;
+          setSupabaseStatus("connected", "Supabase: Συνδεδεμένο", "Έτοιμο για συγχρονισμό");
+          return true;
+        }
+      } catch (e) {}
+      setSupabaseStatus("error", "Supabase: Χωρίς σύνδεση", "Λείπει URL ή κλειδί");
+      return false;
+    }
+
+    async function syncCellsToSupabase() {
+      if (!isSupabaseConnected || !supabaseClient) return false;
+      try {
+        const { error } = await supabaseClient.from("teacher_schedule").upsert({
+          id: "default_lists_cells",
+          slots: subcells,
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          console.error("Supabase upsert error:", error);
+          setSupabaseStatus("error", `Supabase σφάλμα: ${error.code || "401"}`, error.message);
+          showToast(`Σφάλμα Supabase: ${error.message}`);
+          return false;
+        }
+        setSupabaseStatus("connected", "Supabase: Αποθηκεύτηκε", "Τελευταία εγγραφή επιτυχής");
+        return true;
+      } catch (e) {
+        console.error("Supabase upsert exception:", e);
+        setSupabaseStatus("error", "Supabase: Σφάλμα δικτύου", String(e?.message || e));
+        showToast(`Σφάλμα σύνδεσης Supabase: ${e?.message || e}`);
+        return false;
+      }
+    }
+
+    async function loadCellsFromSupabase() {
+      if (!isSupabaseConnected || !supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from("teacher_schedule")
+          .select("slots")
+          .eq("id", "default_lists_cells")
+          .maybeSingle();
+        if (error) {
+          console.error("Supabase load error:", error);
+          setSupabaseStatus("error", `Supabase σφάλμα: ${error.code || "401"}`, error.message);
+          showToast(`Σφάλμα φόρτωσης Supabase: ${error.message}`);
+          return;
+        }
+        if (data && Array.isArray(data.slots)) {
+          subcells = data.slots.map(c => ({
+            ...c,
+            lists: normalizeSubcellTables(c)
+          }));
+          persistLocalSubcells(subcells);
+          renderBoard();
+          setSupabaseStatus("connected", "Supabase: Συγχρονισμένο", "Φορτώθηκε από τη βάση");
+        }
+      } catch (e) {
+        console.error("Supabase load exception:", e);
+        setSupabaseStatus("error", "Supabase: Σφάλμα φόρτωσης", String(e?.message || e));
+      }
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#table-context-menu")) {
+        hideContextMenu();
+      }
+    });
+
+    document.getElementById("cell-title-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitCellModal();
+      } else if (e.key === "Escape") {
+        closeCellModal();
+      }
+    });
+
+    (async function boot() {
+      const miniHexPathD = buildRoundedRegularHexPath(150, 150, 142, 22);
+      const miniHomePath = document.getElementById("mini-home-hex-path");
+      const miniHomeGloss = document.getElementById("mini-home-hex-gloss");
+      const miniHomeArt = document.getElementById("mini-home-art-slot");
+      if (miniHomePath) miniHomePath.setAttribute("d", miniHexPathD);
+      if (miniHomeGloss) miniHomeGloss.setAttribute("d", miniHexPathD);
+      if (miniHomeArt) miniHomeArt.innerHTML = buildFineLineArtSvg("home", "#1e3a8a");
+
+      renderBoard();
+      initSupabase();
+      await loadCellsFromSupabase();
+    })();
+  </script>
+</body>
+</html>

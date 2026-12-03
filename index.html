@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Προγραμματισμός Διδακτέας Ύλης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* Άμεση εφαρμογή νυχτερινού θέματος πριν φορτώσει η σελίδα ώστε να μην αναβοσβήνει */
+    try {
+      if (localStorage.getItem("kypseli_theme_mode_v1") === "dark") {
+        document.documentElement.classList.add("theme-dark");
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --accent: #2563eb;
+      --bg-color: #f4f7fb;
+      --surface-color: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --pill-bg: rgba(255, 255, 255, 0.86);
+      --pill-border: rgba(203, 213, 225, 0.9);
+      --hex-shadow: rgba(15, 23, 42, 0.16);
+      --hex-shadow-hover: rgba(15, 23, 42, 0.24);
+    }
+
+    html.theme-dark {
+      --bg-color: #0b1120;
+      --surface-color: #131c31;
+      --border-color: #26334d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.42);
+      --pill-bg: rgba(19, 28, 49, 0.86);
+      --pill-border: rgba(71, 85, 105, 0.72);
+      --hex-shadow: rgba(0, 0, 0, 0.45);
+      --hex-shadow-hover: rgba(0, 0, 0, 0.62);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      isolation: isolate;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -12%;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(217, 119, 6, 0.14), transparent 42%),
+        radial-gradient(circle at 84% 16%, rgba(59, 105, 217, 0.14), transparent 44%),
+        radial-gradient(circle at 22% 82%, rgba(46, 139, 87, 0.13), transparent 45%),
+        radial-gradient(circle at 78% 78%, rgba(194, 59, 114, 0.12), transparent 44%),
+        radial-gradient(circle at 52% 46%, rgba(124, 77, 255, 0.08), transparent 52%),
+        linear-gradient(145deg, #f8fafc 0%, #f1f5f9 48%, #eef4f8 100%);
+      filter: blur(28px) saturate(1.08);
+      animation: ambientDrift 26s ease-in-out infinite alternate;
+      transition: background 0.35s ease;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12) 70%);
+      transition: background 0.35s ease;
+    }
+
+    html.theme-dark body::before {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(217, 119, 6, 0.18), transparent 44%),
+        radial-gradient(circle at 84% 16%, rgba(59, 105, 217, 0.2), transparent 46%),
+        radial-gradient(circle at 22% 82%, rgba(46, 139, 87, 0.16), transparent 46%),
+        radial-gradient(circle at 78% 78%, rgba(194, 59, 114, 0.16), transparent 45%),
+        radial-gradient(circle at 52% 46%, rgba(124, 77, 255, 0.13), transparent 54%),
+        linear-gradient(145deg, #070b14 0%, #0d1526 50%, #111b30 100%);
+      filter: blur(32px) saturate(1.15);
+    }
+
+    html.theme-dark body::after {
+      background: radial-gradient(circle at 50% 48%, rgba(11, 17, 32, 0.18), rgba(6, 10, 20, 0.45) 75%);
+    }
+
+    @keyframes ambientDrift {
+      0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      50% { transform: translate3d(1.5%, 1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(-0.8%, 1.6%, 0) scale(1.015); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
+    }
+
+    .brand-logo-corner {
+      position: fixed;
+      top: 16px;
+      left: 14px;
+      z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transform-origin: top left;
+      animation: logoApproachAndSettle 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand-logo-corner img {
+      height: 215px;
+      width: auto;
+      max-width: 640px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.22));
+      transition: transform 0.22s ease, filter 0.25s ease;
+    }
+
+    html.theme-dark .brand-logo-corner img {
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    .brand-logo-corner:hover img {
+      transform: scale(1.03);
+    }
+
+    @keyframes logoApproachAndSettle {
+      0% { opacity: 0; transform: translate(20px, -14px) scale(0.28); }
+      65% { opacity: 1; transform: translate(0, 14px) scale(1.06); }
+      100% { opacity: 1; transform: translate(0, 6px) scale(1); }
+    }
+
+    .top-utility-bar {
+      width: 100%;
+      max-width: 2200px;
+      margin: 1rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      z-index: 90;
+    }
+
+    .btn-theme-toggle,
+    .btn-supabase-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--pill-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      border: 1px solid var(--pill-border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-theme-toggle:hover,
+    .btn-supabase-status:hover {
+      transform: translateY(-1px);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .status-dot.connected {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .status-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 2200px;
+      margin: 0 auto;
+      padding: 0.5rem 1.25rem 2.4rem 18.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .hex-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .hex-tile {
+      position: relative;
+      width: 325px;
+      height: 325px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 12px 22px var(--hex-shadow));
+    }
+
+    .hex-tile:hover {
+      transform: translateY(-4px) scale(1.025);
+      filter: drop-shadow(0 18px 28px var(--hex-shadow-hover));
+    }
+
+    .hex-tile > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .hex-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 3.25rem 2.15rem 1.7rem;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .hex-tile[data-id="NIP"] .hex-body,
+    .hex-tile[data-id="REPO"] .hex-body {
+      padding-top: 4.35rem;
+    }
+
+    .hex-tile[data-id="NIP"] .hex-art-slot,
+    .hex-tile[data-id="REPO"] .hex-art-slot {
+      width: 146px;
+      height: 146px;
+      margin-top: 0.1rem;
+    }
+
+    .hex-header-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.22rem;
+    }
+
+    .hex-title {
+      font-size: 1.26rem;
+      font-weight: 500;
+      letter-spacing: 0.025em;
+      line-height: 1.15;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+
+    .hex-counter {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.95);
+      background: rgba(15, 23, 42, 0.2);
+      padding: 0.1rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .hex-art-slot {
+      width: 162px;
+      height: 162px;
+      margin: 0.15rem auto auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hex-art-slot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bottom-mini-hex-dock {
+      position: fixed;
+      left: 24px;
+      bottom: 20px;
+      z-index: 105;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .mini-hex-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-hex-tile {
+      position: relative;
+      width: 162px;
+      height: 162px;
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 8px 16px var(--hex-shadow));
+      font-family: inherit;
+    }
+
+    .mini-hex-tile:hover,
+    .mini-hex-tile.active {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 12px 22px var(--hex-shadow-hover));
+    }
+
+    .mini-hex-tile > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .mini-hex-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 1.95rem 1rem 0.85rem;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .mini-hex-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+    }
+
+    .mini-hex-art-slot {
+      width: 78px;
+      height: 78px;
+      margin: 0.22rem auto auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-hex-art-slot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .schedule-hover-container {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 0;
+      padding-bottom: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 145;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.65rem;
+      max-width: calc(100vw - 2.5rem);
+    }
+
+    .mini-hex-anchor:hover .schedule-hover-container,
+    .schedule-hover-container:hover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .hover-days-menu {
+      width: 204px;
+      flex-shrink: 0;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(12px);
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.24);
+      padding: 0.75rem;
+    }
+
+    html.theme-dark .hover-days-menu {
+      background: rgba(19, 28, 49, 0.95);
+      border-color: #334155;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .hover-menu-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0 0.35rem 0.45rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 0.4rem;
+    }
+
+    .hover-day-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.62rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--day-border, #cbd5e1);
+      background: var(--day-pale-bg, #ffffff);
+      color: var(--day-ink, #0f172a);
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 0.32rem;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .hover-day-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .hover-day-item:hover,
+    .hover-day-item.selected {
+      transform: translateX(2px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      filter: brightness(0.98);
+    }
+
+    .hover-day-hours-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--day-ink, #334155);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--day-border, #cbd5e1);
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hover-day-detail-card {
+      width: 400px;
+      max-width: calc(100vw - 15.5rem);
+      background: var(--day-pale-bg, #f8fafc);
+      border: 2.5px solid var(--day-border, #cbd5e1);
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      padding: 0.9rem 1.05rem;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .hover-popover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.55rem;
+      padding-bottom: 0.42rem;
+      border-bottom: 1.5px solid var(--day-border, #e2e8f0);
+    }
+
+    .hover-popover-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--day-ink, #0f172a);
+    }
+
+    .hover-popover-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .hover-schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 10px;
+      overflow: hidden;
+      color: #0f172a;
+    }
+
+    .hover-schedule-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--day-ink, #475569);
+      padding: 0.28rem 0.45rem;
+      border-bottom: 1px solid var(--day-border, #e2e8f0);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .hover-schedule-table td {
+      padding: 0.4rem 0.45rem;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      vertical-align: middle;
+    }
+
+    .hover-schedule-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--day-pale-bg, #eff6ff);
+      border: 1px solid var(--day-border, #bfdbfe);
+      color: var(--day-ink, #1d4ed8);
+      font-weight: 800;
+      font-size: 0.73rem;
+    }
+
+    .slot-time {
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      font-size: 0.75rem;
+    }
+
+    .slot-subject {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .slot-empty {
+      color: #64748b;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .schedule-editor-drawer {
+      display: none;
+      position: fixed;
+      left: 24px;
+      right: 24px;
+      bottom: 196px;
+      max-width: 790px;
+      background: var(--day-pale-bg, #f8fafc);
+      border: 3px solid var(--day-border, #cbd5e1);
+      border-radius: 22px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.32);
+      z-index: 135;
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      color: #0f172a;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .schedule-editor-drawer.open {
+      display: block;
+    }
+
+    .editor-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1.5px solid var(--day-border, #e2e8f0);
+    }
+
+    .editor-title-group h2 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--day-ink, #0f172a);
+    }
+
+    .editor-title-group p {
+      font-size: 0.79rem;
+      color: #475569;
+      margin-top: 0.1rem;
+    }
+
+    .day-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .day-tab-btn {
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--tab-border, #cbd5e1);
+      background: var(--tab-pale-bg, rgba(255, 255, 255, 0.85));
+      color: var(--tab-ink, #334155);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .day-tab-btn.active {
+      background: var(--tab-accent, var(--accent));
+      color: #ffffff;
+      border-color: var(--tab-border, var(--accent));
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .day-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid var(--day-border, #e2e8f0);
+      border-radius: 13px;
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .day-name-edit-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--day-ink, #334155);
+    }
+
+    .day-name-edit-group input {
+      padding: 0.34rem 0.55rem;
+      border: 1.5px solid var(--day-border, #cbd5e1);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      background: #ffffff;
+      color: #0f172a;
+      width: 145px;
+    }
+
+    .day-hours-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .rows-count-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      border: 1.5px solid var(--day-border, #cbd5e1);
+      border-radius: 9px;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--day-ink, #334155);
+    }
+
+    .rows-count-box input {
+      width: 50px;
+      padding: 0.22rem 0.35rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      color: #0f172a;
+    }
+
+    .day-slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .day-slot-row {
+      display: grid;
+      grid-template-columns: 64px 128px 128px 1fr;
+      gap: 0.55rem;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid var(--day-border, #e2e8f0);
+      border-radius: 11px;
+      padding: 0.45rem 0.65rem;
+    }
+
+    .slot-row-index {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--day-ink, #1e3a8a);
+    }
+
+    .slot-field-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .slot-field-mini span {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .day-slot-row input {
+      width: 100%;
+      padding: 0.36rem 0.5rem;
+      border: 1.5px solid var(--day-border, #cbd5e1);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .editor-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.95rem;
+      padding-top: 0.8rem;
+      border-top: 1.5px solid var(--day-border, #e2e8f0);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.88rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-danger-soft {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(6px);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.65rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-box h3 {
+      font-size: 1.18rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .sb-error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      margin-bottom: 0.95rem;
+      word-break: break-word;
+    }
+
+    .modal-field {
+      margin-bottom: 0.95rem;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.2rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.72rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.2rem 1.2rem 1.4rem 18.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1460px) {
+      main {
+        padding: 0.5rem 1rem 2rem;
+      }
+      .brand-logo-corner {
+        position: static;
+        margin: 0.5rem 0 0 0.75rem;
+        align-self: flex-start;
+      }
+      footer {
+        padding-left: 1.2rem;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .brand-logo-corner img {
+        height: 145px;
+        max-width: 400px;
+      }
+      .hex-tile {
+        width: 260px;
+        height: 260px;
+      }
+      .hex-body {
+        padding: 2.45rem 1.6rem 1.35rem;
+      }
+      .hex-tile[data-id="NIP"] .hex-body,
+      .hex-tile[data-id="REPO"] .hex-body {
+        padding-top: 3.35rem;
+      }
+      .hex-title {
+        font-size: 1.12rem;
+      }
+      .hex-art-slot {
+        width: 126px;
+        height: 126px;
+      }
+      .hex-tile[data-id="NIP"] .hex-art-slot,
+      .hex-tile[data-id="REPO"] .hex-art-slot {
+        width: 112px;
+        height: 112px;
+      }
+      .bottom-mini-hex-dock {
+        position: static;
+        padding: 0 1rem 1rem;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .schedule-hover-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hover-day-detail-card {
+        width: calc(100vw - 2rem);
+        max-width: calc(100vw - 2rem);
+      }
+      .schedule-editor-drawer {
+        left: 12px;
+        right: 12px;
+        bottom: 20px;
+      }
+      .day-slot-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .slot-row-index {
+        grid-column: 1 / -1;
+      }
+      .slot-field-mini:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="brand-logo-corner" href="index.html" title="Αρχική σελίδα">
+    <img src="logoy.png" alt="Λογότυπο εφαρμογής" />
+  </a>
+
+  <div class="top-utility-bar">
+    <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Εναλλαγή ημέρας / νύχτας">
+      <span id="theme-toggle-icon">🌙</span>
+      <span id="theme-toggle-label">Νύχτα</span>
+    </button>
+    <button type="button" class="btn-supabase-status" onclick="openSupabaseModal()" title="Κατάσταση & Συγχρονισμός Supabase">
+      <span class="status-dot" id="sb-status-dot"></span>
+      <span id="sb-status-text">Supabase</span>
+    </button>
+  </div>
+
+  <main>
+    <div id="hex-board" class="board-wrapper"></div>
+  </main>
+
+  <section class="schedule-editor-drawer" id="schedule-editor-drawer" aria-label="Φόρμα προγράμματος ανά ημέρα">
+    <div class="editor-top-row">
+      <div class="editor-title-group">
+        <h2>Καταγραφή Προγράμματος ανά Ημέρα</h2>
+        <p>Επιλέξτε ημέρα και ορίστε τις διδακτικές ώρες της (π.χ. εξάωρο ή εφτάωρο), την έναρξη–λήξη και τα μαθήματα.</p>
+      </div>
+      <button type="button" class="btn" onclick="addScheduleDay()">+ Προσθήκη ημέρας</button>
+    </div>
+
+    <div class="day-tabs-bar" id="day-tabs-bar"></div>
+
+    <div id="active-day-editor-panel"></div>
+
+    <div class="editor-footer-actions">
+      <button type="button" class="btn" onclick="toggleScheduleEditor()">Κλείσιμο</button>
+      <button type="button" class="btn btn-primary" onclick="saveTeacherSchedule()">Αποθήκευση Προγράμματος</button>
+    </div>
+  </section>
+
+  <div class="bottom-mini-hex-dock" id="bottom-mini-hex-dock">
+    <div class="mini-hex-anchor">
+      <a
+        href="listes.html"
+        id="mini-lists-hex-link"
+        class="mini-hex-tile"
+        title="Λίστες (listes.html)"
+      >
+        <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="gloss-MINI-LISTS" x1="0%" y1="0%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+          <path
+            id="mini-lists-hex-path"
+            d=""
+            fill="#0d9488"
+            stroke="#5eead4"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <path id="mini-lists-hex-gloss" d="" fill="url(#gloss-MINI-LISTS)" stroke="none" />
+        </svg>
+        <div class="mini-hex-body">
+          <div class="mini-hex-title">Λίστες</div>
+          <div class="mini-hex-art-slot" id="mini-lists-art-slot"></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="mini-hex-anchor">
+      <button
+        type="button"
+        id="mini-schedule-hex-btn"
+        class="mini-hex-tile"
+        onclick="toggleScheduleEditor()"
+        aria-expanded="false"
+        aria-controls="schedule-editor-drawer"
+        title="Κλικ: άνοιγμα/κλείσιμο φόρμας ανά ημέρα • Ακουμπήστε: λίστα ημερών & προβολή προγράμματος"
+      >
+        <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="gloss-MINI-SCHED" x1="0%" y1="0%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+          <path
+            id="mini-hex-path"
+            d=""
+            fill="#4f46e5"
+            stroke="#c7d2fe"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <path id="mini-hex-gloss" d="" fill="url(#gloss-MINI-SCHED)" stroke="none" />
+        </svg>
+        <div class="mini-hex-body">
+          <div class="mini-hex-title">Πρόγραμμα</div>
+          <div class="mini-hex-art-slot" id="mini-schedule-art-slot"></div>
+        </div>
+      </button>
+
+      <div class="schedule-hover-container" id="schedule-hover-container">
+        <div class="hover-days-menu">
+          <div class="hover-menu-title">Ημέρες διδασκαλίας</div>
+          <div id="hover-days-list"></div>
+        </div>
+        <div class="hover-day-detail-card" id="hover-day-detail-card">
+          <div class="hover-popover-header">
+            <span class="hover-popover-title" id="hover-selected-day-title">Δευτέρα</span>
+            <span class="hover-popover-hint">Κλικ στο εξάγωνο για επεξεργασία</span>
+          </div>
+          <div id="hover-selected-day-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="supabase-modal">
+    <div class="modal-box">
+      <h3>Ρυθμίσεις & Κατάσταση Supabase</h3>
+      <p>Η σύνδεση είναι ήδη αποθηκευμένη στον κώδικα. Αλλάξτε τα στοιχεία μόνο αν χρειαστεί.</p>
+      <div id="sb-error-box" class="sb-error-banner" style="display:none;"></div>
+      <div class="modal-field">
+        <label for="sb-url-input">Supabase Project URL</label>
+        <input type="text" id="sb-url-input" />
+      </div>
+      <div class="modal-field">
+        <label for="sb-key-input">Supabase Publishable / Anon Key</label>
+        <input type="text" id="sb-key-input" />
+      </div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button type="button" class="btn" onclick="syncLocalToSupabase()" title="Μεταφορά τοπικών μαθημάτων στο Supabase">☁️ Συγχρονισμός Τοπικών</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn" onclick="closeSupabaseModal()">Κλείσιμο</button>
+          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος & Αποθήκευση</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <footer>
+    Προγραμματισμός Διδακτέας Ύλης • Α' - ΣΤ' Δημοτικού, Νηπιαγωγείο & Αποθετήριο
+  </footer>
+
+  <script>
+    const THEME_STORAGE_KEY = "kypseli_theme_mode_v1";
+
+    function syncThemeToggleButton() {
+      const isDark = document.documentElement.classList.contains("theme-dark");
+      const iconEl = document.getElementById("theme-toggle-icon");
+      const labelEl = document.getElementById("theme-toggle-label");
+      if (iconEl) iconEl.textContent = isDark ? "☀️" : "🌙";
+      if (labelEl) labelEl.textContent = isDark ? "Μέρα" : "Νύχτα";
+    }
+
+    function toggleAppTheme() {
+      const isDark = document.documentElement.classList.toggle("theme-dark");
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
+      syncThemeToggleButton();
+    }
+
+    const DEFAULT_SUPABASE_URL = "https://filjdwotqvtjutjdeqoh.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_NgMn7RpIEp7ePASbiMVKcQ_gyHP1sXD";
+    const SB_CONFIG_KEY = "school_planner_supabase_cfg_v1";
+    const REPO_ITEMS_STORAGE_KEY = "school_repo_items_v2";
+    const TEACHER_SCHEDULE_STORAGE_KEY = "school_teacher_per_day_schedule_v3";
+
+    const SECTION_ROUTES = {
+      A: "a.html",
+      B: "b.html",
+      G: "c.html",
+      D: "d.html",
+      E: "e.html",
+      ST: "st.html",
+      NIP: "nip.html",
+      REPO: "apothetirio.html"
+    };
+
+    const DAY_PALETTES = [
+      { accent: "#d97706", border: "#fcd34d", ink: "#78350f", paleBg: "#fffbeb" },
+      { accent: "#2e8b57", border: "#86efac", ink: "#14532d", paleBg: "#f0fdf4" },
+      { accent: "#3b69d9", border: "#93c5fd", ink: "#1e3a8a", paleBg: "#eff6ff" },
+      { accent: "#7c4dff", border: "#c4b5fd", ink: "#4c1d95", paleBg: "#f5f3ff" },
+      { accent: "#c23b72", border: "#f9a8d4", ink: "#831843", paleBg: "#fdf2f8" },
+      { accent: "#2b7a9b", border: "#7dd3fc", ink: "#164e63", paleBg: "#f0f9ff" },
+      { accent: "#2a7868", border: "#6ee7b7", ink: "#134e4a", paleBg: "#ecfdf5" }
+    ];
+
+    function getDayPalette(index) {
+      return DAY_PALETTES[index % DAY_PALETTES.length];
+    }
+
+    const DEFAULT_DAYS = ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή"];
+
+    const DEFAULT_HOURS_TEMPLATE = [
+      { start: "08:15", end: "09:00", subject: "" },
+      { start: "09:00", end: "09:45", subject: "" },
+      { start: "09:55", end: "10:40", subject: "" },
+      { start: "10:50", end: "11:35", subject: "" },
+      { start: "11:45", end: "12:30", subject: "" },
+      { start: "12:35", end: "13:20", subject: "" },
+      { start: "13:25", end: "14:10", subject: "" }
+    ];
+
+    function makeDayEntry(name, hoursCount = 7) {
+      const slots = [];
+      for (let i = 0; i < hoursCount; i++) {
+        const tmpl = DEFAULT_HOURS_TEMPLATE[i] || { start: "", end: "", subject: "" };
+        slots.push({ start: tmpl.start, end: tmpl.end, subject: tmpl.subject });
+      }
+      return { name, slots };
+    }
+
+    function createDefaultPerDaySchedule() {
+      return DEFAULT_DAYS.map(dayName => makeDayEntry(dayName, 7));
+    }
+
+    function buildLogoMatchedSvg(kind, inkColor) {
+      const baseAttrs = `viewBox="0 0 160 160" fill="none" stroke="${inkColor}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+
+      switch (kind) {
+        case "pencil":
+          return `
+            <svg ${baseAttrs}>
+              <g transform="rotate(42 80 80)">
+                <path d="M68 20 C68 13 73 10 80 10 C87 10 92 13 92 20 V26 H68 Z" fill="${inkColor}" fill-opacity="0.14" />
+                <rect x="68" y="26" width="24" height="9" fill="${inkColor}" fill-opacity="0.22" />
+                <line x1="68" y1="30.5" x2="92" y2="30.5" stroke-width="1.2" />
+                <rect x="68" y="35" width="24" height="80" fill="${inkColor}" fill-opacity="0.07" />
+                <line x1="76" y1="35" x2="76" y2="115" stroke-width="1.35" />
+                <line x1="84" y1="35" x2="84" y2="115" stroke-width="1.35" />
+                <path d="M68 115 Q72 118 76 115 Q80 118 84 115 Q88 118 92 115" stroke-width="1.35" />
+                <polygon points="68,115 92,115 80,146" fill="${inkColor}" fill-opacity="0.12" />
+                <polygon points="75.8,135 84.2,135 80,146" fill="${inkColor}" fill-opacity="0.72" stroke-width="1.2" />
+              </g>
+            </svg>
+          `;
+        case "book":
+          return `
+            <svg ${baseAttrs}>
+              <path d="M16 42 L13 46 V116 L74 123 H86 L147 116 V46 L144 42" stroke-width="1.65" fill="${inkColor}" fill-opacity="0.07" />
+              <path d="M13 111 L74 118 H86 L147 111" stroke-width="1.35" />
+              <path d="M13 114 L74 121 H86 L147 114" stroke-width="1.15" />
+              <path d="M80 42 C63 29 36 29 18 39 V107 C36 98 63 98 80 112 C97 98 124 98 142 107 V39 C124 29 97 29 80 42 Z" fill="${inkColor}" fill-opacity="0.1" />
+              <path d="M18 103 C36 94 63 94 80 108 C97 94 124 94 142 103" stroke-width="1.25" />
+              <line x1="80" y1="42" x2="80" y2="118" stroke-width="1.8" />
+              <path d="M28 50 C43 44 59 44 71 51" stroke-width="1.25" />
+              <path d="M28 60 C43 54 59 54 71 61" stroke-width="1.25" />
+              <path d="M28 70 C43 64 59 64 71 71" stroke-width="1.25" />
+              <path d="M28 80 C43 74 59 74 68 80" stroke-width="1.25" />
+              <path d="M28 90 C41 85 55 85 65 90" stroke-width="1.25" />
+              <path d="M89 51 C101 44 117 44 132 50" stroke-width="1.25" />
+              <path d="M89 61 C101 54 117 54 132 60" stroke-width="1.25" />
+              <path d="M89 71 C101 64 117 64 132 70" stroke-width="1.25" />
+              <path d="M92 80 C101 74 117 74 132 80" stroke-width="1.25" />
+              <path d="M95 90 C105 85 119 85 132 90" stroke-width="1.25" />
+            </svg>
+          `;
+        case "ruler":
+          return `
+            <svg ${baseAttrs}>
+              <g transform="rotate(-14 80 80)">
+                <rect x="12" y="54" width="136" height="52" rx="6" fill="${inkColor}" fill-opacity="0.09" />
+                <rect x="16" y="58" width="128" height="44" rx="4" stroke-width="1.15" stroke-opacity="0.65" />
+                <line x1="26" y1="54" x2="26" y2="75" stroke-width="1.6" />
+                <line x1="35" y1="54" x2="35" y2="65" stroke-width="1.2" />
+                <line x1="44" y1="54" x2="44" y2="70" stroke-width="1.35" />
+                <line x1="53" y1="54" x2="53" y2="65" stroke-width="1.2" />
+                <line x1="62" y1="54" x2="62" y2="77" stroke-width="1.6" />
+                <line x1="71" y1="54" x2="71" y2="65" stroke-width="1.2" />
+                <line x1="80" y1="54" x2="80" y2="70" stroke-width="1.35" />
+                <line x1="89" y1="54" x2="89" y2="65" stroke-width="1.2" />
+                <line x1="98" y1="54" x2="98" y2="77" stroke-width="1.6" />
+                <line x1="107" y1="54" x2="107" y2="65" stroke-width="1.2" />
+                <line x1="116" y1="54" x2="116" y2="70" stroke-width="1.35" />
+                <line x1="125" y1="54" x2="125" y2="65" stroke-width="1.2" />
+                <line x1="134" y1="54" x2="134" y2="75" stroke-width="1.6" />
+                <circle cx="136" cy="92" r="3.5" stroke-width="1.3" />
+              </g>
+            </svg>
+          `;
+        case "backpack":
+          return `
+            <svg ${baseAttrs}>
+              <path d="M60 36 V26 C60 18 68 13 80 13 C92 13 100 18 100 26 V36" stroke-width="1.75" />
+              <path d="M66 36 V27 C66 22 72 19 80 19 C88 19 94 22 94 27 V36" stroke-width="1.25" />
+              <rect x="34" y="36" width="92" height="102" rx="22" fill="${inkColor}" fill-opacity="0.09" />
+              <path d="M34 64 C58 74 102 74 126 64" stroke-width="1.6" />
+              <path d="M36 68 C58 78 102 78 124 68" stroke-width="1.15" stroke-opacity="0.7" />
+              <rect x="51" y="48" width="8" height="24" rx="2" fill="${inkColor}" fill-opacity="0.14" stroke-width="1.35" />
+              <rect x="101" y="48" width="8" height="24" rx="2" fill="${inkColor}" fill-opacity="0.14" stroke-width="1.35" />
+              <line x1="49" y1="62" x2="61" y2="62" stroke-width="1.5" />
+              <line x1="99" y1="62" x2="111" y2="62" stroke-width="1.5" />
+              <rect x="50" y="84" width="60" height="38" rx="9" fill="${inkColor}" fill-opacity="0.11" stroke-width="1.5" />
+              <line x1="56" y1="95" x2="104" y2="95" stroke-width="1.25" />
+              <rect x="78" y="95" width="4" height="7" rx="1.5" stroke-width="1.2" />
+            </svg>
+          `;
+        case "compass":
+          return `
+            <svg ${baseAttrs}>
+              <rect x="76" y="12" width="8" height="14" rx="3" fill="${inkColor}" fill-opacity="0.18" />
+              <line x1="80" y1="26" x2="80" y2="42" stroke-width="1.7" />
+              <circle cx="80" cy="52" r="10.5" fill="${inkColor}" fill-opacity="0.12" />
+              <circle cx="80" cy="52" r="4.5" fill="${inkColor}" fill-opacity="0.25" stroke-width="1.3" />
+              <path d="M72 60 L40 124 L45 126 L77 62" fill="${inkColor}" fill-opacity="0.1" />
+              <line x1="42.5" y1="125" x2="34" y2="144" stroke-width="1.5" />
+              <path d="M88 60 L120 124 L115 126 L83 62" fill="${inkColor}" fill-opacity="0.1" />
+              <polygon points="114,125 121,123 125,143" fill="${inkColor}" fill-opacity="0.3" stroke-width="1.35" />
+              <path d="M52 96 Q80 86 108 96" stroke-width="1.4" />
+              <line x1="50" y1="101" x2="110" y2="101" stroke-width="1.2" />
+              <rect x="76" y="94" width="8" height="10" rx="2" fill="${inkColor}" fill-opacity="0.2" stroke-width="1.25" />
+            </svg>
+          `;
+        case "microscope":
+          return `
+            <svg ${baseAttrs}>
+              <path d="M28 138 H132 L126 128 H34 Z" fill="${inkColor}" fill-opacity="0.16" />
+              <rect x="58" y="119" width="44" height="9" rx="2.5" fill="${inkColor}" fill-opacity="0.1" />
+              <path d="M98 38 C122 50 124 88 96 108 L88 119 H68 L76 104 C98 90 98 58 84 48" fill="${inkColor}" fill-opacity="0.09" />
+              <g transform="rotate(-26 70 50)">
+                <rect x="63" y="10" width="14" height="10" rx="2" fill="${inkColor}" fill-opacity="0.2" />
+                <rect x="61" y="20" width="18" height="48" rx="3" fill="${inkColor}" fill-opacity="0.12" />
+                <line x1="61" y1="28" x2="79" y2="28" stroke-width="1.2" />
+                <rect x="64" y="68" width="12" height="14" rx="2" fill="${inkColor}" fill-opacity="0.18" />
+                <line x1="70" y1="82" x2="70" y2="88" stroke-width="1.5" />
+              </g>
+              <line x1="48" y1="88" x2="94" y2="88" stroke-width="2" />
+              <line x1="60" y1="85" x2="82" y2="85" stroke-width="1.2" />
+              <circle cx="80" cy="105" r="5.5" fill="${inkColor}" fill-opacity="0.16" stroke-width="1.35" />
+              <circle cx="106" cy="76" r="6" fill="${inkColor}" fill-opacity="0.18" stroke-width="1.35" />
+            </svg>
+          `;
+        case "note":
+          return `
+            <svg ${baseAttrs}>
+              <polyline points="56,118 56,34 118,20 118,104" stroke-width="1.85" />
+              <polygon points="56,34 118,20 118,31 56,45" fill="${inkColor}" fill-opacity="0.16" />
+              <line x1="56" y1="53" x2="118" y2="39" stroke-width="1.35" />
+              <ellipse cx="43" cy="118" rx="14" ry="10.5" transform="rotate(-15 43 118)" fill="${inkColor}" fill-opacity="0.18" />
+              <ellipse cx="105" cy="104" rx="14" ry="10.5" transform="rotate(-15 105 104)" fill="${inkColor}" fill-opacity="0.18" />
+            </svg>
+          `;
+        case "lists":
+          return `
+            <svg ${baseAttrs}>
+              <rect x="26" y="24" width="108" height="112" rx="14" fill="${inkColor}" fill-opacity="0.09" />
+              <rect x="44" y="46" width="10" height="10" rx="2.5" fill="${inkColor}" fill-opacity="0.2" />
+              <polyline points="46,51 48.5,53.5 52.5,48.5" stroke-width="1.5" />
+              <line x1="64" y1="51" x2="116" y2="51" stroke-width="1.7" />
+              <rect x="44" y="75" width="10" height="10" rx="2.5" fill="${inkColor}" fill-opacity="0.12" />
+              <line x1="64" y1="80" x2="116" y2="80" stroke-width="1.7" />
+              <rect x="44" y="104" width="10" height="10" rx="2.5" fill="${inkColor}" fill-opacity="0.12" />
+              <line x1="64" y1="109" x2="104" y2="109" stroke-width="1.7" />
+            </svg>
+          `;
+        case "schedule":
+          return `
+            <svg ${baseAttrs}>
+              <rect x="24" y="30" width="112" height="106" rx="14" fill="${inkColor}" fill-opacity="0.09" />
+              <path d="M24 44 C24 36 30 30 38 30 H122 C130 30 136 36 136 44 V54 H24 Z" fill="${inkColor}" fill-opacity="0.18" />
+              <line x1="52" y1="18" x2="52" y2="38" stroke-width="2.1" />
+              <line x1="108" y1="18" x2="108" y2="38" stroke-width="2.1" />
+              <line x1="46" y1="54" x2="46" y2="136" stroke-width="1.15" />
+              <line x1="68" y1="54" x2="68" y2="136" stroke-width="1.15" />
+              <line x1="90" y1="54" x2="90" y2="136" stroke-width="1.15" />
+              <line x1="112" y1="54" x2="112" y2="136" stroke-width="1.15" />
+              <line x1="24" y1="74" x2="136" y2="74" stroke-width="1.15" />
+              <line x1="24" y1="95" x2="136" y2="95" stroke-width="1.15" />
+              <line x1="24" y1="116" x2="136" y2="116" stroke-width="1.15" />
+            </svg>
+          `;
+        case "basket":
+        default:
+          return `
+            <svg ${baseAttrs}>
+              <path d="M50 56 C55 28 66 19 80 19 C94 19 105 28 110 56" stroke-width="1.7" />
+              <path d="M56 56 C60 33 69 25 80 25 C91 25 100 33 104 56" stroke-width="1.2" />
+              <rect x="20" y="56" width="120" height="11" rx="4.5" fill="${inkColor}" fill-opacity="0.16" />
+              <path d="M27 67 H133 L121 128 C120 133 116 136 111 136 H49 C44 136 40 133 39 128 Z" fill="${inkColor}" fill-opacity="0.09" />
+              <line x1="48" y1="76" x2="53" y2="127" stroke-width="1.4" />
+              <line x1="69" y1="76" x2="71" y2="127" stroke-width="1.4" />
+              <line x1="91" y1="76" x2="89" y2="127" stroke-width="1.4" />
+              <line x1="112" y1="76" x2="107" y2="127" stroke-width="1.4" />
+              <line x1="34" y1="96" x2="126" y2="96" stroke-width="1.3" />
+              <line x1="37" y1="114" x2="123" y2="114" stroke-width="1.3" />
+            </svg>
+          `;
+      }
+    }
+
+    const ROW_1 = [
+      { id: "A", href: SECTION_ROUTES.A, label: "Α' Τάξη", color: "#d97706", stroke: "#fcd34d", ink: "#78350f", iconKind: "pencil" },
+      { id: "B", href: SECTION_ROUTES.B, label: "Β' Τάξη", color: "#2e8b57", stroke: "#86efac", ink: "#14532d", iconKind: "book" },
+      { id: "G", href: SECTION_ROUTES.G, label: "Γ' Τάξη", color: "#3b69d9", stroke: "#93c5fd", ink: "#1e3a8a", iconKind: "ruler" }
+    ];
+
+    const ROW_2 = [
+      { id: "D", href: SECTION_ROUTES.D, label: "Δ' Τάξη", color: "#7c4dff", stroke: "#c4b5fd", ink: "#4c1d95", iconKind: "backpack" },
+      { id: "E", href: SECTION_ROUTES.E, label: "Ε' Τάξη", color: "#c23b72", stroke: "#f9a8d4", ink: "#831843", iconKind: "compass" },
+      { id: "ST", href: SECTION_ROUTES.ST, label: "ΣΤ' Τάξη", color: "#2b7a9b", stroke: "#7dd3fc", ink: "#164e63", iconKind: "microscope" }
+    ];
+
+    const ROW_3 = [
+      { id: "NIP", href: SECTION_ROUTES.NIP, label: "Νηπιαγωγείο", color: "#d9486b", stroke: "#fda4af", ink: "#881337", iconKind: "note" },
+      { id: "REPO", href: SECTION_ROUTES.REPO, label: "Αποθετήριο", color: "#2a7868", stroke: "#6ee7b7", ink: "#134e4a", iconKind: "basket", isRepo: true }
+    ];
+
+    const ALL_GRADE_IDS = ["A", "B", "G", "D", "E", "ST", "NIP"];
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+    let lastSupabaseError = "";
+    let lessonCounts = {};
+    let repoItemsCount = 0;
+
+    let perDaySchedule = loadPerDaySchedule();
+    let activeEditorDayIdx = 0;
+    let hoveredDayIdx = 0;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyDayPaletteVars(el, palette) {
+      if (!el || !palette) return;
+      el.style.setProperty("--day-accent", palette.accent);
+      el.style.setProperty("--day-border", palette.border);
+      el.style.setProperty("--day-ink", palette.ink);
+      el.style.setProperty("--day-pale-bg", palette.paleBg);
+    }
+
+    function normalizePerDayData(raw) {
+      if (!Array.isArray(raw) || raw.length === 0) return createDefaultPerDaySchedule();
+      return raw.map((d, idx) => ({
+        name: String(d.name || "").trim() || DEFAULT_DAYS[idx] || `Ημέρα ${idx + 1}`,
+        slots: Array.isArray(d.slots)
+          ? d.slots.map(s => ({
+              start: String(s.start || ""),
+              end: String(s.end || ""),
+              subject: String(s.subject || "")
+            }))
+          : []
+      }));
+    }
+
+    function loadPerDaySchedule() {
+      try {
+        const raw = localStorage.getItem(TEACHER_SCHEDULE_STORAGE_KEY);
+        if (raw) {
+          return normalizePerDayData(JSON.parse(raw));
+        }
+      } catch (e) {}
+      return createDefaultPerDaySchedule();
+    }
+
+    function persistPerDaySchedule(data) {
+      try {
+        localStorage.setItem(TEACHER_SCHEDULE_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function renderHoverDaysAndDetail() {
+      const listEl = document.getElementById("hover-days-list");
+      const titleEl = document.getElementById("hover-selected-day-title");
+      const detailEl = document.getElementById("hover-selected-day-table");
+      const detailCard = document.getElementById("hover-day-detail-card");
+      if (!listEl || !titleEl || !detailEl || !detailCard) return;
+
+      if (hoveredDayIdx >= perDaySchedule.length) hoveredDayIdx = 0;
+
+      listEl.innerHTML = perDaySchedule.map((day, idx) => {
+        const isSel = idx === hoveredDayIdx;
+        const count = day.slots.length;
+        const pal = getDayPalette(idx);
+        return `
+          <button
+            type="button"
+            class="hover-day-item ${isSel ? "selected" : ""}"
+            style="--day-accent:${pal.accent}; --day-border:${pal.border}; --day-ink:${pal.ink}; --day-pale-bg:${pal.paleBg};"
+            onmouseenter="selectHoveredDay(${idx})"
+            onclick="selectHoveredDay(${idx})"
+          >
+            <span>${escapeHtml(day.name)}</span>
+            <span class="hover-day-hours-pill">${count} ώρες</span>
+          </button>
+        `;
+      }).join("");
+
+      const currentDay = perDaySchedule[hoveredDayIdx];
+      const currentPal = getDayPalette(hoveredDayIdx);
+      applyDayPaletteVars(detailCard, currentPal);
+
+      if (!currentDay) {
+        titleEl.textContent = "Πρόγραμμα";
+        detailEl.innerHTML = `<div class="slot-empty">Δεν υπάρχουν ημέρες.</div>`;
+        return;
+      }
+
+      titleEl.textContent = `${currentDay.name} (${currentDay.slots.length} ώρες)`;
+
+      if (!currentDay.slots.length) {
+        detailEl.innerHTML = `<div class="slot-empty">Δεν έχουν οριστεί ώρες για αυτή την ημέρα.</div>`;
+        return;
+      }
+
+      const rowsHtml = currentDay.slots.map((slot, sIdx) => {
+        const timeText = (slot.start || slot.end)
+          ? `${escapeHtml(slot.start || "--:--")} – ${escapeHtml(slot.end || "--:--")}`
+          : `<span class="slot-empty">Χωρίς ώρα</span>`;
+        const subjText = slot.subject.trim()
+          ? `<span class="slot-subject">${escapeHtml(slot.subject.trim())}</span>`
+          : `<span class="slot-empty">Ελεύθερη / Χωρίς μάθημα</span>`;
+        return `
+          <tr>
+            <td><span class="slot-badge">${sIdx + 1}η</span></td>
+            <td><span class="slot-time">${timeText}</span></td>
+            <td>${subjText}</td>
+          </tr>
+        `;
+      }).join("");
+
+      detailEl.innerHTML = `
+        <table class="hover-schedule-table">
+          <thead>
+            <tr>
+              <th>Ώρα</th>
+              <th>Διάρκεια</th>
+              <th>Μάθημα / Τάξη</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function selectHoveredDay(idx) {
+      hoveredDayIdx = idx;
+      renderHoverDaysAndDetail();
+    }
+
+    function renderDayTabsAndEditor() {
+      const tabsBar = document.getElementById("day-tabs-bar");
+      const panelEl = document.getElementById("active-day-editor-panel");
+      const drawerEl = document.getElementById("schedule-editor-drawer");
+      if (!tabsBar || !panelEl || !drawerEl) return;
+
+      if (activeEditorDayIdx >= perDaySchedule.length) {
+        activeEditorDayIdx = Math.max(0, perDaySchedule.length - 1);
+      }
+
+      const activePal = getDayPalette(activeEditorDayIdx);
+      applyDayPaletteVars(drawerEl, activePal);
+
+      tabsBar.innerHTML = perDaySchedule.map((day, idx) => {
+        const pal = getDayPalette(idx);
+        return `
+          <button
+            type="button"
+            class="day-tab-btn ${idx === activeEditorDayIdx ? "active" : ""}"
+            style="--tab-accent:${pal.accent}; --tab-border:${pal.border}; --tab-ink:${pal.ink}; --tab-pale-bg:${pal.paleBg};"
+            onclick="setActiveEditorDay(${idx})"
+          >
+            ${escapeHtml(day.name)} (${day.slots.length}ω)
+          </button>
+        `;
+      }).join("");
+
+      const day = perDaySchedule[activeEditorDayIdx];
+      if (!day) return;
+
+      const slotsHtml = day.slots.map((slot, sIdx) => `
+        <div class="day-slot-row">
+          <div class="slot-row-index">${sIdx + 1}η ώρα</div>
+          <label class="slot-field-mini">
+            <span>Έναρξη</span>
+            <input
+              type="time"
+              value="${escapeHtml(slot.start)}"
+              onchange="updateDaySlot(${activeEditorDayIdx}, ${sIdx}, 'start', this.value)"
+            />
+          </label>
+          <label class="slot-field-mini">
+            <span>Λήξη</span>
+            <input
+              type="time"
+              value="${escapeHtml(slot.end)}"
+              onchange="updateDaySlot(${activeEditorDayIdx}, ${sIdx}, 'end', this.value)"
+            />
+          </label>
+          <label class="slot-field-mini">
+            <span>Μάθημα / Τάξη</span>
+            <input
+              type="text"
+              placeholder="π.χ. Μουσική – Ε' Τάξη"
+              value="${escapeHtml(slot.subject)}"
+              oninput="updateDaySlot(${activeEditorDayIdx}, ${sIdx}, 'subject', this.value)"
+            />
+          </label>
+        </div>
+      `).join("");
+
+      panelEl.innerHTML = `
+        <div class="day-meta-bar">
+          <label class="day-name-edit-group">
+            <span>Όνομα ημέρας:</span>
+            <input
+              type="text"
+              value="${escapeHtml(day.name)}"
+              oninput="renameActiveDay(${activeEditorDayIdx}, this.value)"
+            />
+          </label>
+          <div class="day-hours-controls">
+            <label class="rows-count-box">
+              <span>Ώρες ημέρας:</span>
+              <input
+                type="number"
+                min="1"
+                max="15"
+                value="${day.slots.length}"
+                onchange="changeDayHoursCount(${activeEditorDayIdx}, this.value)"
+              />
+            </label>
+            <button type="button" class="btn" onclick="addDaySlot(${activeEditorDayIdx})">+ Ώρα</button>
+            ${perDaySchedule.length > 1 ? `<button type="button" class="btn btn-danger-soft" onclick="removeDayEntry(${activeEditorDayIdx})">Διαγραφή ημέρας</button>` : ""}
+          </div>
+        </div>
+        <div class="day-slots-list">${slotsHtml}</div>
+      `;
+    }
+
+    function setActiveEditorDay(idx) {
+      activeEditorDayIdx = idx;
+      hoveredDayIdx = idx;
+      renderDayTabsAndEditor();
+      renderHoverDaysAndDetail();
+    }
+
+    function renameActiveDay(idx, newName) {
+      if (!perDaySchedule[idx]) return;
+      perDaySchedule[idx].name = newName;
+      const tabsBar = document.getElementById("day-tabs-bar");
+      if (tabsBar && tabsBar.children[idx]) {
+        tabsBar.children[idx].textContent = `${newName || "Ημέρα"} (${perDaySchedule[idx].slots.length}ω)`;
+      }
+      renderHoverDaysAndDetail();
+    }
+
+    function changeDayHoursCount(dayIdx, val) {
+      const day = perDaySchedule[dayIdx];
+      if (!day) return;
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed < 1) return;
+      const target = Math.min(15, Math.max(1, parsed));
+      if (target > day.slots.length) {
+        for (let i = day.slots.length; i < target; i++) {
+          const tmpl = DEFAULT_HOURS_TEMPLATE[i] || { start: "", end: "", subject: "" };
+          day.slots.push({ start: tmpl.start, end: tmpl.end, subject: "" });
+        }
+      } else if (target < day.slots.length) {
+        day.slots = day.slots.slice(0, target);
+      }
+      renderDayTabsAndEditor();
+      renderHoverDaysAndDetail();
+    }
+
+    function addDaySlot(dayIdx) {
+      const day = perDaySchedule[dayIdx];
+      if (!day || day.slots.length >= 15) return;
+      const i = day.slots.length;
+      const tmpl = DEFAULT_HOURS_TEMPLATE[i] || { start: "", end: "", subject: "" };
+      day.slots.push({ start: tmpl.start, end: tmpl.end, subject: "" });
+      renderDayTabsAndEditor();
+      renderHoverDaysAndDetail();
+    }
+
+    function updateDaySlot(dayIdx, slotIdx, field, value) {
+      const slot = perDaySchedule[dayIdx]?.slots?.[slotIdx];
+      if (!slot) return;
+      slot[field] = value;
+      renderHoverDaysAndDetail();
+    }
+
+    function addScheduleDay() {
+      if (perDaySchedule.length >= 10) {
+        showToast("Έχετε φτάσει το μέγιστο πλήθος ημερών.");
+        return;
+      }
+      const extraCandidates = ["Σάββατο", "Κυριακή", "Επιπλέον ημέρα"];
+      const suggested = extraCandidates.find(c => !perDaySchedule.some(d => d.name === c))
+        || `Ημέρα ${perDaySchedule.length + 1}`;
+      perDaySchedule.push(makeDayEntry(suggested, 6));
+      activeEditorDayIdx = perDaySchedule.length - 1;
+      hoveredDayIdx = activeEditorDayIdx;
+      renderDayTabsAndEditor();
+      renderHoverDaysAndDetail();
+    }
+
+    function removeDayEntry(dayIdx) {
+      if (perDaySchedule.length <= 1) return;
+      perDaySchedule.splice(dayIdx, 1);
+      if (activeEditorDayIdx >= perDaySchedule.length) activeEditorDayIdx = perDaySchedule.length - 1;
+      if (hoveredDayIdx >= perDaySchedule.length) hoveredDayIdx = perDaySchedule.length - 1;
+      renderDayTabsAndEditor();
+      renderHoverDaysAndDetail();
+    }
+
+    function toggleScheduleEditor() {
+      const drawer = document.getElementById("schedule-editor-drawer");
+      const btn = document.getElementById("mini-schedule-hex-btn");
+      if (!drawer || !btn) return;
+      const willOpen = !drawer.classList.contains("open");
+      drawer.classList.toggle("open", willOpen);
+      btn.classList.toggle("active", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) {
+        renderDayTabsAndEditor();
+      }
+    }
+
+    async function saveTeacherSchedule() {
+      persistPerDaySchedule(perDaySchedule);
+      renderHoverDaysAndDetail();
+      showToast("Το πρόγραμμα ανά ημέρα αποθηκεύτηκε!");
+
+      if (isSupabaseConnected && supabaseClient) {
+        try {
+          await supabaseClient.from("teacher_schedule").upsert({
+            id: "default_teacher",
+            slots: perDaySchedule,
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function updateSupabaseStatusUI(state, labelText, errMessage = "") {
+      const dot = document.getElementById("sb-status-dot");
+      const text = document.getElementById("sb-status-text");
+      lastSupabaseError = errMessage || "";
+      if (!dot || !text) return;
+      dot.classList.remove("connected", "error");
+      if (state === "connected") dot.classList.add("connected");
+      else if (state === "error") dot.classList.add("error");
+      text.textContent = labelText;
+    }
+
+    function getSupabaseCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "{}");
+        return {
+          url: (saved.url || DEFAULT_SUPABASE_URL || "").trim(),
+          key: (saved.key || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+        };
+      } catch (e) {
+        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+      }
+    }
+
+    function initSupabase() {
+      const { url, key } = getSupabaseCredentials();
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          isSupabaseConnected = true;
+          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
+          return true;
+        } catch (e) {
+          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", e.message || String(e));
+        }
+      } else {
+        updateSupabaseStatusUI("local", "Supabase (Τοπικά)", !window.supabase ? "Δεν φορτώθηκε η βιβλιοθήκη Supabase." : "");
+      }
+      supabaseClient = null;
+      isSupabaseConnected = false;
+      return false;
+    }
+
+    function openSupabaseModal() {
+      const { url, key } = getSupabaseCredentials();
+      document.getElementById("sb-url-input").value = url;
+      document.getElementById("sb-key-input").value = key;
+      const errBox = document.getElementById("sb-error-box");
+      if (lastSupabaseError) {
+        errBox.textContent = "Λεπτομέρειες σφάλματος: " + lastSupabaseError;
+        errBox.style.display = "block";
+      } else {
+        errBox.style.display = "none";
+      }
+      document.getElementById("supabase-modal").classList.add("open");
+    }
+
+    function closeSupabaseModal() {
+      document.getElementById("supabase-modal").classList.remove("open");
+    }
+
+    async function saveSupabaseConfig() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const key = document.getElementById("sb-key-input").value.trim();
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+      const ok = initSupabase();
+      closeSupabaseModal();
+      await refreshCounts();
+      showToast(ok && isSupabaseConnected ? "Συνδεδεμένο στο Supabase!" : "Αποθηκεύτηκε τοπικά.");
+    }
+
+    function getLocalGradeKey(gradeId) {
+      return `dimotiko_ylh_lessons_${gradeId}_v1`;
+    }
+
+    function getLocalGradeLessons(gradeId) {
+      try {
+        const raw = localStorage.getItem(getLocalGradeKey(gradeId));
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setLocalGradeLessons(gradeId, list) {
+      localStorage.setItem(getLocalGradeKey(gradeId), JSON.stringify(list));
+    }
+
+    async function refreshCounts() {
+      ALL_GRADE_IDS.forEach(id => {
+        lessonCounts[id] = getLocalGradeLessons(id).length;
+      });
+
+      let localRepoItems = [];
+      try {
+        localRepoItems = JSON.parse(localStorage.getItem(REPO_ITEMS_STORAGE_KEY) || "[]");
+      } catch (e) {}
+
+      repoItemsCount = localRepoItems.length;
+
+      if (isSupabaseConnected && supabaseClient) {
+        try {
+          const { data: lessonsData, error: lessonsErr } = await supabaseClient
+            .from("school_lessons")
+            .select("grade_id");
+          if (lessonsErr) throw lessonsErr;
+
+          const counts = {};
+          ALL_GRADE_IDS.forEach(id => { counts[id] = 0; });
+          (lessonsData || []).forEach(row => {
+            if (row.grade_id in counts) counts[row.grade_id]++;
+          });
+          lessonCounts = counts;
+          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
+        } catch (err) {
+          isSupabaseConnected = false;
+          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", err.message || String(err));
+        }
+
+        try {
+          const { data: repoData, error: repoErr } = await supabaseClient
+            .from("repository_items")
+            .select("id");
+          if (!repoErr && Array.isArray(repoData)) {
+            repoItemsCount = repoData.length;
+          }
+        } catch (e) {}
+
+        try {
+          const { data: schedData, error: schedErr } = await supabaseClient
+            .from("teacher_schedule")
+            .select("slots")
+            .eq("id", "default_teacher")
+            .maybeSingle();
+          if (!schedErr && schedData && Array.isArray(schedData.slots) && schedData.slots.length > 0 && schedData.slots[0]?.slots) {
+            perDaySchedule = normalizePerDayData(schedData.slots);
+            persistPerDaySchedule(perDaySchedule);
+            renderHoverDaysAndDetail();
+            if (document.getElementById("schedule-editor-drawer")?.classList.contains("open")) {
+              renderDayTabsAndEditor();
+            }
+          }
+        } catch (e) {}
+      }
+
+      renderHexBoard();
+    }
+
+    async function syncLocalToSupabase() {
+      if (!isSupabaseConnected || !supabaseClient) {
+        showToast("Δεν υπάρχει ενεργή σύνδεση Supabase.");
+        return;
+      }
+      let uploaded = 0;
+      for (const id of ALL_GRADE_IDS) {
+        const list = getLocalGradeLessons(id);
+        for (const item of list) {
+          const payload = {
+            grade_id: id,
+            school_year: item.schoolYear || "2026-2027",
+            monday_date: item.mondayDate || null,
+            week_label: item.date || "",
+            lesson_title: item.lessonTitle || "Χωρίς τίτλο",
+            description: item.description || "",
+            notes: item.notes || "",
+            content: item.content || {}
+          };
+          const { error } = await supabaseClient.from("school_lessons").insert(payload);
+          if (!error) uploaded++;
+        }
+        if (list.length > 0) setLocalGradeLessons(id, []);
+      }
+      await refreshCounts();
+      showToast(uploaded > 0 ? `Ανέβηκαν ${uploaded} μαθήματα στο Supabase!` : "Δεν υπήρχαν τοπικά μαθήματα.");
+    }
+
+    function buildRoundedRegularHexPath(cx, cy, R, cornerRadius) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angleRad = ((60 * i - 90) * Math.PI) / 180;
+        pts.push([cx + R * Math.cos(angleRad), cy + R * Math.sin(angleRad)]);
+      }
+
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const prev = pts[(i + 5) % 6];
+        const curr = pts[i];
+        const next = pts[(i + 1) % 6];
+
+        const v1x = prev[0] - curr[0];
+        const v1y = prev[1] - curr[1];
+        const len1 = Math.hypot(v1x, v1y) || 1;
+
+        const v2x = next[0] - curr[0];
+        const v2y = next[1] - curr[1];
+        const len2 = Math.hypot(v2x, v2y) || 1;
+
+        const d1 = Math.min(cornerRadius, len1 * 0.35);
+        const d2 = Math.min(cornerRadius, len2 * 0.35);
+
+        const p1x = curr[0] + (v1x / len1) * d1;
+        const p1y = curr[1] + (v1y / len1) * d1;
+        const p2x = curr[0] + (v2x / len2) * d2;
+        const p2y = curr[1] + (v2y / len2) * d2;
+
+        if (i === 0) d += `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        else d += `L ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        d += `Q ${curr[0].toFixed(1)} ${curr[1].toFixed(1)}, ${p2x.toFixed(1)} ${p2y.toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
+    function renderEquilateralHex(item) {
+      const pathD = buildRoundedRegularHexPath(150, 150, 142, 22);
+      const glossId = `gloss-${item.id}`;
+      return `
+        <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="${glossId}" x1="0%" y1="0%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+          <path
+            d="${pathD}"
+            fill="${item.color}"
+            stroke="${item.stroke}"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="${pathD}"
+            fill="url(#${glossId})"
+            stroke="none"
+          />
+        </svg>
+      `;
+    }
+
+    function getCounterText(item) {
+      if (item.isRepo) {
+        return String(repoItemsCount || 0);
+      }
+      return String(lessonCounts[item.id] || 0);
+    }
+
+    function renderHexTile(item) {
+      return `
+        <a href="${item.href}" class="hex-tile" data-id="${item.id}">
+          ${renderEquilateralHex(item)}
+          <div class="hex-body">
+            <div class="hex-header-group">
+              <div class="hex-title">${item.label}</div>
+              <div class="hex-counter">${getCounterText(item)}</div>
+            </div>
+            <div class="hex-art-slot">${buildLogoMatchedSvg(item.iconKind, item.ink)}</div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderHexBoard() {
+      const board = document.getElementById("hex-board");
+      board.innerHTML = `
+        <div class="hex-row">${ROW_1.map(renderHexTile).join("")}</div>
+        <div class="hex-row">${ROW_2.map(renderHexTile).join("")}</div>
+        <div class="hex-row">${ROW_3.map(renderHexTile).join("")}</div>
+      `;
+    }
+
+    (async function boot() {
+      syncThemeToggleButton();
+
+      const miniHexPathD = buildRoundedRegularHexPath(150, 150, 142, 22);
+
+      const miniHexEl = document.getElementById("mini-hex-path");
+      const miniGlossEl = document.getElementById("mini-hex-gloss");
+      const miniArtEl = document.getElementById("mini-schedule-art-slot");
+      if (miniHexEl) miniHexEl.setAttribute("d", miniHexPathD);
+      if (miniGlossEl) miniGlossEl.setAttribute("d", miniHexPathD);
+      if (miniArtEl) miniArtEl.innerHTML = buildLogoMatchedSvg("schedule", "#1e1b4b");
+
+      const miniListsHexEl = document.getElementById("mini-lists-hex-path");
+      const miniListsGlossEl = document.getElementById("mini-lists-hex-gloss");
+      const miniListsArtEl = document.getElementById("mini-lists-art-slot");
+      if (miniListsHexEl) miniListsHexEl.setAttribute("d", miniHexPathD);
+      if (miniListsGlossEl) miniListsGlossEl.setAttribute("d", miniHexPathD);
+      if (miniListsArtEl) miniListsArtEl.innerHTML = buildLogoMatchedSvg("lists", "#134e4a");
+
+      renderHoverDaysAndDetail();
+      initSupabase();
+      renderHexBoard();
+      await refreshCounts();
+    })();
+  </script>
+</body>
+</html>

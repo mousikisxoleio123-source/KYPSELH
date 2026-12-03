@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Δ' Τάξη Δημοτικού — Προγραμματισμός Διδακτέας Ύλης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --accent: #816cc4;
+      --gradient: linear-gradient(135deg, #8d78cf 0%, #7863ba 100%);
+      --header-shadow: rgba(120, 99, 186, 0.18);
+      --subtitle-color: #ede9fe;
+      --bg-color: #f1f5f9;
+      --surface-color: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --radius: 18px;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--gradient);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 8px 24px var(--header-shadow);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .header-content {
+      max-width: 2200px;
+      width: 96%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .grade-pill {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .header-title p {
+      font-size: 0.83rem;
+      color: var(--subtitle-color);
+      margin-top: 0.1rem;
+      font-weight: 500;
+    }
+
+    .header-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 2200px;
+      width: 96%;
+      margin: 1.25rem auto 1.5rem;
+      padding: 0 0.75rem;
+      flex: 1;
+    }
+
+    body.has-animated-brand-logo main {
+      padding-left: 215px;
+    }
+
+    /* Κινούμενο λογότυπο */
+    #kypseli-animated-brand-logo {
+      position: fixed;
+      top: 84px;
+      left: 14px;
+      z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transform-origin: top left;
+      animation: logoApproachAndSettle 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #kypseli-animated-brand-logo img {
+      height: 190px;
+      width: auto;
+      max-width: 540px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(15, 23, 42, 0.22));
+      transition: transform 0.22s ease;
+    }
+
+    #kypseli-animated-brand-logo:hover img {
+      transform: scale(1.03);
+    }
+
+    @keyframes logoApproachAndSettle {
+      0% {
+        opacity: 0;
+        transform: translate(20px, -14px) scale(0.28);
+      }
+      65% {
+        opacity: 1;
+        transform: translate(0, 14px) scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 6px) scale(1);
+      }
+    }
+
+    /* 3D Κυψέλες Κουμπιών */
+    .hex-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .icon-sq-btn,
+    .icon-pill-btn {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      filter: drop-shadow(0 4px 0 var(--hex-shadow, rgba(15, 23, 42, 0.28)))
+              drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+    }
+
+    .hex-wrap > :nth-child(odd) {
+      transform: rotate(-4deg);
+    }
+
+    .hex-wrap > :nth-child(even) {
+      transform: rotate(4deg);
+    }
+
+    .hex-wrap > :nth-child(odd):hover {
+      transform: translateY(-3px) rotate(-7deg) scale(1.08);
+    }
+
+    .hex-wrap > :nth-child(even):hover {
+      transform: translateY(-3px) rotate(7deg) scale(1.08);
+    }
+
+    .icon-sq-btn:active,
+    .icon-pill-btn:active {
+      transform: translateY(2px) scale(0.95);
+      filter: drop-shadow(0 1px 0 var(--hex-shadow, rgba(15, 23, 42, 0.28)))
+              drop-shadow(0 3px 6px rgba(15, 23, 42, 0.15));
+    }
+
+    .hex-frame {
+      position: relative;
+      z-index: 1;
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(155deg, var(--hex-rim-light, #93c5fd) 0%, var(--hex-rim-dark, #1d4ed8) 100%);
+      clip-path: path("M 20.8 3.3 Q 26 0.2 31.2 3.3 L 45.6 11.6 Q 50.8 14.6 50.8 20.7 L 50.8 31.3 Q 50.8 37.4 45.6 40.4 L 31.2 48.7 Q 26 51.8 20.8 48.7 L 6.4 40.4 Q 1.2 37.4 1.2 31.3 L 1.2 20.7 Q 1.2 14.6 6.4 11.6 Z");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hex-inner {
+      width: 44px;
+      height: 44px;
+      background:
+        radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 54%),
+        linear-gradient(155deg, var(--hex-top, #60a5fa) 0%, var(--hex-bottom, #2563eb) 100%);
+      color: var(--hex-color, #ffffff);
+      clip-path: path("M 17.6 2.8 Q 22 0.2 26.4 2.8 L 38.6 9.8 Q 43 12.4 43 17.5 L 43 26.5 Q 43 31.6 38.6 34.2 L 26.4 41.2 Q 22 43.8 17.6 41.2 L 5.4 34.2 Q 1 31.6 1 26.5 L 1 17.5 Q 1 12.4 5.4 9.8 Z");
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 5px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .icon-sq-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
+    }
+
+    .icon-pill-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.28));
+    }
+
+    .btn-home-sq {
+      --hex-top: #7cc4fa;
+      --hex-bottom: #3b82f6;
+      --hex-rim-light: #bfdbfe;
+      --hex-rim-dark: #1d4ed8;
+      --hex-shadow: #1e3a8a;
+      --hex-color: #1e293b;
+    }
+
+    .btn-sb-sq {
+      --hex-top: #94a3b8;
+      --hex-bottom: #475569;
+      --hex-rim-light: #cbd5e1;
+      --hex-rim-dark: #334155;
+      --hex-shadow: #1e293b;
+      --hex-color: #0f172a;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    .btn-sb-sq.connected {
+      --hex-top: #86efac;
+      --hex-bottom: #4ade80;
+      --hex-rim-light: #bbf7d0;
+      --hex-rim-dark: #16a34a;
+      --hex-shadow: #14532d;
+      --hex-color: #14532d;
+    }
+
+    .btn-sb-sq.disconnected {
+      --hex-top: #fca5a5;
+      --hex-bottom: #f87171;
+      --hex-rim-light: #fecaca;
+      --hex-rim-dark: #dc2626;
+      --hex-shadow: #7f1d1d;
+      --hex-color: #7f1d1d;
+    }
+
+    .btn-new-lesson-sq {
+      --hex-top: #86efac;
+      --hex-bottom: #4ade80;
+      --hex-rim-light: #bbf7d0;
+      --hex-rim-dark: #16a34a;
+      --hex-shadow: #14532d;
+      --hex-color: #14532d;
+    }
+
+    .btn-frame-sq {
+      --hex-top: #fde047;
+      --hex-bottom: #eab308;
+      --hex-rim-light: #fef08a;
+      --hex-rim-dark: #ca8a04;
+      --hex-shadow: #713f12;
+      --hex-color: #422006;
+    }
+
+    .btn-tab-edit,
+    .btn-tab-edit.active {
+      --hex-top: #fde047;
+      --hex-bottom: #facc15;
+      --hex-rim-light: #fef08a;
+      --hex-rim-dark: #ca8a04;
+      --hex-shadow: #713f12;
+      --hex-color: #422006;
+    }
+
+    .btn-tab-hist,
+    .btn-tab-hist.active {
+      --hex-top: #93c5fd;
+      --hex-bottom: #60a5fa;
+      --hex-rim-light: #dbeafe;
+      --hex-rim-dark: #2563eb;
+      --hex-shadow: #1e3a8a;
+      --hex-color: #1e293b;
+    }
+
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.72);
+      color: #1e3a8a;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 0 0.34rem;
+      border-radius: 999px;
+      line-height: 1.25;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.56rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .count-pill {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.14rem 0.56rem;
+      border-radius: 999px;
+    }
+
+    .grade-subnav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+      padding: 0 0.15rem;
+    }
+
+    .bar-left-group,
+    .bar-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .workspace-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.7rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      padding-bottom: 0.95rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .workspace-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .workspace-title-group h2 {
+      font-size: 1.26rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .active-grade-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.18rem 0.62rem;
+      border-radius: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 165px 190px 215px minmax(0, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .form-row-bottom {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    #subpage-editor .form-grid .form-group > input,
+    #subpage-editor .form-grid .form-group > select,
+    #subpage-editor .form-grid .form-group > textarea {
+      padding: 0.58rem 0.78rem;
+      border: 1px solid #94a3b8;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: transparent;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 44%),
+        linear-gradient(155deg, #ffffff 0%, #f1f5f9 52%, #cbd5e1 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -4px 7px rgba(15, 23, 42, 0.2),
+        0 4px 10px rgba(15, 23, 42, 0.08);
+      transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #subpage-editor .form-grid .form-group > input:focus,
+    #subpage-editor .form-grid .form-group > select:focus,
+    #subpage-editor .form-grid .form-group > textarea:focus {
+      outline: none;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 48%),
+        linear-gradient(155deg, #ffffff 0%, #fff1f2 58%, #fecdd3 100%);
+      border-color: var(--accent);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.98),
+        inset 0 -4px 7px rgba(190, 18, 60, 0.22),
+        0 0 0 3px rgba(217, 104, 122, 0.18),
+        0 6px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .section-title-bar {
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-bar h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.35rem;
+    }
+
+    .mat-vivlio       { --cat-color: #1565c0; --cat-bg: #eff6ff; --cat-border: #bfdbfe; }
+    .mat-tetradio     { --cat-color: #2e7d32; --cat-bg: #f0fdf4; --cat-border: #bbf7d0; }
+    .mat-metallofono  { --cat-color: #6a1b9a; --cat-bg: #faf5ff; --cat-border: #e9d5ff; }
+    .mat-pentagrammo  { --cat-color: #ef6c00; --cat-bg: #fff7ed; --cat-border: #fed7aa; }
+    .mat-tragoudia    { --cat-color: #ad1457; --cat-bg: #fdf2f8; --cat-border: #fbcfe8; }
+    .mat-parousiaseis { --cat-color: #00838f; --cat-bg: #ecfeff; --cat-border: #a5f3fc; }
+    .mat-efarmoges    { --cat-color: #d97706; --cat-bg: #fffbeb; --cat-border: #fde68a; }
+    .mat-fylla        { --cat-color: #4e342e; --cat-bg: #f8fafc; --cat-border: #cbd5e1; }
+    .mat-paixnidia    { --cat-color: #283593; --cat-bg: #eef2ff; --cat-border: #c7d2fe; }
+    .mat-custom-1     { --cat-color: #0f766e; --cat-bg: #f0fdfa; --cat-border: #99f6e4; }
+    .mat-custom-2     { --cat-color: #b45309; --cat-bg: #fffbeb; --cat-border: #fde68a; }
+    .mat-custom-3     { --cat-color: #be123c; --cat-bg: #fff1f2; --cat-border: #fecdd3; }
+    .mat-custom-4     { --cat-color: #4338ca; --cat-bg: #eef2ff; --cat-border: #c7d2fe; }
+
+    .category-wrapper {
+      position: relative;
+      z-index: 1;
+      background-color: var(--cat-bg, #f8fafc);
+      background-image:
+        radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 42%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, var(--cat-bg, #f8fafc) 42%, rgba(15, 23, 42, 0.09) 100%);
+      border: 1.5px solid var(--cat-border, #cbd5e1);
+      border-radius: 18px;
+      padding: 1.15rem;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.9),
+        inset 0 -5px 9px rgba(15, 23, 42, 0.16),
+        0 5px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .cat-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .cat-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .mat-icon {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .mat-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--cat-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      flex-shrink: 0;
+    }
+
+    .btn-add-sub {
+      background: #ffffff;
+      color: var(--cat-color);
+      border: 1px solid var(--cat-border);
+      padding: 0.28rem 0.62rem;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-add-sub:hover {
+      background: var(--cat-color);
+      color: #ffffff;
+    }
+
+    .btn-remove-frame {
+      background: #fff1f2;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cat-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .docked-bar {
+      display: flex;
+      gap: 0.42rem;
+      flex-wrap: wrap;
+    }
+
+    .docked-card {
+      flex: 1;
+      min-width: 88px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--cat-border);
+      border-radius: 9px;
+      padding: 0.4rem 0.6rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .docked-card.is-completed {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+
+    .docked-card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--cat-color);
+    }
+
+    .docked-card-title {
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .category-wrapper .active-item-box {
+      background-color: rgba(255, 255, 255, 0.92);
+      background-image:
+        radial-gradient(circle at 16% 10%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 45%),
+        linear-gradient(155deg, #ffffff 0%, var(--cat-bg, #f8fafc) 62%, rgba(15, 23, 42, 0.1) 100%);
+      border: 1px solid var(--cat-border);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 8px rgba(15, 23, 42, 0.18),
+        0 4px 10px rgba(15, 23, 42, 0.07);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .active-item-box.is-completed {
+      background-color: #dcfce7;
+      border-color: #4ade80;
+    }
+
+    .active-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
+      flex-wrap: wrap;
+    }
+
+    .active-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slot-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--cat-color);
+      color: #ffffff;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .mat-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mat-checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
+
+    .mat-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-mat-copy {
+      background: rgba(255, 255, 255, 0.95);
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 0.26rem 0.58rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-mat-delete {
+      background: #fff1f2;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
+      padding: 0.26rem 0.58rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mat-fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      flex: 1;
+    }
+
+    .mat-field-inline {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr);
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mat-field-inline.is-desc,
+    .mat-field-inline.is-links {
+      align-items: flex-start;
+    }
+
+    .mat-field-inline.is-desc {
+      flex: 1;
+    }
+
+    .mat-field-inline.is-desc label,
+    .mat-field-inline.is-links .link-label-header {
+      padding-top: 0.48rem;
+    }
+
+    .mat-field-inline label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .link-label-header {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .mini-plus-btn,
+    .mini-remove-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-plus-btn {
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
+    .mini-plus-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .mini-remove-btn {
+      border: 1px solid #fecdd3;
+      background: #fff1f2;
+      color: #e11d48;
+      font-size: 0.72rem;
+    }
+
+    .mini-remove-btn:hover {
+      background: #ffe4e6;
+    }
+
+    .links-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: 100%;
+    }
+
+    .category-wrapper .active-item-box .mat-input,
+    .category-wrapper .active-item-box .mat-textarea {
+      width: 100%;
+      background-color: transparent;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 46%),
+        linear-gradient(155deg, #ffffff 0%, #f8fafc 58%, #e2e8f0 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 9px;
+      font-size: 0.94rem;
+      color: #1e293b;
+      font-family: inherit;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.15);
+    }
+
+    .mat-input {
+      padding: 0.56rem 0.8rem;
+    }
+
+    .mat-textarea {
+      min-height: 112px;
+      height: 100%;
+      padding: 0.62rem 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .active-item-box.is-completed .mat-input,
+    .active-item-box.is-completed .mat-textarea {
+      border-color: #6ee7b7;
+      color: #064e3b;
+    }
+
+    .active-item-box.is-completed .m-title {
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+
+    .category-wrapper .active-item-box .mat-input:focus,
+    .category-wrapper .active-item-box .mat-textarea:focus {
+      outline: none;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 50%),
+        linear-gradient(155deg, #ffffff 0%, #ffffff 100%);
+      border-color: #2563eb;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 1),
+        inset 0 -3px 5px rgba(37, 99, 235, 0.16),
+        0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .link-input-group {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      width: 100%;
+    }
+
+    .link-input-group .mat-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-delicate-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.52rem;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-delicate-link:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    .btn-delicate-link.input-btn {
+      padding: 0.5rem 0.6rem;
+      font-size: 0.85rem;
+      border-radius: 9px;
+    }
+
+    .btn-delicate-link.disabled {
+      background: #f8fafc;
+      color: #cbd5e1;
+      border-color: #e2e8f0;
+      pointer-events: none;
+    }
+
+    .form-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .history-page-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.65rem 1.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.3rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-header h2 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .history-toolbar select,
+    .history-toolbar input {
+      padding: 0.52rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+      font-family: inherit;
+    }
+
+    .history-toolbar input {
+      min-width: 240px;
+    }
+
+    .mode-switch-pill {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 36px 36px;
+      align-items: center;
+      height: 36px;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1.5px solid #7dd3fc;
+      background: #e0f2fe;
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .mode-switch-pill.is-table {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+    }
+
+    .mode-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0284c7;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.3, 0.64, 1), background-color 0.24s ease, box-shadow 0.24s ease;
+      z-index: 1;
+    }
+
+    .mode-switch-pill.is-table .mode-switch-thumb {
+      transform: translateX(36px);
+      background: #7c3aed;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+    }
+
+    .mode-switch-icon {
+      position: relative;
+      z-index: 2;
+      width: 36px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #0369a1;
+      transition: color 0.2s ease;
+    }
+
+    .mode-switch-pill.is-table .mode-switch-icon {
+      color: #6d28d9;
+    }
+
+    .mode-switch-icon.active {
+      color: #ffffff;
+    }
+
+    .mode-switch-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .saved-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.95rem;
+    }
+
+    .saved-card {
+      background: var(--card-bg, #f0f9ff);
+      border: 1.5px solid var(--card-border, #bae6fd);
+      border-left: 6px solid var(--card-accent, #0284c7);
+      border-radius: 14px;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .saved-card:hover {
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .saved-card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .saved-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .meta-badge.lesson-accent {
+      background: var(--card-accent, #0284c7);
+      color: #ffffff;
+      border: none;
+    }
+
+    .meta-badge.year {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .card-icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .btn-square-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-square-icon.view-btn {
+      background: var(--card-accent, #0284c7);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-square-icon.delete-btn:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .saved-info h4 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .saved-info p {
+      font-size: 0.86rem;
+      color: #334155;
+      margin-top: 0.2rem;
+      white-space: pre-line;
+    }
+
+    .saved-activities-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .saved-activity-row {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-left: 5px solid var(--cat-stripe, #0284c7);
+      border-radius: 10px;
+      padding: 0.52rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .saved-activity-row.is-done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: #10b981;
+    }
+
+    .saved-activity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .saved-cat-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--cat-stripe, #1e40af);
+      text-transform: uppercase;
+    }
+
+    .saved-done-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .saved-activity-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .saved-activity-desc {
+      font-size: 0.8rem;
+      color: #475569;
+      white-space: pre-line;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .history-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0.85rem 1rem;
+      white-space: nowrap;
+    }
+
+    .history-table tr.colored-row {
+      background-color: var(--row-tint, #f0f9ff);
+      border-bottom: 1.5px solid var(--row-border, #bae6fd);
+    }
+
+    .history-table tr.colored-row td:first-child {
+      border-left: 6px solid var(--row-accent, #0284c7);
+    }
+
+    .history-table td {
+      padding: 0.8rem 0.95rem;
+      vertical-align: top;
+    }
+
+    .table-links-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .table-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.3rem 0.62rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-left: 4px solid var(--chip-stripe, #0284c7);
+      font-size: 0.81rem;
+    }
+
+    .table-cat-name {
+      font-weight: 800;
+      color: var(--chip-stripe, #1e40af);
+    }
+
+    .table-actions-group {
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+
+    .lesson-detail-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lesson-detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .lesson-detail-hero {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 6px solid var(--accent);
+      border-radius: 16px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .lesson-detail-hero h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0.45rem 0 0.6rem;
+    }
+
+    .lesson-detail-desc {
+      font-size: 1.02rem;
+      color: #334155;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .lesson-detail-notes {
+      margin-top: 0.85rem;
+      padding: 0.7rem 1rem;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #92400e;
+      white-space: pre-line;
+    }
+
+    .detail-frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .detail-frame-box {
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      background: var(--cat-bg, #f8fafc);
+      border: 1.5px solid var(--cat-border, #cbd5e1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .detail-frame-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--cat-color);
+    }
+
+    .detail-subitem {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .detail-subitem.is-done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .detail-subitem-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .detail-subitem-desc {
+      font-size: 0.9rem;
+      color: #475569;
+      white-space: pre-line;
+    }
+
+    .empty-history-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.65rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-box h3 {
+      font-size: 1.18rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .sb-error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      margin-bottom: 0.95rem;
+      word-break: break-word;
+    }
+
+    .modal-field {
+      margin-bottom: 0.95rem;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .modal-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.2rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 0.72rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1380px) {
+      .frames-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1280px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      #kypseli-animated-brand-logo img {
+        height: 150px;
+        max-width: 420px;
+      }
+
+      body.has-animated-brand-logo main {
+        padding-left: 170px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      header { padding: 1rem; }
+      .header-content, main { width: 100%; }
+      main { padding: 0 0.85rem; }
+      .frames-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace-card,
+      .history-page-card,
+      .lesson-detail-card {
+        padding: 1.15rem;
+      }
+      .form-grid,
+      .form-row-bottom,
+      .saved-activities-list,
+      .detail-frames-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      #kypseli-animated-brand-logo {
+        position: static;
+        margin: 0.5rem 0 0 0.75rem;
+        align-self: flex-start;
+      }
+
+      #kypseli-animated-brand-logo img {
+        height: 135px;
+        max-width: 360px;
+      }
+
+      body.has-animated-brand-logo main {
+        padding-left: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <a class="header-left" href="index.html" onclick="event.preventDefault(); navigateToHome();" title="Αρχική σελίδα">
+        <div class="grade-pill">Δ'</div>
+        <div class="header-title">
+          <h1>Δ' Τάξη Δημοτικού</h1>
+          <p>Μουσική ανάγνωση, ομαδικά σύνολα & δημιουργία — Προγραμματισμός Διδακτέας Ύλης</p>
+        </div>
+      </a>
+
+      <div class="header-right-controls hex-wrap">
+        <a class="icon-sq-btn btn-home-sq" href="index.html" onclick="event.preventDefault(); navigateToHome();" title="Αρχική σελίδα"></a>
+        <button type="button" class="icon-sq-btn btn-sb-sq disconnected" id="sb-status-btn" onclick="openSupabaseModal()" title="Supabase"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="grade-subnav-bar">
+      <div class="bar-left-group hex-wrap">
+        <button type="button" class="icon-pill-btn btn-tab-edit active" id="tab-btn-editor" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
+        <button type="button" class="icon-pill-btn btn-tab-hist" id="tab-btn-history" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+      </div>
+
+      <div class="bar-right-group hex-wrap">
+        <button type="button" class="icon-sq-btn btn-new-lesson-sq" onclick="startBrandNewLesson()" title="Νέο Κενό Μάθημα"></button>
+        <button type="button" class="icon-sq-btn btn-frame-sq" onclick="openNewFrameModal()" title="Προσθήκη Νέου Πλαισίου"></button>
+      </div>
+    </nav>
+
+    <!-- ΣΕΛΙΔΑ 1: ΕΙΣΑΓΩΓΗ / ΕΠΕΞΕΡΓΑΣΙΑ -->
+    <section id="subpage-editor" class="workspace-card">
+      <div class="workspace-header">
+        <div class="workspace-title-group">
+          <h2>
+            <span id="form-heading">Νέο Μάθημα</span>
+            <span class="active-grade-tag">Δ' Τάξη</span>
+          </h2>
+        </div>
+      </div>
+
+      <form id="lesson-form" onsubmit="event.preventDefault(); flushAutoSave();">
+        <input type="hidden" id="edit-id" value="" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-schoolYear">Σχολικό Έτος</label>
+            <select id="f-schoolYear" onchange="scheduleAutoSave()">
+              <option value="2025-2026">2025-2026</option>
+              <option value="2026-2027" selected>2026-2027</option>
+              <option value="2027-2028">2027-2028</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-mondayDate">Ημερομηνία Δευτέρας</label>
+            <input type="date" id="f-mondayDate" onchange="handleMondayDateChange()" />
+          </div>
+          <div class="form-group">
+            <label for="f-date">Εβδομάδα (π.χ. 14/09-18/09)</label>
+            <input type="text" id="f-date" placeholder="ΗΗ/ΜΜ-ΗΗ/ΜΜ" oninput="scheduleAutoSave()" />
+          </div>
+          <div class="form-group">
+            <label for="f-lessonTitle">Τίτλος Μαθήματος</label>
+            <input type="text" id="f-lessonTitle" placeholder="Εισάγετε τίτλο μαθήματος..." oninput="scheduleAutoSave()" />
+          </div>
+
+          <div class="form-row-bottom">
+            <div class="form-group">
+              <label for="f-description">Περιγραφή Μαθήματος</label>
+              <input type="text" id="f-description" placeholder="Περιγραφή στόχων και δραστηριοτήτων..." oninput="scheduleAutoSave()" />
+            </div>
+            <div class="form-group">
+              <label for="f-notes">Σημειώσεις</label>
+              <input type="text" id="f-notes" placeholder="Προαιρετικές σημειώσεις..." oninput="scheduleAutoSave()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title-bar">
+          <h3>Υλικό & Δραστηριότητες Μαθήματος (έως 4 στοιχεία ανά πλαίσιο)</h3>
+        </div>
+
+        <div id="nine-frames-container" class="frames-grid"></div>
+
+        <div class="form-footer-actions">
+          <div class="bar-left-group hex-wrap">
+            <button type="button" class="icon-pill-btn btn-tab-edit active" onclick="switchGradeSubPage('editor')" title="Εισαγωγή & Επεξεργασία Μαθήματος"></button>
+            <button type="button" class="icon-pill-btn btn-tab-hist" onclick="switchGradeSubPage('history')" title="Ιστορικό & Παρουσίαση Μαθημάτων"></button>
+          </div>
+
+          <div class="bar-right-group hex-wrap">
+            <button type="button" class="icon-sq-btn btn-new-lesson-sq" onclick="startBrandNewLesson()" title="Νέο Κενό Μάθημα"></button>
+            <button type="button" class="icon-sq-btn btn-frame-sq" onclick="openNewFrameModal()" title="Προσθήκη Νέου Πλαισίου"></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ΣΕΛΙΔΑ 2: ΙΣΤΟΡΙΚΟ & ΠΑΡΟΥΣΙΑΣΗ -->
+    <section id="subpage-history" class="history-page-card" style="display:none;">
+      <div class="history-header">
+        <h2>
+          <span>Ιστορικό & Παρουσίαση • Δ' Τάξη Δημοτικού</span>
+          <span class="count-pill" id="history-total-badge">0 μαθήματα</span>
+        </h2>
+
+        <div class="history-toolbar">
+          <button type="button" class="mode-switch-pill" id="view-mode-switch" onclick="toggleHistoryViewMode()" aria-label="Εναλλαγή Κάρτες ή Λίστα" title="Κάρτες / Λίστα">
+            <span class="mode-switch-thumb"></span>
+            <span class="mode-switch-icon active" id="switch-icon-cards" title="Προβολή Καρτών">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="7" rx="2" />
+                <rect x="3" y="14" width="18" height="6" rx="2" />
+              </svg>
+            </span>
+            <span class="mode-switch-icon" id="switch-icon-table" title="Προβολή Λίστας">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none" />
+                <circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                <circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+          </button>
+
+          <select id="filter-year" onchange="renderSavedList()" title="Φίλτρο Σχολικού Έτους">
+            <option value="ALL">Όλα τα έτη</option>
+            <option value="2026-2027" selected>2026-2027</option>
+            <option value="2025-2026">2025-2026</option>
+            <option value="2027-2028">2027-2028</option>
+          </select>
+
+          <select id="filter-month" onchange="renderSavedList()" title="Φίλτρο Μήνα">
+            <option value="ALL">Όλοι οι μήνες</option>
+            <option value="09">Σεπτέμβριος</option>
+            <option value="10">Οκτώβριος</option>
+            <option value="11">Νοέμβριος</option>
+            <option value="12">Δεκέμβριος</option>
+            <option value="01">Ιανουάριος</option>
+            <option value="02">Φεβρουάριος</option>
+            <option value="03">Μάρτιος</option>
+            <option value="04">Απρίλιος</option>
+            <option value="05">Μάιος</option>
+            <option value="06">Ιούνιος</option>
+          </select>
+
+          <input type="text" id="filter-search" placeholder="🔍 Αναζήτηση τίτλου, δραστηριότητας..." oninput="renderSavedList()" />
+        </div>
+      </div>
+
+      <div id="saved-lessons-container"></div>
+    </section>
+
+    <!-- ΣΕΛΙΔΑ 3: ΚΑΘΑΡΗ ΠΑΡΟΥΣΙΑΣΗ ΕΝΟΣ ΜΑΘΗΜΑΤΟΣ -->
+    <section id="subpage-lesson-detail" class="lesson-detail-card" style="display:none;"></section>
+  </main>
+
+  <!-- Modal Νέου Πλαισίου -->
+  <div class="modal-backdrop" id="new-frame-modal">
+    <div class="modal-box">
+      <h3>Προσθήκη Νέου Πλαισίου</h3>
+      <p>Δώστε το όνομα του νέου πλαισίου που θέλετε να προσθέσετε.</p>
+      <div class="modal-field">
+        <input type="text" id="new-frame-name" placeholder="Όνομα πλαισίου" onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmAddNewFrame();}" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeNewFrameModal()">Ακύρωση</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAddNewFrame()">Προσθήκη</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Supabase -->
+  <div class="modal-backdrop" id="supabase-modal">
+    <div class="modal-box">
+      <h3>Ρυθμίσεις & Κατάσταση Supabase</h3>
+      <p>Η σύνδεση είναι ήδη αποθηκευμένη στον κώδικα. Αλλάξτε τα στοιχεία μόνο αν χρειαστεί.</p>
+      <div id="sb-error-box" class="sb-error-banner" style="display:none;"></div>
+      <div class="modal-field">
+        <label for="sb-url-input">Supabase Project URL</label>
+        <input type="text" id="sb-url-input" />
+      </div>
+      <div class="modal-field">
+        <label for="sb-key-input">Supabase Publishable / Anon Key</label>
+        <input type="text" id="sb-key-input" />
+      </div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button type="button" class="btn" onclick="syncLocalToSupabase()" title="Μεταφορά τοπικών μαθημάτων Δ' Τάξης στο Supabase">☁️ Συγχρονισμός Τοπικών</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn" onclick="closeSupabaseModal()">Κλείσιμο</button>
+          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Επανέλεγχος & Αποθήκευση</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <footer>
+    Δ' Τάξη Δημοτικού • Προγραμματισμός Ύλης & Αρχείο Χρονιάς
+  </footer>
+
+  <script>
+    const GRADE_ID = 'D';
+    const GRADE_SHORT = "Δ' Τάξη";
+
+    const DEFAULT_SUPABASE_URL = "https://filjdwotqvtjutjdeqoh.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_NgMn7RpIEp7ePASbiMVKcQ_gyHP1sXD";
+    const SB_CONFIG_KEY = "school_planner_supabase_cfg_v1";
+    const MAX_LINKS_PER_ITEM = 10;
+    const MAX_ITEMS_PER_CATEGORY = 4;
+
+    const HEX_ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>`,
+      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      framePlus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 2 8 12 13 22 8 12 3"/><polyline points="2 13 12 18 22 13"/><polyline points="2 18 12 23 22 18"/></svg>`
+    };
+
+    const LESSON_PALETTE = [
+      { bg: "#f0f9ff", border: "#bae6fd", accent: "#0284c7" },
+      { bg: "#f0fdf4", border: "#bbf7d0", accent: "#16a34a" },
+      { bg: "#fffbeb", border: "#fde68a", accent: "#d97706" },
+      { bg: "#faf5ff", border: "#e9d5ff", accent: "#9333ea" },
+      { bg: "#ecfeff", border: "#a5f3fc", accent: "#0891b2" }
+    ];
+
+    const CATEGORY_STRIPE_COLORS = {
+      "Βιβλίο": "#0d47a1",
+      "Τετράδιο Εργασιών": "#1b5e20",
+      "Μεταλλόφωνο": "#4a148c",
+      "Πεντάγραμμο": "#e65100",
+      "Τραγούδια": "#880e4f",
+      "Παρουσιάσεις": "#006064",
+      "Εφαρμογές": "#f57f17",
+      "Φύλλα εργασίας": "#3e2723",
+      "Παιχνίδια": "#1a237e"
+    };
+
+    const DEFAULT_FRAMES = [
+      {
+        name: "Βιβλίο",
+        addLabel: "+ Νέο",
+        className: "mat-vivlio",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#1976d2"/><rect x="10" y="4" width="19" height="28" rx="2" fill="#2196f3"/><rect x="11" y="26" width="17" height="4" fill="#e3f2fd"/><path d="M22 4v10l-3-2-3 2V4z" fill="#ff7043"/></svg>`
+      },
+      {
+        name: "Τετράδιο Εργασιών",
+        addLabel: "+ Νέο",
+        className: "mat-tetradio",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="8" y="4" width="21" height="28" rx="3" fill="#66bb6a"/><rect x="6" y="8" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="14" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="20" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="26" width="4" height="2" rx="1" fill="#37474f"/><rect x="13" y="9" width="11" height="4" rx="1" fill="#e8f5e9"/></svg>`
+      },
+      {
+        name: "Μεταλλόφωνο",
+        addLabel: "+ Νέο",
+        className: "mat-metallofono",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><polygon points="4,13 32,9 32,27 4,23" fill="#8d6e63"/><rect x="7" y="13" width="3.5" height="10" rx="1" fill="#ef5350"/><rect x="12" y="12.5" width="3.5" height="11" rx="1" fill="#ffa726"/><rect x="17" y="12" width="3.5" height="12" rx="1" fill="#ffee58"/><rect x="22" y="11.5" width="3.5" height="13" rx="1" fill="#66bb6a"/><rect x="27" y="11" width="3.5" height="14" rx="1" fill="#42a5f5"/></svg>`
+      },
+      {
+        name: "Πεντάγραμμο",
+        addLabel: "+ Νέο",
+        className: "mat-pentagrammo",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="24" rx="3" fill="#fff8e1" stroke="#ffb74d" stroke-width="1.5"/><line x1="7" y1="12" x2="29" y2="12" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="16" x2="29" y2="16" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="20" x2="29" y2="20" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="24" x2="29" y2="24" stroke="#5d4037" stroke-width="1.2"/><circle cx="14" cy="22" r="2.5" fill="#d84315"/><path d="M16.2 22V11l7-2v11" fill="none" stroke="#d84315" stroke-width="1.8"/><circle cx="21" cy="20" r="2.5" fill="#d84315"/></svg>`
+      },
+      {
+        name: "Τραγούδια",
+        addLabel: "+ Νέο",
+        className: "mat-tragoudia",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#f8bbd0"/><circle cx="13" cy="24" r="3.5" fill="#c2185b"/><circle cx="23" cy="21" r="3.5" fill="#c2185b"/><path d="M16 24V10l10-3v14" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: "Παρουσιάσεις",
+        addLabel: "+ Νέα",
+        className: "mat-parousiaseis",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#ffb300"/><rect x="11" y="12" width="14" height="10" rx="1.5" fill="#ffffff"/><rect x="13" y="14" width="10" height="6" fill="#ffe082"/></svg>`
+      },
+      {
+        name: "Εφαρμογές",
+        addLabel: "+ Νέα",
+        className: "mat-efarmoges",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="20" rx="3" fill="#455a64"/><rect x="6" y="8" width="24" height="15" fill="#ffffff"/><rect x="7" y="9" width="3.5" height="13" fill="#ef5350"/><rect x="10.8" y="9" width="3.5" height="13" fill="#ffa726"/><rect x="14.6" y="9" width="3.5" height="13" fill="#ffee58"/><rect x="18.4" y="9" width="3.5" height="13" fill="#66bb6a"/><rect x="22.2" y="9" width="3.5" height="13" fill="#29b6f6"/><rect x="26" y="9" width="3" height="13" fill="#ab47bc"/><rect x="14" y="26" width="8" height="3" fill="#78909c"/><rect x="10" y="29" width="16" height="2" rx="1" fill="#546e7a"/></svg>`
+      },
+      {
+        name: "Φύλλα εργασίας",
+        addLabel: "+ Νέο",
+        className: "mat-fylla",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M8 4h14l6 6v22H8z" fill="#eceff1" stroke="#b0bec5" stroke-width="1.5"/><path d="M22 4v6h6" fill="#cfd8dc"/><line x1="12" y1="14" x2="24" y2="14" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="19" x2="24" y2="19" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="24" x2="20" y2="24" stroke="#607d8b" stroke-width="1.8"/></svg>`
+      },
+      {
+        name: "Παιχνίδια",
+        addLabel: "+ Νέο",
+        className: "mat-paixnidia",
+        isCustom: false,
+        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#4dd0e1"/><circle cx="18" cy="14" r="5" fill="#ffe0b2"/><path d="M13 13c0-3 10-3 10 0" fill="#5d4037"/><rect x="12" y="20" width="12" height="9" rx="3" fill="#ff7043"/><circle cx="9" cy="10" r="2" fill="#ffeb3b"/><circle cx="27" cy="11" r="2" fill="#e91e63"/></svg>`
+      }
+    ];
+
+    const CUSTOM_THEMES = ["mat-custom-1", "mat-custom-2", "mat-custom-3", "mat-custom-4"];
+    const CUSTOM_ICON = `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="5" y="5" width="26" height="26" rx="7" fill="#26a69a"/><path d="M12 13h12M12 18h12M12 23h8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+    let lastSupabaseError = "";
+    let lessonsList = [];
+    let currentSubPage = 'editor';
+    let historyViewMode = 'cards';
+    let activeFrames = [];
+    let formState = {};
+    let activeSlot = {};
+    let autoSaveTimer = null;
+    let isSavingInProgress = false;
+    let pendingSaveAfterCurrent = false;
+
+    function mountBrandLogo() {
+      if (document.getElementById("kypseli-animated-brand-logo")) return;
+      const link = document.createElement("a");
+      link.id = "kypseli-animated-brand-logo";
+      link.href = "index.html";
+      link.title = "Επιστροφή στην πρώτη σελίδα";
+
+      const img = document.createElement("img");
+      img.src = "logoy.png";
+      img.alt = "Λογότυπο εφαρμογής";
+
+      link.appendChild(img);
+      document.body.prepend(link);
+      document.body.classList.add("has-animated-brand-logo");
+    }
+
+    function mountHexButtons() {
+      const buttons = document.querySelectorAll(".icon-sq-btn, .icon-pill-btn");
+      buttons.forEach(btn => {
+        let innerContent = "";
+        if (btn.classList.contains("btn-home-sq")) {
+          innerContent = HEX_ICONS.home;
+        } else if (btn.id === "sb-status-btn" || btn.classList.contains("btn-sb-sq")) {
+          innerContent = "S";
+        } else if (btn.classList.contains("btn-new-lesson-sq")) {
+          innerContent = HEX_ICONS.plus;
+        } else if (btn.classList.contains("btn-frame-sq")) {
+          innerContent = HEX_ICONS.framePlus;
+        } else if (btn.classList.contains("btn-tab-edit")) {
+          innerContent = HEX_ICONS.edit;
+        } else if (btn.classList.contains("btn-tab-hist")) {
+          const existingBadge = btn.querySelector(".tab-badge");
+          const count = existingBadge ? existingBadge.textContent.trim() : String(lessonsList.length);
+          const badgeId = btn.id === "tab-btn-history" ? ' id="subnav-history-count"' : ' id="footer-history-count"';
+          innerContent = `${HEX_ICONS.layers}<span class="tab-badge"${badgeId}>${count}</span>`;
+        }
+        btn.innerHTML = `<span class="hex-frame"><span class="hex-inner">${innerContent}</span></span>`;
+      });
+    }
+
+    function formatDayMonth(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${dd}/${mm}`;
+    }
+
+    function handleMondayDateChange() {
+      const mondayInput = document.getElementById('f-mondayDate');
+      const weekInput = document.getElementById('f-date');
+      const val = mondayInput.value;
+      if (val) {
+        const parts = val.split('-');
+        if (parts.length === 3) {
+          const start = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (!isNaN(start.getTime())) {
+            const end = new Date(start);
+            end.setDate(start.getDate() + 4);
+            weekInput.value = `${formatDayMonth(start)}-${formatDayMonth(end)}`;
+          }
+        }
+      }
+      scheduleAutoSave();
+    }
+
+    function updateSupabaseStatusUI(state, labelText, errMessage = "") {
+      const btn = document.getElementById("sb-status-btn");
+      lastSupabaseError = errMessage || "";
+      if (!btn) return;
+      btn.classList.remove("connected", "disconnected");
+      btn.classList.add(state === "connected" ? "connected" : "disconnected");
+      btn.title = labelText;
+      mountHexButtons();
+    }
+
+    function getSupabaseCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "{}");
+        return {
+          url: (saved.url || DEFAULT_SUPABASE_URL || "").trim(),
+          key: (saved.key || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+        };
+      } catch (e) {
+        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+      }
+    }
+
+    function initSupabase() {
+      const { url, key } = getSupabaseCredentials();
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          isSupabaseConnected = true;
+          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
+          return true;
+        } catch (e) {
+          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", e.message || String(e));
+        }
+      } else {
+        updateSupabaseStatusUI("local", "Supabase (Μη συνδεδεμένο)", "");
+      }
+      supabaseClient = null;
+      isSupabaseConnected = false;
+      return false;
+    }
+
+    function openSupabaseModal() {
+      const { url, key } = getSupabaseCredentials();
+      document.getElementById("sb-url-input").value = url;
+      document.getElementById("sb-key-input").value = key;
+      const errBox = document.getElementById("sb-error-box");
+      if (lastSupabaseError) {
+        errBox.textContent = "Λεπτομέρειες σφάλματος: " + lastSupabaseError;
+        errBox.style.display = "block";
+      } else {
+        errBox.style.display = "none";
+      }
+      document.getElementById("supabase-modal").classList.add("open");
+    }
+
+    function closeSupabaseModal() {
+      document.getElementById("supabase-modal").classList.remove("open");
+    }
+
+    async function saveSupabaseConfig() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const key = document.getElementById("sb-key-input").value.trim();
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+      const ok = initSupabase();
+      closeSupabaseModal();
+      if (ok) {
+        await refreshGradeData();
+        showToast(isSupabaseConnected ? "Συνδεδεμένο στο Supabase!" : "Πρόβλημα σύνδεσης: " + lastSupabaseError);
+      } else {
+        showToast("Αποθηκεύτηκε τοπικά.");
+      }
+    }
+
+    function getLocalStorageKey() {
+      return `dimotiko_ylh_lessons_${GRADE_ID}_v1`;
+    }
+
+    function getLocalLessons() {
+      try {
+        const raw = localStorage.getItem(getLocalStorageKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setLocalLessons(list) {
+      localStorage.setItem(getLocalStorageKey(), JSON.stringify(list));
+    }
+
+    function sortLessonsNewestFirst(list) {
+      return [...(list || [])].sort((a, b) => {
+        const dateA = a.mondayDate ? new Date(a.mondayDate + "T00:00:00").getTime() : null;
+        const dateB = b.mondayDate ? new Date(b.mondayDate + "T00:00:00").getTime() : null;
+        if (dateA !== null && dateB !== null && dateA !== dateB) return dateB - dateA;
+        if (dateA !== null && dateB === null) return -1;
+        if (dateA === null && dateB !== null) return 1;
+        const idA = String(a.id || "");
+        const idB = String(b.id || "");
+        const numA = Number(idA.replace(/\D+/g, "")) || 0;
+        const numB = Number(idB.replace(/\D+/g, "")) || 0;
+        if (numA !== numB) return numB - numA;
+        return idB.localeCompare(idA);
+      });
+    }
+
+    function updateHistoryBadge() {
+      const count = lessonsList.length;
+      const topBadge = document.getElementById('subnav-history-count');
+      const bottomBadge = document.getElementById('footer-history-count');
+      if (topBadge) topBadge.textContent = count;
+      if (bottomBadge) bottomBadge.textContent = count;
+    }
+
+    async function refreshGradeData() {
+      if (isSupabaseConnected && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from("school_lessons")
+            .select("*")
+            .eq("grade_id", GRADE_ID)
+            .order("monday_date", { ascending: false, nullsFirst: false })
+            .order("created_at", { ascending: false });
+
+          if (error) throw error;
+          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
+          lessonsList = sortLessonsNewestFirst((data || []).map(row => ({
+            id: row.id,
+            gradeId: row.grade_id,
+            schoolYear: row.school_year || "2026-2027",
+            mondayDate: row.monday_date || "",
+            date: row.week_label || "",
+            lessonTitle: row.lesson_title || "",
+            description: row.description || "",
+            notes: row.notes || "",
+            content: row.content || {}
+          })));
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          isSupabaseConnected = false;
+          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", msg);
+          lessonsList = sortLessonsNewestFirst(getLocalLessons());
+        }
+      } else {
+        lessonsList = sortLessonsNewestFirst(getLocalLessons());
+      }
+
+      updateHistoryBadge();
+      if (currentSubPage === 'history') {
+        renderSavedList();
+      }
+    }
+
+    async function syncLocalToSupabase() {
+      if (!isSupabaseConnected || !supabaseClient) {
+        showToast("Δεν υπάρχει ενεργή σύνδεση Supabase.");
+        return;
+      }
+      const localList = getLocalLessons();
+      let uploaded = 0;
+      for (const item of localList) {
+        const payload = {
+          grade_id: GRADE_ID,
+          school_year: item.schoolYear || "2026-2027",
+          monday_date: item.mondayDate || null,
+          week_label: item.date || "",
+          lesson_title: item.lessonTitle || "Χωρίς τίτλο",
+          description: item.description || "",
+          notes: item.notes || "",
+          content: item.content || {}
+        };
+        const { error } = await supabaseClient.from("school_lessons").insert(payload);
+        if (!error) uploaded++;
+      }
+      if (localList.length > 0) setLocalLessons([]);
+      await refreshGradeData();
+      showToast(uploaded > 0 ? `Ανέβηκαν ${uploaded} μαθήματα στο Supabase!` : "Δεν υπήρχαν τοπικά μαθήματα.");
+    }
+
+    async function navigateToHome() {
+      await flushAutoSave();
+      window.location.href = "index.html";
+    }
+
+    function parseLinksField(rawLink, rawLinksArr) {
+      if (Array.isArray(rawLinksArr) && rawLinksArr.length > 0) {
+        return rawLinksArr.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (Array.isArray(rawLink)) {
+        return rawLink.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (typeof rawLink === "string") {
+        const trimmed = rawLink.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith("[")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              return parsed.map(x => String(x || "").trim()).filter(Boolean);
+            }
+          } catch (e) {}
+        }
+        return [trimmed];
+      }
+      return [];
+    }
+
+    function serializeLinksField(linksArr) {
+      const cleaned = (linksArr || []).map(x => String(x || "").trim()).filter(Boolean);
+      if (cleaned.length === 0) return "";
+      if (cleaned.length === 1) return cleaned[0];
+      return JSON.stringify(cleaned);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeUrl(url) {
+      if (!url) return '';
+      let trimmed = String(url).trim();
+      if (!trimmed) return '';
+      if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.includes('.') && !trimmed.includes(' ')) {
+        return 'https://' + trimmed;
+      }
+      return '';
+    }
+
+    function renderDelicateLinkButton(url, titleText = "Άνοιγμα συνδέσμου", extraClass = "", labelText = "🔗") {
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) {
+        return `<span class="btn-delicate-link ${extraClass} disabled" title="Δεν έχει οριστεί σύνδεσμος">${labelText}</span>`;
+      }
+      return `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link ${extraClass}" title="${escapeHTML(titleText)}">${labelText}</a>`;
+    }
+
+    function renderMultipleLinkButtons(rawLink, rawLinksArr) {
+      const links = parseLinksField(rawLink, rawLinksArr).filter(u => Boolean(sanitizeUrl(u)));
+      if (links.length === 0) return "";
+      if (links.length === 1) return renderDelicateLinkButton(links[0], links[0]);
+      return links.map((u, idx) => renderDelicateLinkButton(u, u, "", `🔗 ${idx + 1}`)).join("");
+    }
+
+    function getCategoryStripeColor(catName) {
+      return CATEGORY_STRIPE_COLORS[catName] || "#0f766e";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function scheduleAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        performAutoSave();
+      }, 950);
+    }
+
+    async function flushAutoSave() {
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+        await performAutoSave();
+      }
+    }
+
+    function hasAnyContent(lessonObj) {
+      return Boolean(
+        lessonObj.mondayDate ||
+        lessonObj.date ||
+        lessonObj.lessonTitle ||
+        lessonObj.description ||
+        lessonObj.notes ||
+        Object.keys(lessonObj.content || {}).length > 0
+      );
+    }
+
+    function collectCurrentFormLesson() {
+      syncAllCategoriesToState();
+      const content = {};
+      activeFrames.forEach(frame => {
+        const filledItems = formState[frame.name].filter(
+          it => (it.title && it.title.trim()) ||
+                (it.description && it.description.trim()) ||
+                parseLinksField(it.link, it.links).length > 0 ||
+                it.isDone
+        );
+        if (filledItems.length > 0) {
+          content[frame.name] = filledItems.map(it => {
+            const cleanLinks = parseLinksField(it.link, it.links);
+            return {
+              title: it.title || '',
+              description: it.description || '',
+              link: serializeLinksField(cleanLinks),
+              links: cleanLinks,
+              isDone: Boolean(it.isDone)
+            };
+          });
+        }
+      });
+
+      return {
+        gradeId: GRADE_ID,
+        schoolYear: document.getElementById('f-schoolYear').value || '2026-2027',
+        mondayDate: document.getElementById('f-mondayDate').value || '',
+        date: document.getElementById('f-date').value.trim(),
+        lessonTitle: document.getElementById('f-lessonTitle').value.trim(),
+        description: document.getElementById('f-description').value.trim(),
+        notes: document.getElementById('f-notes').value.trim(),
+        content
+      };
+    }
+
+    async function performAutoSave() {
+      if (isSavingInProgress) {
+        pendingSaveAfterCurrent = true;
+        return;
+      }
+
+      const editId = document.getElementById('edit-id').value;
+      const lessonObj = collectCurrentFormLesson();
+
+      if (!editId && !hasAnyContent(lessonObj)) {
+        return;
+      }
+
+      const finalTitle = lessonObj.lessonTitle || "Χωρίς τίτλο";
+      isSavingInProgress = true;
+
+      try {
+        if (isSupabaseConnected && supabaseClient) {
+          const dbPayload = {
+            grade_id: GRADE_ID,
+            school_year: lessonObj.schoolYear,
+            monday_date: lessonObj.mondayDate || null,
+            week_label: lessonObj.date,
+            lesson_title: finalTitle,
+            description: lessonObj.description,
+            notes: lessonObj.notes,
+            content: lessonObj.content,
+            updated_at: new Date().toISOString()
+          };
+
+          if (editId) {
+            const { error } = await supabaseClient.from("school_lessons").update(dbPayload).eq("id", editId);
+            if (error) throw error;
+          } else {
+            const { data, error } = await supabaseClient.from("school_lessons").insert(dbPayload).select("id").single();
+            if (error) throw error;
+            if (data && data.id) {
+              document.getElementById('edit-id').value = data.id;
+              document.getElementById('form-heading').textContent = 'Επεξεργασία Μαθήματος';
+            }
+          }
+
+          await refreshGradeData();
+        } else {
+          const localList = getLocalLessons();
+          if (editId) {
+            const idx = localList.findIndex(x => x.id === editId);
+            if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
+          } else {
+            const newLocalId = 'local_' + Date.now();
+            localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
+            document.getElementById('edit-id').value = newLocalId;
+            document.getElementById('form-heading').textContent = 'Επεξεργασία Μαθήματος';
+          }
+          setLocalLessons(localList);
+          lessonsList = sortLessonsNewestFirst(localList);
+          updateHistoryBadge();
+          renderSavedList();
+        }
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", msg);
+      } finally {
+        isSavingInProgress = false;
+        if (pendingSaveAfterCurrent) {
+          pendingSaveAfterCurrent = false;
+          performAutoSave();
+        }
+      }
+    }
+
+    function createCustomFrameObj(name, indexOffset = 0) {
+      return {
+        name,
+        addLabel: "+ Νέο",
+        className: CUSTOM_THEMES[indexOffset % CUSTOM_THEMES.length],
+        isCustom: true,
+        icon: CUSTOM_ICON
+      };
+    }
+
+    function initEmptyFormState() {
+      activeFrames = DEFAULT_FRAMES.map(f => ({ ...f }));
+      formState = {};
+      activeSlot = {};
+      activeFrames.forEach(frame => {
+        formState[frame.name] = [{ title: '', description: '', link: '', links: [''], isDone: false }];
+        activeSlot[frame.name] = 0;
+      });
+    }
+
+    function ensureItemLinksArray(item) {
+      if (!Array.isArray(item.links) || item.links.length === 0) {
+        const parsed = parseLinksField(item.link, item.links);
+        item.links = parsed.length > 0 ? [...parsed] : [''];
+      }
+      return item.links;
+    }
+
+    function syncActiveInputToState(catName, triggerSave = false) {
+      const wrapper = Array.from(document.querySelectorAll('.category-wrapper'))
+        .find(el => el.dataset.category === catName);
+      if (!wrapper) return;
+      const idx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[idx];
+      if (!item) return;
+
+      const boxEl = wrapper.querySelector('.active-item-box');
+      const doneEl = wrapper.querySelector('.m-done');
+      const doneTextEl = wrapper.querySelector('.done-label-text');
+      const titleEl = wrapper.querySelector('.m-title');
+      const descEl = wrapper.querySelector('.m-desc');
+      const linkRowEls = wrapper.querySelectorAll('.lesson-link-row');
+
+      if (doneEl) {
+        item.isDone = doneEl.checked;
+        if (boxEl) boxEl.classList.toggle('is-completed', item.isDone);
+        if (doneTextEl) doneTextEl.textContent = item.isDone ? '✓ Ολοκληρώθηκε' : 'Ολοκληρώθηκε';
+      }
+      if (titleEl) item.title = titleEl.value;
+      if (descEl) item.description = descEl.value;
+
+      if (linkRowEls.length > 0) {
+        const updatedLinks = [];
+        linkRowEls.forEach(rowEl => {
+          const inp = rowEl.querySelector('.m-link-item');
+          const openBtn = rowEl.querySelector('.btn-delicate-link');
+          const val = inp ? inp.value : '';
+          updatedLinks.push(val);
+          if (openBtn && openBtn.tagName === 'A') {
+            const validUrl = sanitizeUrl(val);
+            if (validUrl) {
+              openBtn.href = validUrl;
+              openBtn.classList.remove('disabled');
+            } else {
+              openBtn.href = '#';
+              openBtn.classList.add('disabled');
+            }
+          }
+        });
+        item.links = updatedLinks;
+        item.link = serializeLinksField(updatedLinks);
+      }
+
+      if (triggerSave) scheduleAutoSave();
+    }
+
+    function syncAllCategoriesToState() {
+      activeFrames.forEach(f => syncActiveInputToState(f.name, false));
+    }
+
+    function addLessonItemLink(catName) {
+      syncActiveInputToState(catName, false);
+      const idx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[idx];
+      if (!item) return;
+      const links = ensureItemLinksArray(item);
+      if (links.length >= MAX_LINKS_PER_ITEM) {
+        showToast(`Έως ${MAX_LINKS_PER_ITEM} links ανά δραστηριότητα.`);
+        return;
+      }
+      links.push('');
+      renderSingleCategory(catName);
+      const wrapper = Array.from(document.querySelectorAll('.category-wrapper'))
+        .find(el => el.dataset.category === catName);
+      if (wrapper) {
+        const inputs = wrapper.querySelectorAll('.m-link-item');
+        if (inputs.length > 0) inputs[inputs.length - 1].focus();
+      }
+    }
+
+    function removeLessonItemLink(catName, linkIdx) {
+      syncActiveInputToState(catName, false);
+      const idx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[idx];
+      if (!item) return;
+      const links = ensureItemLinksArray(item);
+      if (links.length <= 1) {
+        item.links = [''];
+      } else {
+        links.splice(linkIdx, 1);
+      }
+      item.link = serializeLinksField(item.links);
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+    }
+
+    function openNewFrameModal() {
+      const modal = document.getElementById('new-frame-modal');
+      const input = document.getElementById('new-frame-name');
+      input.value = '';
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeNewFrameModal() {
+      document.getElementById('new-frame-modal').classList.remove('open');
+    }
+
+    function confirmAddNewFrame() {
+      const input = document.getElementById('new-frame-name');
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        return;
+      }
+      if (activeFrames.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+        showToast(`Το πλαίσιο «${name}» υπάρχει ήδη!`);
+        return;
+      }
+      syncAllCategoriesToState();
+      const customCount = activeFrames.filter(f => f.isCustom).length;
+      activeFrames.push(createCustomFrameObj(name, customCount));
+      formState[name] = [{ title: '', description: '', link: '', links: [''], isDone: false }];
+      activeSlot[name] = 0;
+      renderAllFrames();
+      closeNewFrameModal();
+      showToast(`Προστέθηκε το πλαίσιο «${name}»!`);
+    }
+
+    function removeCustomFrame(catName) {
+      if (confirm(`Θέλετε να αφαιρέσετε το πλαίσιο «${catName}»;`)) {
+        activeFrames = activeFrames.filter(f => f.name !== catName);
+        delete formState[catName];
+        delete activeSlot[catName];
+        renderAllFrames();
+        scheduleAutoSave();
+        showToast(`Το πλαίσιο «${catName}» αφαιρέθηκε.`);
+      }
+    }
+
+    function addSubItem(catName) {
+      syncActiveInputToState(catName, false);
+      const list = formState[catName];
+      if (list.length >= MAX_ITEMS_PER_CATEGORY) {
+        showToast(`Έχετε φτάσει το όριο των ${MAX_ITEMS_PER_CATEGORY} στοιχείων.`);
+        return;
+      }
+      list.push({ title: '', description: '', link: '', links: [''], isDone: false });
+      activeSlot[catName] = list.length - 1;
+      renderSingleCategory(catName);
+    }
+
+    function switchSubItem(catName, targetIdx) {
+      syncActiveInputToState(catName, false);
+      activeSlot[catName] = targetIdx;
+      renderSingleCategory(catName);
+    }
+
+    function deleteActiveSubItem(catName) {
+      const list = formState[catName];
+      const idx = activeSlot[catName] || 0;
+      if (list.length > 1) {
+        list.splice(idx, 1);
+        activeSlot[catName] = Math.max(0, idx - 1);
+        showToast('Το πλαίσιο διαγράφηκε.');
+      } else {
+        list[0] = { title: '', description: '', link: '', links: [''], isDone: false };
+        activeSlot[catName] = 0;
+        showToast('Το πλαίσιο καθαρίστηκε.');
+      }
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+    }
+
+    function copyActiveSubItem(catName) {
+      syncActiveInputToState(catName, false);
+      const item = formState[catName][activeSlot[catName] || 0];
+      const linksList = parseLinksField(item.link, item.links);
+      const text = [item.title, item.description, ...linksList].filter(Boolean).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Αντιγράφηκε στο πρόχειρο!');
+      });
+    }
+
+    function buildCategoryHTML(frame) {
+      const catName = frame.name;
+      const list = formState[catName];
+      const currentIdx = activeSlot[catName] || 0;
+      const activeItem = list[currentIdx];
+      const linksArr = ensureItemLinksArray(activeItem);
+      const safeCatAttr = JSON.stringify(catName).replace(/"/g, '&quot;');
+
+      const addButtonHTML = list.length < MAX_ITEMS_PER_CATEGORY
+        ? `<button type="button" class="btn-add-sub" onclick="addSubItem(${safeCatAttr})" title="Προσθήκη νέου στοιχείου">${escapeHTML(frame.addLabel)} (${list.length}/${MAX_ITEMS_PER_CATEGORY})</button>`
+        : `<span class="count-pill">${MAX_ITEMS_PER_CATEGORY}/${MAX_ITEMS_PER_CATEGORY}</span>`;
+
+      const removeFrameBtnHTML = frame.isCustom
+        ? `<button type="button" class="btn-remove-frame" onclick="removeCustomFrame(${safeCatAttr})" title="Αφαίρεση πλαισίου">✕</button>`
+        : "";
+
+      const dockedItems = list
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ idx }) => idx !== currentIdx);
+
+      const dockedBarHTML = dockedItems.length > 0
+        ? `
+          <div class="docked-bar">
+            ${dockedItems.map(({ item, idx }) => `
+              <button type="button" class="docked-card ${item.isDone ? 'is-completed' : ''}" onclick="switchSubItem(${safeCatAttr}, ${idx})" title="Κλικ για άνοιγμα και επεξεργασία">
+                <div class="docked-card-top">
+                  <span>#${idx + 1}</span>
+                  <span>${item.isDone ? '✓' : '↗'}</span>
+                </div>
+                <div class="docked-card-title">${escapeHTML(item.title || 'Κενό')}</div>
+              </button>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const addLinkPlusHTML = linksArr.length < MAX_LINKS_PER_ITEM
+        ? `<button type="button" class="mini-plus-btn" onclick="addLessonItemLink(${safeCatAttr})" title="Προσθήκη επιπλέον link (έως 10)">+</button>`
+        : '';
+
+      const linkRowsHTML = linksArr.map((lVal, lIdx) => {
+        const validUrl = sanitizeUrl(lVal);
+        const removeLinkHTML = linksArr.length > 1
+          ? `<button type="button" class="mini-remove-btn" onclick="removeLessonItemLink(${safeCatAttr}, ${lIdx})" title="Αφαίρεση link">✕</button>`
+          : '';
+        return `
+          <div class="link-input-group lesson-link-row">
+            <input type="text" class="mat-input m-link-item" placeholder="${linksArr.length > 1 ? `Link #${lIdx + 1}...` : 'https://...'}" value="${escapeHTML(lVal || '')}" oninput="syncActiveInputToState(${safeCatAttr}, true)" />
+            <a href="${validUrl ? escapeHTML(validUrl) : '#'}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link input-btn ${validUrl ? '' : 'disabled'}" title="Άνοιγμα συνδέσμου">🔗</a>
+            ${removeLinkHTML}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="category-wrapper ${frame.className}" data-category="${escapeHTML(catName)}">
+          <div class="cat-top-bar">
+            <div class="cat-identity">
+              <div class="mat-icon">${frame.icon}</div>
+              <span class="mat-title" title="${escapeHTML(catName)}">${escapeHTML(catName)}</span>
+            </div>
+            <div class="cat-top-actions">
+              ${addButtonHTML}
+              ${removeFrameBtnHTML}
+            </div>
+          </div>
+
+          <div class="cat-stage">
+            ${dockedBarHTML}
+
+            <div class="active-item-box ${activeItem.isDone ? 'is-completed' : ''}">
+              <div class="active-item-header">
+                <div class="active-item-left">
+                  ${list.length > 1 ? `<span class="slot-badge">#${currentIdx + 1}</span>` : ''}
+                  <label class="mat-checkbox-label">
+                    <input type="checkbox" class="m-done" ${activeItem.isDone ? 'checked' : ''} onchange="syncActiveInputToState(${safeCatAttr}, true)" />
+                    <span class="done-label-text">${activeItem.isDone ? '✓ Ολοκληρώθηκε' : 'Ολοκληρώθηκε'}</span>
+                  </label>
+                </div>
+                <div class="mat-actions">
+                  <button type="button" class="btn-mat-copy" onclick="copyActiveSubItem(${safeCatAttr})">Αντιγραφή</button>
+                  <button type="button" class="btn-mat-delete" onclick="deleteActiveSubItem(${safeCatAttr})">Διαγραφή</button>
+                </div>
+              </div>
+
+              <div class="mat-fields-stack">
+                <div class="mat-field-inline">
+                  <label>Τίτλος</label>
+                  <input type="text" class="mat-input m-title" placeholder="Τίτλος δραστηριότητας..." value="${escapeHTML(activeItem.title || '')}" oninput="syncActiveInputToState(${safeCatAttr}, true)" />
+                </div>
+
+                <div class="mat-field-inline is-desc">
+                  <label>Περιγραφή</label>
+                  <textarea class="mat-textarea m-desc" rows="4" placeholder="Αναλυτική περιγραφή δραστηριότητας, στόχων ή οδηγιών..." oninput="syncActiveInputToState(${safeCatAttr}, true)">${escapeHTML(activeItem.description || '')}</textarea>
+                </div>
+
+                <div class="mat-field-inline is-links">
+                  <div class="link-label-header">
+                    <label>Link</label>
+                    ${addLinkPlusHTML}
+                  </div>
+                  <div class="links-stack-list">
+                    ${linkRowsHTML}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSingleCategory(catName) {
+      const frame = activeFrames.find(f => f.name === catName);
+      const existingEl = Array.from(document.querySelectorAll('.category-wrapper'))
+        .find(el => el.dataset.category === catName);
+      if (frame && existingEl) {
+        existingEl.outerHTML = buildCategoryHTML(frame);
+      }
+    }
+
+    function renderAllFrames() {
+      const container = document.getElementById('nine-frames-container');
+      container.innerHTML = activeFrames.map(frame => buildCategoryHTML(frame)).join('');
+    }
+
+    function resetBlankForm() {
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+      document.getElementById('edit-id').value = '';
+      document.getElementById('form-heading').textContent = 'Νέο Μάθημα';
+      document.getElementById('lesson-form').reset();
+      document.getElementById('f-schoolYear').value = '2026-2027';
+      initEmptyFormState();
+      renderAllFrames();
+    }
+
+    async function startBrandNewLesson() {
+      await flushAutoSave();
+      resetBlankForm();
+      await switchGradeSubPage('editor');
+      showToast("Έτοιμο για νέο μάθημα!");
+    }
+
+    async function switchGradeSubPage(pageName) {
+      if (currentSubPage === 'editor' && pageName !== 'editor') {
+        await flushAutoSave();
+      }
+      currentSubPage = pageName;
+
+      document.getElementById('subpage-editor').style.display = pageName === 'editor' ? 'block' : 'none';
+      document.getElementById('subpage-history').style.display = pageName === 'history' ? 'block' : 'none';
+      document.getElementById('subpage-lesson-detail').style.display = pageName === 'detail' ? 'block' : 'none';
+
+      document.getElementById('tab-btn-editor').classList.toggle('active', pageName === 'editor');
+      document.getElementById('tab-btn-history').classList.toggle('active', pageName === 'history' || pageName === 'detail');
+
+      if (pageName === 'history') {
+        renderSavedList();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncSwitchVisuals() {
+      const pill = document.getElementById("view-mode-switch");
+      const cardsIcon = document.getElementById("switch-icon-cards");
+      const tableIcon = document.getElementById("switch-icon-table");
+      if (!pill || !cardsIcon || !tableIcon) return;
+
+      const isTable = historyViewMode === "table";
+      pill.classList.toggle("is-table", isTable);
+      cardsIcon.classList.toggle("active", !isTable);
+      tableIcon.classList.toggle("active", isTable);
+    }
+
+    function toggleHistoryViewMode() {
+      historyViewMode = historyViewMode === "cards" ? "table" : "cards";
+      syncSwitchVisuals();
+      renderSavedList();
+    }
+
+    function hydrateSavedSubItem(rawItem) {
+      const copy = JSON.parse(JSON.stringify(rawItem || {}));
+      const parsedLinks = parseLinksField(copy.link, copy.links);
+      copy.links = parsedLinks.length > 0 ? parsedLinks : [''];
+      copy.link = serializeLinksField(parsedLinks);
+      return copy;
+    }
+
+    async function editSavedLesson(lessonId) {
+      await flushAutoSave();
+      const l = lessonsList.find(item => String(item.id) === String(lessonId));
+      if (!l) return;
+
+      document.getElementById('edit-id').value = l.id;
+      document.getElementById('form-heading').textContent = 'Επεξεργασία Μαθήματος';
+      document.getElementById('f-schoolYear').value = l.schoolYear || '2026-2027';
+      document.getElementById('f-mondayDate').value = l.mondayDate || '';
+      document.getElementById('f-date').value = l.date || '';
+      document.getElementById('f-lessonTitle').value = l.lessonTitle || '';
+      document.getElementById('f-description').value = l.description || '';
+      document.getElementById('f-notes').value = l.notes || '';
+
+      initEmptyFormState();
+
+      let customIdx = 0;
+      Object.entries(l.content || {}).forEach(([catName, savedCat]) => {
+        let frame = activeFrames.find(f => f.name === catName);
+        if (!frame) {
+          frame = createCustomFrameObj(catName, customIdx++);
+          activeFrames.push(frame);
+        }
+        if (Array.isArray(savedCat) && savedCat.length > 0) {
+          formState[catName] = savedCat.map(hydrateSavedSubItem);
+          activeSlot[catName] = 0;
+        } else if (savedCat && typeof savedCat === 'object') {
+          formState[catName] = [hydrateSavedSubItem(savedCat)];
+          activeSlot[catName] = 0;
+        }
+      });
+
+      renderAllFrames();
+      await switchGradeSubPage('editor');
+      showToast('Το μάθημα άνοιξε για επεξεργασία!');
+    }
+
+    async function deleteSavedLesson(lessonId) {
+      if (!confirm('Οριστική διαγραφή αυτού του αποθηκευμένου μαθήματος;')) return;
+
+      const backupLessons = [...lessonsList];
+      const backupLocal = getLocalLessons();
+
+      lessonsList = lessonsList.filter(item => String(item.id) !== String(lessonId));
+      updateHistoryBadge();
+
+      if (document.getElementById('edit-id').value === String(lessonId)) {
+        resetBlankForm();
+      }
+      if (currentSubPage === 'detail') {
+        await switchGradeSubPage('history');
+      } else {
+        renderSavedList();
+      }
+      showToast('Το μάθημα διαγράφηκε.');
+
+      try {
+        if (isSupabaseConnected && supabaseClient && !String(lessonId).startsWith('local_')) {
+          const { error } = await supabaseClient.from("school_lessons").delete().eq("id", lessonId);
+          if (error) throw error;
+        } else {
+          setLocalLessons(backupLocal.filter(x => String(x.id) !== String(lessonId)));
+        }
+      } catch (err) {
+        lessonsList = backupLessons;
+        if (String(lessonId).startsWith('local_')) setLocalLessons(backupLocal);
+        updateHistoryBadge();
+        if (currentSubPage === 'history') renderSavedList();
+        showToast('Σφάλμα κατά τη διαγραφή.');
+      }
+    }
+
+    function formatGreekDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    async function viewSingleLessonPage(lessonId) {
+      const l = lessonsList.find(item => String(item.id) === String(lessonId));
+      if (!l) return;
+
+      const detailEl = document.getElementById('subpage-lesson-detail');
+      const categories = Object.entries(l.content || {});
+
+      const framesHTML = categories.map(([catName, items]) => {
+        const frameDef = DEFAULT_FRAMES.find(f => f.name === catName);
+        const className = frameDef ? frameDef.className : "mat-custom-1";
+        const icon = frameDef ? frameDef.icon : CUSTOM_ICON;
+        const arr = Array.isArray(items) ? items : [items];
+
+        const subItemsHTML = arr.map((it, idx) => {
+          const linksHTML = renderMultipleLinkButtons(it.link, it.links);
+          return `
+            <div class="detail-subitem ${it.isDone ? 'is-done' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span class="detail-subitem-title">${arr.length > 1 ? `#${idx + 1} • ` : ''}${escapeHTML(it.title || 'Χωρίς τίτλο')}</span>
+                <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                  ${linksHTML}
+                  ${it.isDone ? `<span class="saved-done-tag">✓</span>` : ''}
+                </div>
+              </div>
+              ${it.description ? `<div class="detail-subitem-desc">${escapeHTML(it.description)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="detail-frame-box ${className}">
+            <div class="detail-frame-header">
+              <div class="mat-icon">${icon}</div>
+              <span>${escapeHTML(catName)}</span>
+            </div>
+            ${subItemsHTML}
+          </div>
+        `;
+      }).join('');
+
+      detailEl.innerHTML = `
+        <div class="lesson-detail-topbar">
+          <button type="button" class="btn" onclick="switchGradeSubPage('history')">← Επιστροφή στο Ιστορικό</button>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="editSavedLesson('${escapeHTML(l.id)}')">✏️ Επεξεργασία στη Φόρμα</button>
+            <button type="button" class="btn" style="color:#dc2626;" onclick="deleteSavedLesson('${escapeHTML(l.id)}')">🗑️ Διαγραφή</button>
+          </div>
+        </div>
+
+        <div class="lesson-detail-hero">
+          <div class="saved-meta-badges">
+            <span class="meta-badge" style="background:var(--gradient); color:#ffffff; border:none;">${escapeHTML(GRADE_SHORT)}</span>
+            <span class="meta-badge year">${escapeHTML(l.schoolYear || '2026-2027')}</span>
+            ${l.mondayDate ? `<span class="meta-badge">📅 ${formatGreekDate(l.mondayDate)}</span>` : ''}
+            ${l.date ? `<span class="meta-badge">Εβδομάδα: ${escapeHTML(l.date)}</span>` : ''}
+          </div>
+          <h2>${escapeHTML(l.lessonTitle)}</h2>
+          ${l.description ? `<p class="lesson-detail-desc">${escapeHTML(l.description)}</p>` : ''}
+          ${l.notes ? `<div class="lesson-detail-notes"><strong>Σημειώσεις:</strong> ${escapeHTML(l.notes)}</div>` : ''}
+        </div>
+
+        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό & Δραστηριότητες Μαθήματος</h3>
+        ${framesHTML
+          ? `<div class="detail-frames-grid">${framesHTML}</div>`
+          : `<div class="empty-history-state">Δεν έχουν καταχωρηθεί δραστηριότητες ή links σε αυτό το μάθημα.</div>`
+        }
+      `;
+
+      await switchGradeSubPage('detail');
+    }
+
+    function renderSavedList() {
+      syncSwitchVisuals();
+      const containerEl = document.getElementById('saved-lessons-container');
+      const totalBadge = document.getElementById('history-total-badge');
+      const allGradeLessons = sortLessonsNewestFirst(lessonsList);
+      updateHistoryBadge();
+
+      const yearFilter = document.getElementById('filter-year').value;
+      const monthFilter = document.getElementById('filter-month').value;
+      const searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      const filtered = allGradeLessons.filter(l => {
+        if (yearFilter !== 'ALL' && (l.schoolYear || '2026-2027') !== yearFilter) return false;
+        if (monthFilter !== 'ALL') {
+          const m = l.mondayDate ? l.mondayDate.split('-')[1] : '';
+          if (m !== monthFilter) return false;
+        }
+        if (searchQuery) {
+          const haystack = [
+            l.lessonTitle,
+            l.description,
+            l.notes,
+            l.date,
+            JSON.stringify(l.content || {})
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      totalBadge.textContent = `${filtered.length} από ${allGradeLessons.length} μαθήματα`;
+
+      if (filtered.length === 0) {
+        containerEl.innerHTML = `
+          <div class="empty-history-state">
+            Δεν βρέθηκαν καταχωρημένα μαθήματα για τα επιλεγμένα κριτήρια.
+          </div>
+        `;
+        return;
+      }
+
+      if (historyViewMode === 'table') {
+        const rowsHTML = filtered.map((l, rowIdx) => {
+          const theme = LESSON_PALETTE[rowIdx % LESSON_PALETTE.length];
+          const categories = Object.entries(l.content || {});
+          const linksAndActs = categories.map(([catName, items]) => {
+            const arr = Array.isArray(items) ? items : [items];
+            const stripeColor = getCategoryStripeColor(catName);
+            return arr.map(it => {
+              const titleText = it.title ? ` — ${it.title}` : '';
+              const doneBadge = it.isDone ? `<span class="saved-done-tag" style="margin-left:0.2rem;">✓</span>` : '';
+              const linksHTML = renderMultipleLinkButtons(it.link, it.links);
+              return `
+                <div class="table-cat-chip" style="--chip-stripe: ${stripeColor};">
+                  <span class="table-cat-name">${escapeHTML(catName)}</span>
+                  <span>${escapeHTML(titleText)}</span>
+                  ${doneBadge}
+                  ${linksHTML}
+                </div>
+              `;
+            }).join('');
+          }).join('');
+
+          return `
+            <tr class="colored-row" style="--row-tint: ${theme.bg}; --row-border: ${theme.border}; --row-accent: ${theme.accent};">
+              <td style="white-space:nowrap;">
+                <span class="meta-badge lesson-accent" style="background:${theme.accent}; display:inline-block; margin-bottom:0.25rem;">#${rowIdx + 1}</span><br>
+                <strong>${escapeHTML(l.date || formatGreekDate(l.mondayDate) || '—')}</strong><br>
+                <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(l.schoolYear || '2026-2027')}</span>
+              </td>
+              <td>
+                <a href="javascript:void(0)" onclick="viewSingleLessonPage('${escapeHTML(l.id)}')" style="font-weight:800; color:#0f172a; text-decoration:none; font-size:0.98rem;">
+                  ${escapeHTML(l.lessonTitle)}
+                </a>
+                ${l.description ? `<div style="font-size:0.84rem; color:#334155; margin-top:0.2rem;">${escapeHTML(l.description)}</div>` : ''}
+                ${l.notes ? `<div style="font-size:0.79rem; color:#92400e; margin-top:0.18rem; font-style:italic;">Σημ: ${escapeHTML(l.notes)}</div>` : ''}
+              </td>
+              <td><div class="table-links-wrap">${linksAndActs || '—'}</div></td>
+              <td style="white-space:nowrap; text-align:right;">
+                <div class="table-actions-group">
+                  <button type="button" class="btn-square-icon view-btn" style="--card-accent:${theme.accent};" onclick="viewSingleLessonPage('${escapeHTML(l.id)}')" title="Παρουσίαση Μαθήματος">👁️</button>
+                  <button type="button" class="btn-square-icon" onclick="editSavedLesson('${escapeHTML(l.id)}')" title="Επεξεργασία">✏️</button>
+                  <button type="button" class="btn-square-icon delete-btn" onclick="deleteSavedLesson('${escapeHTML(l.id)}')" title="Διαγραφή">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        containerEl.innerHTML = `
+          <div class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Ημερομηνία / Εβδ.</th>
+                  <th>Τίτλος & Περιγραφή Μαθήματος</th>
+                  <th>Δραστηριότητες & Άμεσα Links</th>
+                  <th style="text-align:right;">Ενέργειες</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHTML}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHTML = filtered.map((l, cardIdx) => {
+        const theme = LESSON_PALETTE[cardIdx % LESSON_PALETTE.length];
+        const categories = Object.entries(l.content || {});
+        const activitiesHTML = categories.map(([catName, items]) => {
+          const arr = Array.isArray(items) ? items : [items];
+          const stripeColor = getCategoryStripeColor(catName);
+          return arr.map((it, idx) => {
+            const subBadge = arr.length > 1 ? ` #${idx + 1}` : '';
+            const linksHTML = renderMultipleLinkButtons(it.link, it.links);
+            return `
+              <div class="saved-activity-row ${it.isDone ? 'is-done' : ''}" style="--cat-stripe: ${stripeColor};">
+                <div class="saved-activity-top">
+                  <span class="saved-cat-label">${escapeHTML(catName)}${subBadge}</span>
+                  <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                    ${linksHTML}
+                    ${it.isDone ? `<span class="saved-done-tag">✓</span>` : ''}
+                  </div>
+                </div>
+                ${it.title ? `<div class="saved-activity-title">${escapeHTML(it.title)}</div>` : ''}
+                ${it.description ? `<div class="saved-activity-desc">${escapeHTML(it.description)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }).join('');
+
+        return `
+          <article class="saved-card" style="--card-bg: ${theme.bg}; --card-border: ${theme.border}; --card-accent: ${theme.accent};">
+            <div class="saved-card-top-bar">
+              <div class="saved-meta-badges">
+                <span class="meta-badge lesson-accent">${cardIdx === 0 ? 'Νεότερο' : '#' + (cardIdx + 1)}</span>
+                <span class="meta-badge year">${escapeHTML(l.schoolYear || '2026-2027')}</span>
+                ${l.mondayDate ? `<span class="meta-badge">📅 ${formatGreekDate(l.mondayDate)}</span>` : ''}
+                ${l.date ? `<span class="meta-badge">Εβδ: ${escapeHTML(l.date)}</span>` : ''}
+              </div>
+
+              <div class="card-icon-actions">
+                <button type="button" class="btn-square-icon view-btn" onclick="viewSingleLessonPage('${escapeHTML(l.id)}')" title="Παρουσίαση Μαθήματος">👁️</button>
+                <button type="button" class="btn-square-icon" onclick="editSavedLesson('${escapeHTML(l.id)}')" title="Επεξεργασία Μαθήματος">✏️</button>
+                <button type="button" class="btn-square-icon delete-btn" onclick="deleteSavedLesson('${escapeHTML(l.id)}')" title="Διαγραφή Μαθήματος">🗑️</button>
+              </div>
+            </div>
+
+            <div class="saved-info">
+              <h4>${escapeHTML(l.lessonTitle)}</h4>
+              ${l.description ? `<p>${escapeHTML(l.description)}</p>` : ''}
+              ${l.notes ? `<p style="font-style:italic; margin-top:0.2rem; color:#92400e;">Σημειώσεις: ${escapeHTML(l.notes)}</p>` : ''}
+            </div>
+
+            ${activitiesHTML ? `<div class="saved-activities-list">${activitiesHTML}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+
+      containerEl.innerHTML = `<div class="saved-grid">${cardsHTML}</div>`;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        flushAutoSave();
+      }
+    });
+
+    (async function boot() {
+      mountBrandLogo();
+      mountHexButtons();
+      initSupabase();
+      initEmptyFormState();
+      renderAllFrames();
+      syncSwitchVisuals();
+      await refreshGradeData();
+    })();
+  </script>
+</body>
+</html>

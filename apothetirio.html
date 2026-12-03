@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Αποθετήριο • Προγραμματισμός Διδακτέας Ύλης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --accent: #0d9488;
+      --bg-color: #f1f5f9;
+      --surface-color: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --radius: 18px;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.09);
+      --hex-shadow: rgba(15, 23, 42, 0.14);
+      --hex-shadow-hover: rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .brand-logo-corner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .brand-logo-corner:hover {
+      transform: scale(1.03);
+    }
+
+    .brand-logo-corner img {
+      height: 126px;
+      width: auto;
+      max-width: 320px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.16));
+    }
+
+    .top-utility-bar {
+      width: 100%;
+      max-width: 1440px;
+      margin: 1rem auto 0;
+      padding: 0 1.5rem 0 152px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      z-index: 90;
+    }
+
+    .breadcrumb-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .page-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #f0fdfa;
+      border: 2px solid #5eead4;
+      color: #134e4a;
+      padding: 0.46rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-header-pill.clickable {
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .page-header-pill.clickable:hover {
+      background: #ccfbf1;
+      transform: translateY(-1px);
+    }
+
+    .page-header-pill h1 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pill-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .breadcrumb-sep {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .active-group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      color: #0f172a;
+      padding: 0.46rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .top-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-left: auto;
+    }
+
+    .btn-top-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      padding: 0.48rem 0.9rem;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-top-action:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-top-action.primary {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #5eead4;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.connected {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    main {
+      max-width: 1440px;
+      width: 100%;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1.5rem 0 152px;
+      flex: 1;
+    }
+
+    .repo-view-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.45rem 1.65rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .repo-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .repo-topbar h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+    }
+
+    .repo-topbar p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    /* Κυψέλες ομάδων / θεμάτων στο Hub */
+    .repo-circles-hub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1.2rem;
+      padding: 0.7rem 0.25rem;
+    }
+
+    .repo-circle-wrapper {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 9px 16px var(--hex-shadow));
+    }
+
+    .repo-circle-wrapper:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 13px 22px var(--hex-shadow-hover));
+    }
+
+    .repo-circle-btn {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .repo-circle-btn > svg.hex-shape,
+    .repo-circle-add > svg.hex-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .repo-circle-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 1.85rem 1.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-align: center;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .repo-circle-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      word-break: break-word;
+      max-width: 126px;
+    }
+
+    .repo-circle-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      padding: 0.1rem 0.56rem;
+      border-radius: 999px;
+    }
+
+    .repo-circle-delete {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      z-index: 5;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 241, 242, 0.96);
+      color: #be123c;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .repo-circle-add {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: inherit;
+      user-select: none;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 8px 16px var(--hex-shadow));
+    }
+
+    .repo-circle-add:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 12px 20px var(--hex-shadow-hover));
+    }
+
+    .repo-circle-add > span {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.16rem;
+      color: #0f766e;
+      pointer-events: none;
+    }
+
+    .repo-circle-add > span > span:first-child {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .repo-circle-add > span > span:last-child {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .repo-empty-circles {
+      background: #f0fdfa;
+      border: 1px dashed #5eead4;
+      color: #134e4a;
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Φόρμα εισαγωγής & αναζήτηση */
+    .repo-entry-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1.05rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .repo-entry-top-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1.5fr;
+      gap: 0.8rem;
+    }
+
+    .repo-entry-bottom-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1.6fr auto;
+      gap: 0.8rem;
+      align-items: start;
+    }
+
+    .repo-save-actions-col {
+      display: flex;
+      gap: 0.5rem;
+      padding-top: 1.42rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .form-group label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .form-group input {
+      padding: 0.52rem 0.78rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.18);
+    }
+
+    .link-label-header {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .mini-plus-btn,
+    .mini-remove-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .mini-plus-btn {
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #334155;
+    }
+
+    .mini-plus-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .mini-remove-btn {
+      border: 1px solid #fecdd3;
+      background: #fff1f2;
+      color: #e11d48;
+      font-size: 0.7rem;
+    }
+
+    .links-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      width: 100%;
+    }
+
+    .repo-link-row {
+      display: flex;
+      align-items: center;
+      gap: 0.36rem;
+      width: 100%;
+    }
+
+    .repo-link-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-delicate-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.26rem 0.6rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      transition: background 0.15s ease;
+    }
+
+    .btn-delicate-link:hover {
+      background: #ffffff;
+    }
+
+    .btn-delicate-link.input-btn {
+      padding: 0.48rem 0.56rem;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .btn-delicate-link.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .repo-search-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.05rem;
+    }
+
+    .repo-search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.58rem 0.9rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .count-pill {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    /* Ευσύνοπτα χρωματιστά πλαίσια στοιχείων ομάδας (όπως στις λίστες) */
+    .repo-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .repo-item-card {
+      background: var(--item-tint, #f0fdfa);
+      border: 1.5px solid var(--item-border, #99f6e4);
+      border-top: 5px solid var(--item-accent, #0d9488);
+      border-radius: 15px;
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .repo-item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .repo-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .repo-item-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.28;
+      word-break: break-word;
+    }
+
+    .card-icon-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .btn-square-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-square-icon:hover {
+      background: #f8fafc;
+    }
+
+    .btn-square-icon.delete-btn:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .repo-item-desc {
+      font-size: 0.82rem;
+      color: #334155;
+      line-height: 1.38;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 9px;
+      padding: 0.45rem 0.6rem;
+    }
+
+    .repo-keywords-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .repo-kw-chip {
+      border: 1px solid var(--item-border, #99f6e4);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--item-ink, #134e4a);
+      border-radius: 999px;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .repo-item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      padding-top: 0.15rem;
+    }
+
+    .empty-history-state {
+      text-align: center;
+      padding: 2.1rem 1rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.92rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.55rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-box h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .sb-error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      margin-bottom: 0.9rem;
+      word-break: break-word;
+    }
+
+    .modal-field {
+      margin-bottom: 0.9rem;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.28rem;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.64rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 0.7rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.2rem 1.2rem 1.4rem 152px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 720px) {
+      .brand-logo-corner {
+        position: static;
+        margin: 0.5rem 0 0 0.75rem;
+        align-self: flex-start;
+      }
+      .brand-logo-corner img {
+        height: 88px;
+        max-width: 240px;
+      }
+      .top-utility-bar,
+      main,
+      footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .repo-entry-top-row,
+      .repo-entry-bottom-row {
+        grid-template-columns: 1fr;
+      }
+      .repo-save-actions-col {
+        padding-top: 0;
+      }
+      .repo-items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="brand-logo-corner" href="index.html" title="Αρχική σελίδα">
+    <img src="logoy.png" alt="Λογότυπο εφαρμογής" />
+  </a>
+
+  <div class="top-utility-bar">
+    <div class="breadcrumb-group">
+      <div class="page-header-pill" id="root-breadcrumb-pill" onclick="exitCircleToHub()">
+        <h1>Αποθετήριο</h1>
+        <span class="pill-badge" id="groups-count-badge">0 ομάδες</span>
+      </div>
+
+      <span class="breadcrumb-sep" id="breadcrumb-sep" style="display:none;">›</span>
+
+      <div class="active-group-pill" id="active-group-pill" style="display:none;">
+        <span id="active-group-title">Ομάδα</span>
+        <span class="pill-badge" id="active-group-items-badge">0 στοιχεία</span>
+      </div>
+    </div>
+
+    <div class="top-actions-right">
+      <button type="button" class="btn-top-action primary" onclick="openNewRepoCircleModal()">+ Νέα Ομάδα</button>
+      <a class="btn-top-action" href="index.html">← Αρχική</a>
+      <button type="button" class="btn-top-action" id="sb-status-btn" onclick="openSupabaseModal()" title="Κατάσταση Supabase">
+        <span class="status-dot" id="sb-status-dot"></span>
+        <span id="sb-status-text">Supabase</span>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <section id="repository-view" class="repo-view-card">
+      <div class="repo-topbar">
+        <div>
+          <h2 id="repo-page-title">🧺 Αποθετήριο</h2>
+          <p id="repo-page-subtitle">Επιλέξτε ομάδα αποθετηρίου για να δείτε και να οργανώσετε τα στοιχεία της.</p>
+        </div>
+        <button type="button" class="btn" id="repo-back-to-circles-btn" onclick="exitCircleToHub()" style="display:none;">
+          ← Όλες οι Ομάδες
+        </button>
+      </div>
+
+      <div id="repo-circles-hub-view">
+        <div id="repo-circles-strip" class="repo-circles-hub"></div>
+      </div>
+
+      <div id="repo-circle-detail-view" style="display:none;">
+        <form id="repo-item-form" class="repo-entry-box" onsubmit="event.preventDefault(); saveRepoItem();">
+          <input type="hidden" id="repo-edit-id" value="" />
+          <div class="repo-entry-top-row">
+            <div class="form-group">
+              <label for="repo-f-title">Τίτλος</label>
+              <input type="text" id="repo-f-title" placeholder="Τίτλος..." required />
+            </div>
+            <div class="form-group">
+              <label for="repo-f-keywords">Λέξεις-κλειδιά</label>
+              <input type="text" id="repo-f-keywords" placeholder="λέξη1, λέξη2..." />
+            </div>
+          </div>
+
+          <div class="repo-entry-bottom-row">
+            <div class="form-group">
+              <label for="repo-f-desc">Περιγραφή</label>
+              <input type="text" id="repo-f-desc" placeholder="Σύντομη περιγραφή ή σημείωση..." />
+            </div>
+            <div class="form-group">
+              <div class="link-label-header">
+                <label>Link</label>
+                <button type="button" class="mini-plus-btn" id="repo-add-link-btn" onclick="addRepoLinkField()" title="Προσθήκη link (έως 10)">+</button>
+              </div>
+              <div id="repo-links-list" class="links-stack-list"></div>
+            </div>
+            <div class="repo-save-actions-col">
+              <button type="button" class="btn" id="repo-cancel-edit-btn" onclick="resetRepoForm()" style="display:none;">Ακύρωση</button>
+              <button type="submit" class="btn btn-primary" id="repo-submit-btn">+ Αποθήκευση</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="repo-search-bar">
+          <input
+            type="text"
+            id="repo-search-input"
+            class="repo-search-input"
+            placeholder="🔍 Αναζήτηση με λέξεις-κλειδιά, τίτλο ή περιγραφή..."
+            oninput="renderRepositoryItems()"
+          />
+          <span class="count-pill" id="repo-results-count">0 στοιχεία</span>
+        </div>
+
+        <div id="repo-items-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="new-repo-circle-modal">
+    <div class="modal-box">
+      <h3>Νέα Ομάδα Αποθετηρίου</h3>
+      <p>Δώστε τίτλο στη νέα ομάδα ή θεματική ενότητα.</p>
+      <div class="modal-field">
+        <label for="new-repo-circle-name">Όνομα ομάδας</label>
+        <input type="text" id="new-repo-circle-name" placeholder="π.χ. Παρουσιάσεις, Παρτιτούρες..." onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmAddRepoCircle();}" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeNewRepoCircleModal()">Ακύρωση</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAddRepoCircle()">Δημιουργία</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="supabase-modal">
+    <div class="modal-box">
+      <h3>Ρυθμίσεις &amp; Κατάσταση Supabase</h3>
+      <p>Συγχρονισμός στοιχείων αποθετηρίου με το Supabase.</p>
+      <div id="sb-error-box" class="sb-error-banner" style="display:none;"></div>
+      <div class="modal-field">
+        <label for="sb-url-input">Supabase Project URL</label>
+        <input type="text" id="sb-url-input" />
+      </div>
+      <div class="modal-field">
+        <label for="sb-key-input">Supabase Publishable / Anon Key</label>
+        <input type="text" id="sb-key-input" />
+      </div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button type="button" class="btn" onclick="syncLocalToSupabase()">☁️ Συγχρονισμός Τοπικών</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn" onclick="closeSupabaseModal()">Κλείσιμο</button>
+          <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Αποθήκευση</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Έτοιμο!</div>
+
+  <footer>
+    Αποθετήριο • Προγραμματισμός Διδακτέας Ύλης
+  </footer>
+
+  <script>
+    const DEFAULT_SUPABASE_URL = "https://filjdwotqvtjutjdeqoh.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_NgMn7RpIEp7ePASbiMVKcQ_gyHP1sXD";
+    const SB_CONFIG_KEY = "school_planner_supabase_cfg_v1";
+    const MAX_LINKS_PER_ITEM = 10;
+
+    const REPO_CIRCLES_STORAGE_KEY = "school_repo_user_circles_v2";
+    const REPO_ITEMS_STORAGE_KEY = "school_repo_items_v2";
+
+    const REPO_HEX_PALETTE = [
+      { color: "#0d9488", stroke: "#5eead4" },
+      { color: "#3b69d9", stroke: "#93c5fd" },
+      { color: "#d97706", stroke: "#fcd34d" },
+      { color: "#7c4dff", stroke: "#c4b5fd" },
+      { color: "#2e8b57", stroke: "#86efac" },
+      { color: "#c23b72", stroke: "#f9a8d4" },
+      { color: "#2b7a9b", stroke: "#7dd3fc" },
+      { color: "#d9486b", stroke: "#fda4af" }
+    ];
+
+    const ITEM_CARD_PALETTE = [
+      { accent: "#0d9488", tint: "#f0fdfa", border: "#99f6e4", ink: "#134e4a" },
+      { accent: "#2563eb", tint: "#eff6ff", border: "#bfdbfe", ink: "#1e3a8a" },
+      { accent: "#d97706", tint: "#fffbeb", border: "#fde68a", ink: "#78350f" },
+      { accent: "#7c3aed", tint: "#f5f3ff", border: "#ddd6fe", ink: "#4c1d95" },
+      { accent: "#16a34a", tint: "#f0fdf4", border: "#bbf7d0", ink: "#14532d" },
+      { accent: "#db2777", tint: "#fdf2f8", border: "#fbcfe8", ink: "#831843" },
+      { accent: "#0284c7", tint: "#f0f9ff", border: "#bae6fd", ink: "#0c4a6e" },
+      { accent: "#e11d48", tint: "#fff1f2", border: "#fecdd3", ink: "#881337" }
+    ];
+
+    function buildRoundedRegularHexPath(cx, cy, R, cornerRadius) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angleRad = ((60 * i - 90) * Math.PI) / 180;
+        pts.push([cx + R * Math.cos(angleRad), cy + R * Math.sin(angleRad)]);
+      }
+
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const prev = pts[(i + 5) % 6];
+        const curr = pts[i];
+        const next = pts[(i + 1) % 6];
+
+        const v1x = prev[0] - curr[0];
+        const v1y = prev[1] - curr[1];
+        const len1 = Math.hypot(v1x, v1y) || 1;
+
+        const v2x = next[0] - curr[0];
+        const v2y = next[1] - curr[1];
+        const len2 = Math.hypot(v2x, v2y) || 1;
+
+        const d1 = Math.min(cornerRadius, len1 * 0.35);
+        const d2 = Math.min(cornerRadius, len2 * 0.35);
+
+        const p1x = curr[0] + (v1x / len1) * d1;
+        const p1y = curr[1] + (v1y / len1) * d1;
+        const p2x = curr[0] + (v2x / len2) * d2;
+        const p2y = curr[1] + (v2y / len2) * d2;
+
+        if (i === 0) d += `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        else d += `L ${p1x.toFixed(1)} ${p1y.toFixed(1)} `;
+        d += `Q ${curr[0].toFixed(1)} ${curr[1].toFixed(1)}, ${p2x.toFixed(1)} ${p2y.toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
+    const HEX_PATH_D = buildRoundedRegularHexPath(150, 150, 142, 22);
+
+    function renderHexSvg(uid, fillColor, strokeColor, dashed = false) {
+      const glossId = `gloss-${uid}`;
+      const dashAttr = dashed ? `stroke-dasharray="14 10"` : "";
+      return `
+        <svg class="hex-shape" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="${glossId}" x1="0%" y1="0%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+          <path
+            d="${HEX_PATH_D}"
+            fill="${fillColor}"
+            stroke="${strokeColor}"
+            stroke-width="6"
+            ${dashAttr}
+            stroke-linejoin="round"
+          />
+          <path d="${HEX_PATH_D}" fill="url(#${glossId})" stroke="none" />
+        </svg>
+      `;
+    }
+
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+    let lastSupabaseError = "";
+
+    let repoUserCircles = [];
+    let repoItemsCache = [];
+    let activeRepoCircleName = null;
+    let repoFormLinks = [""];
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function sanitizeUrl(url) {
+      if (!url) return "";
+      const trimmed = String(url).trim();
+      if (!trimmed) return "";
+      if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.includes(".") && !trimmed.includes(" ")) {
+        return "https://" + trimmed;
+      }
+      return "";
+    }
+
+    function parseLinksField(rawLink, rawLinksArr) {
+      if (Array.isArray(rawLinksArr) && rawLinksArr.length > 0) {
+        return rawLinksArr.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (Array.isArray(rawLink)) {
+        return rawLink.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (typeof rawLink === "string") {
+        const trimmed = rawLink.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith("[")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              return parsed.map(x => String(x || "").trim()).filter(Boolean);
+            }
+          } catch (e) {}
+        }
+        return [trimmed];
+      }
+      return [];
+    }
+
+    function serializeLinksField(linksArr) {
+      const cleaned = (linksArr || []).map(x => String(x || "").trim()).filter(Boolean);
+      if (cleaned.length === 0) return "";
+      if (cleaned.length === 1) return cleaned[0];
+      return JSON.stringify(cleaned);
+    }
+
+    function renderMultipleLinkButtons(rawLink, rawLinksArr) {
+      const links = parseLinksField(rawLink, rawLinksArr).filter(u => Boolean(sanitizeUrl(u)));
+      if (links.length === 0) return "";
+      return links.map((u, idx) => {
+        const safeUrl = sanitizeUrl(u);
+        const label = links.length === 1 ? "🔗 Άνοιγμα" : `🔗 Link ${idx + 1}`;
+        return `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link" title="${escapeHTML(safeUrl)}">${label}</a>`;
+      }).join("");
+    }
+
+    function updateSupabaseStatusUI(connected, labelText, errMessage = "") {
+      const dot = document.getElementById("sb-status-dot");
+      const text = document.getElementById("sb-status-text");
+      lastSupabaseError = errMessage || "";
+      if (dot) dot.classList.toggle("connected", Boolean(connected));
+      if (text && labelText) text.textContent = labelText;
+    }
+
+    function getSupabaseCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "{}");
+        return {
+          url: (saved.url || DEFAULT_SUPABASE_URL || "").trim(),
+          key: (saved.key || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+        };
+      } catch (e) {
+        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+      }
+    }
+
+    function initSupabase() {
+      const { url, key } = getSupabaseCredentials();
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          isSupabaseConnected = true;
+          updateSupabaseStatusUI(true, "Supabase", "");
+          return true;
+        } catch (e) {
+          updateSupabaseStatusUI(false, "Supabase (Σφάλμα)", e.message || String(e));
+        }
+      } else {
+        updateSupabaseStatusUI(false, "Supabase", "");
+      }
+      supabaseClient = null;
+      isSupabaseConnected = false;
+      return false;
+    }
+
+    function openSupabaseModal() {
+      const { url, key } = getSupabaseCredentials();
+      document.getElementById("sb-url-input").value = url;
+      document.getElementById("sb-key-input").value = key;
+      const errBox = document.getElementById("sb-error-box");
+      if (lastSupabaseError) {
+        errBox.textContent = "Σφάλμα: " + lastSupabaseError;
+        errBox.style.display = "block";
+      } else {
+        errBox.style.display = "none";
+      }
+      document.getElementById("supabase-modal").classList.add("open");
+    }
+
+    function closeSupabaseModal() {
+      document.getElementById("supabase-modal").classList.remove("open");
+    }
+
+    async function saveSupabaseConfig() {
+      const url = document.getElementById("sb-url-input").value.trim();
+      const key = document.getElementById("sb-key-input").value.trim();
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+      const ok = initSupabase();
+      closeSupabaseModal();
+      await refreshRepositoryData();
+      showToast(ok && isSupabaseConnected ? "Συνδεδεμένο στο Supabase!" : "Αποθηκεύτηκε τοπικά.");
+    }
+
+    function loadUserRepoCircles() {
+      try {
+        repoUserCircles = JSON.parse(localStorage.getItem(REPO_CIRCLES_STORAGE_KEY) || "[]");
+      } catch (e) {
+        repoUserCircles = [];
+      }
+    }
+
+    function saveUserRepoCircles() {
+      localStorage.setItem(REPO_CIRCLES_STORAGE_KEY, JSON.stringify(repoUserCircles));
+    }
+
+    function mergeCirclesFromItems(items) {
+      let added = false;
+      (items || []).forEach(it => {
+        const cat = (it.category || "").trim();
+        if (cat && !repoUserCircles.some(c => c.name.toLowerCase() === cat.toLowerCase())) {
+          repoUserCircles.push({ name: cat });
+          added = true;
+        }
+      });
+      if (added) saveUserRepoCircles();
+    }
+
+    function getLocalRepoItems() {
+      try {
+        return JSON.parse(localStorage.getItem(REPO_ITEMS_STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setLocalRepoItems(items) {
+      localStorage.setItem(REPO_ITEMS_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    async function syncLocalToSupabase() {
+      if (!isSupabaseConnected || !supabaseClient) {
+        showToast("Δεν υπάρχει ενεργή σύνδεση Supabase.");
+        return;
+      }
+      const localItems = getLocalRepoItems();
+      let uploaded = 0;
+      for (const item of localItems) {
+        const payload = {
+          category: item.category || "",
+          title: item.title || "Χωρίς τίτλο",
+          description: item.description || "",
+          link: item.link || "",
+          keywords: Array.isArray(item.keywords) ? item.keywords : []
+        };
+        const { error } = await supabaseClient.from("repository_items").insert(payload);
+        if (!error) uploaded++;
+      }
+      if (localItems.length > 0) setLocalRepoItems([]);
+      await refreshRepositoryData();
+      showToast(uploaded > 0 ? `Ανέβηκαν ${uploaded} στοιχεία στο Supabase!` : "Δεν υπήρχαν τοπικά στοιχεία.");
+    }
+
+    function renderRepoLinkInputs() {
+      const listEl = document.getElementById("repo-links-list");
+      const addBtn = document.getElementById("repo-add-link-btn");
+      if (!listEl) return;
+
+      if (!Array.isArray(repoFormLinks) || repoFormLinks.length === 0) {
+        repoFormLinks = [""];
+      }
+
+      if (addBtn) {
+        addBtn.style.display = repoFormLinks.length < MAX_LINKS_PER_ITEM ? "inline-flex" : "none";
+      }
+
+      listEl.innerHTML = repoFormLinks.map((val, idx) => {
+        const validUrl = sanitizeUrl(val);
+        const removeBtn = repoFormLinks.length > 1
+          ? `<button type="button" class="mini-remove-btn" onclick="removeRepoLinkField(${idx})" title="Αφαίρεση link">✕</button>`
+          : "";
+        return `
+          <div class="repo-link-row">
+            <input
+              type="text"
+              class="repo-link-input"
+              placeholder="${repoFormLinks.length > 1 ? `Link #${idx + 1} (https://...)` : "https://..."}"
+              value="${escapeHTML(val)}"
+              oninput="updateRepoLinkValue(${idx}, this.value, this)"
+            />
+            <a href="${validUrl ? escapeHTML(validUrl) : "#"}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link input-btn ${validUrl ? "" : "disabled"}" title="Άνοιγμα συνδέσμου">🔗</a>
+            ${removeBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateRepoLinkValue(idx, value, inputEl) {
+      repoFormLinks[idx] = value;
+      const row = inputEl ? inputEl.closest(".repo-link-row") : null;
+      const linkBtn = row ? row.querySelector(".btn-delicate-link") : null;
+      if (linkBtn) {
+        const validUrl = sanitizeUrl(value);
+        linkBtn.href = validUrl || "#";
+        linkBtn.classList.toggle("disabled", !validUrl);
+      }
+    }
+
+    function addRepoLinkField() {
+      if (repoFormLinks.length >= MAX_LINKS_PER_ITEM) {
+        showToast(`Έως ${MAX_LINKS_PER_ITEM} links ανά στοιχείο.`);
+        return;
+      }
+      repoFormLinks.push("");
+      renderRepoLinkInputs();
+      const inputs = document.querySelectorAll("#repo-links-list .repo-link-input");
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    }
+
+    function removeRepoLinkField(idx) {
+      if (repoFormLinks.length <= 1) repoFormLinks = [""];
+      else repoFormLinks.splice(idx, 1);
+      renderRepoLinkInputs();
+    }
+
+    function updateHeaderCounts() {
+      const groupsBadge = document.getElementById("groups-count-badge");
+      if (groupsBadge) {
+        groupsBadge.textContent = `${repoUserCircles.length} ${repoUserCircles.length === 1 ? "ομάδα" : "ομάδες"}`;
+      }
+      const groupItemsBadge = document.getElementById("active-group-items-badge");
+      if (groupItemsBadge && activeRepoCircleName) {
+        const cnt = repoItemsCache.filter(it => (it.category || "").toLowerCase() === activeRepoCircleName.toLowerCase()).length;
+        groupItemsBadge.textContent = `${cnt} ${cnt === 1 ? "στοιχείο" : "στοιχεία"}`;
+      }
+    }
+
+    async function refreshRepositoryData() {
+      if (isSupabaseConnected && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from("repository_items")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+          if (error) throw error;
+
+          updateSupabaseStatusUI(true, "Supabase", "");
+          repoItemsCache = (data || []).map(row => ({
+            id: row.id,
+            category: row.category || "",
+            title: row.title || "",
+            description: row.description || "",
+            link: row.link || "",
+            keywords: Array.isArray(row.keywords)
+              ? row.keywords
+              : String(row.keywords || "").split(",").map(k => k.trim()).filter(Boolean)
+          }));
+          mergeCirclesFromItems(repoItemsCache);
+        } catch (err) {
+          isSupabaseConnected = false;
+          updateSupabaseStatusUI(false, "Supabase (Σφάλμα)", err.message || String(err));
+          repoItemsCache = getLocalRepoItems();
+          mergeCirclesFromItems(repoItemsCache);
+        }
+      } else {
+        repoItemsCache = getLocalRepoItems();
+        mergeCirclesFromItems(repoItemsCache);
+      }
+
+      updateHeaderCounts();
+      if (activeRepoCircleName) renderRepositoryItems();
+      else renderRepoCirclesHub();
+    }
+
+    function showRepoHubMode() {
+      activeRepoCircleName = null;
+      document.getElementById("root-breadcrumb-pill").classList.remove("clickable");
+      document.getElementById("breadcrumb-sep").style.display = "none";
+      document.getElementById("active-group-pill").style.display = "none";
+      document.getElementById("repo-page-title").textContent = "🧺 Αποθετήριο";
+      document.getElementById("repo-page-subtitle").textContent = "Επιλέξτε ομάδα αποθετηρίου για να δείτε και να οργανώσετε τα στοιχεία της.";
+      document.getElementById("repo-back-to-circles-btn").style.display = "none";
+      document.getElementById("repo-circles-hub-view").style.display = "block";
+      document.getElementById("repo-circle-detail-view").style.display = "none";
+      updateHeaderCounts();
+      renderRepoCirclesHub();
+    }
+
+    function exitCircleToHub() {
+      if (!activeRepoCircleName) return;
+      resetRepoForm();
+      document.getElementById("repo-search-input").value = "";
+      showRepoHubMode();
+    }
+
+    function enterCircleBanner(circleName) {
+      activeRepoCircleName = circleName;
+      resetRepoForm();
+      document.getElementById("repo-search-input").value = "";
+      document.getElementById("root-breadcrumb-pill").classList.add("clickable");
+      document.getElementById("breadcrumb-sep").style.display = "inline";
+      document.getElementById("active-group-pill").style.display = "inline-flex";
+      document.getElementById("active-group-title").textContent = circleName;
+      document.getElementById("repo-page-title").textContent = `Ομάδα «${circleName}»`;
+      document.getElementById("repo-page-subtitle").textContent = "Στοιχεία ομάδας σε ξεχωριστά πλαίσια με λέξεις-κλειδιά και συνδέσμους.";
+      document.getElementById("repo-back-to-circles-btn").style.display = "inline-flex";
+      document.getElementById("repo-circles-hub-view").style.display = "none";
+      document.getElementById("repo-circle-detail-view").style.display = "block";
+      updateHeaderCounts();
+      renderRepositoryItems();
+    }
+
+    function renderRepoCirclesHub() {
+      const strip = document.getElementById("repo-circles-strip");
+
+      const circlesHTML = repoUserCircles.map((c, idx) => {
+        const count = repoItemsCache.filter(it => (it.category || "").toLowerCase() === c.name.toLowerCase()).length;
+        const safeNameAttr = JSON.stringify(c.name).replace(/"/g, "&quot;");
+        const palette = REPO_HEX_PALETTE[idx % REPO_HEX_PALETTE.length];
+
+        return `
+          <div class="repo-circle-wrapper">
+            <button
+              type="button"
+              class="repo-circle-btn"
+              onclick="enterCircleBanner(${safeNameAttr})"
+              title="Άνοιγμα ομάδας ${escapeHTML(c.name)}"
+            >
+              ${renderHexSvg("hub-" + idx, palette.color, palette.stroke, false)}
+              <div class="repo-circle-body">
+                <span class="repo-circle-label">${escapeHTML(c.name)}</span>
+                <span class="repo-circle-count">${count} ${count === 1 ? "στοιχείο" : "στοιχεία"}</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              class="repo-circle-delete"
+              onclick="event.stopPropagation(); deleteRepoCircle(${safeNameAttr});"
+              title="Διαγραφή ομάδας"
+            >✕</button>
+          </div>
+        `;
+      }).join("");
+
+      const addBtnHTML = `
+        <button
+          type="button"
+          class="repo-circle-add"
+          onclick="openNewRepoCircleModal()"
+          title="Νέα ομάδα αποθετηρίου"
+        >
+          ${renderHexSvg("hub-add", "#f0fdfa", "#5eead4", true)}
+          <span>
+            <span>+</span>
+            <span>Νέα Ομάδα</span>
+          </span>
+        </button>
+      `;
+
+      const emptyNoteHTML = repoUserCircles.length === 0
+        ? `<div class="repo-empty-circles">Δεν υπάρχουν ομάδες αποθετηρίου ακόμη. Δημιουργήστε την πρώτη ομάδα για να προσθέσετε στοιχεία.</div>`
+        : "";
+
+      strip.innerHTML = emptyNoteHTML + circlesHTML + addBtnHTML;
+    }
+
+    function openNewRepoCircleModal() {
+      document.getElementById("new-repo-circle-name").value = "";
+      document.getElementById("new-repo-circle-modal").classList.add("open");
+      setTimeout(() => document.getElementById("new-repo-circle-name").focus(), 40);
+    }
+
+    function closeNewRepoCircleModal() {
+      document.getElementById("new-repo-circle-modal").classList.remove("open");
+    }
+
+    function confirmAddRepoCircle() {
+      const input = document.getElementById("new-repo-circle-name");
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        return;
+      }
+
+      if (repoUserCircles.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast(`Η ομάδα «${name}» υπάρχει ήδη!`);
+        return;
+      }
+
+      repoUserCircles.push({ name });
+      saveUserRepoCircles();
+      updateHeaderCounts();
+      renderRepoCirclesHub();
+      closeNewRepoCircleModal();
+      showToast(`Δημιουργήθηκε η ομάδα «${name}»!`);
+    }
+
+    function deleteRepoCircle(name) {
+      if (!confirm(`Διαγραφή της ομάδας «${name}»;`)) return;
+      repoUserCircles = repoUserCircles.filter(c => c.name !== name);
+      saveUserRepoCircles();
+      updateHeaderCounts();
+      renderRepoCirclesHub();
+      showToast(`Διαγράφηκε η ομάδα «${name}».`);
+    }
+
+    function resetRepoForm() {
+      document.getElementById("repo-edit-id").value = "";
+      document.getElementById("repo-f-title").value = "";
+      document.getElementById("repo-f-keywords").value = "";
+      document.getElementById("repo-f-desc").value = "";
+      repoFormLinks = [""];
+      renderRepoLinkInputs();
+      document.getElementById("repo-submit-btn").textContent = "+ Αποθήκευση";
+      document.getElementById("repo-cancel-edit-btn").style.display = "none";
+    }
+
+    function editRepoItem(itemId) {
+      const item = repoItemsCache.find(x => String(x.id) === String(itemId));
+      if (!item) return;
+
+      document.getElementById("repo-edit-id").value = item.id;
+      document.getElementById("repo-f-title").value = item.title || "";
+      document.getElementById("repo-f-keywords").value = (item.keywords || []).join(", ");
+      document.getElementById("repo-f-desc").value = item.description || "";
+      const parsedLinks = parseLinksField(item.link, item.links);
+      repoFormLinks = parsedLinks.length > 0 ? [...parsedLinks] : [""];
+      renderRepoLinkInputs();
+
+      document.getElementById("repo-submit-btn").textContent = "✓ Ενημέρωση";
+      document.getElementById("repo-cancel-edit-btn").style.display = "inline-flex";
+      document.getElementById("repo-f-title").focus();
+    }
+
+    function upsertLocalRepoItem(itemObj, editId) {
+      const list = getLocalRepoItems();
+      if (editId) {
+        const idx = list.findIndex(x => String(x.id) === String(editId));
+        if (idx >= 0) list[idx] = { ...itemObj, id: editId };
+      } else {
+        list.unshift({ ...itemObj, id: "repo_" + Date.now() });
+      }
+      setLocalRepoItems(list);
+      repoItemsCache = list;
+    }
+
+    async function saveRepoItem() {
+      if (!activeRepoCircleName) return;
+      const editId = document.getElementById("repo-edit-id").value;
+      const title = document.getElementById("repo-f-title").value.trim();
+      const keywordsRaw = document.getElementById("repo-f-keywords").value;
+      const description = document.getElementById("repo-f-desc").value.trim();
+      const serializedLink = serializeLinksField(repoFormLinks);
+
+      if (!title) {
+        document.getElementById("repo-f-title").focus();
+        return;
+      }
+
+      const keywords = keywordsRaw.split(",").map(k => k.trim()).filter(Boolean);
+      const itemObj = { category: activeRepoCircleName, title, description, link: serializedLink, keywords };
+
+      try {
+        if (isSupabaseConnected && supabaseClient) {
+          const query = editId
+            ? supabaseClient.from("repository_items").update(itemObj).eq("id", editId)
+            : supabaseClient.from("repository_items").insert(itemObj);
+          const { error } = await query;
+          if (error) throw error;
+          await refreshRepositoryData();
+        } else {
+          upsertLocalRepoItem(itemObj, editId);
+          updateHeaderCounts();
+          renderRepositoryItems();
+        }
+        resetRepoForm();
+        showToast(editId ? "Ενημερώθηκε!" : "Αποθηκεύτηκε!");
+      } catch (err) {
+        upsertLocalRepoItem(itemObj, editId);
+        updateHeaderCounts();
+        renderRepositoryItems();
+        resetRepoForm();
+        showToast("Αποθηκεύτηκε τοπικά!");
+      }
+    }
+
+    async function deleteRepoItem(itemId) {
+      if (!confirm("Διαγραφή αυτού του στοιχείου;")) return;
+
+      const backupCache = [...repoItemsCache];
+      const backupLocal = getLocalRepoItems();
+
+      repoItemsCache = repoItemsCache.filter(x => String(x.id) !== String(itemId));
+      if (document.getElementById("repo-edit-id").value === String(itemId)) resetRepoForm();
+      updateHeaderCounts();
+      renderRepositoryItems();
+      showToast("Διαγράφηκε.");
+
+      try {
+        if (isSupabaseConnected && supabaseClient && !String(itemId).startsWith("repo_")) {
+          const { error } = await supabaseClient.from("repository_items").delete().eq("id", itemId);
+          if (error) throw error;
+        } else {
+          setLocalRepoItems(backupLocal.filter(x => String(x.id) !== String(itemId)));
+        }
+      } catch (err) {
+        repoItemsCache = backupCache;
+        if (String(itemId).startsWith("repo_")) setLocalRepoItems(backupLocal);
+        updateHeaderCounts();
+        renderRepositoryItems();
+        showToast("Σφάλμα κατά τη διαγραφή.");
+      }
+    }
+
+    function applyKeywordSearch(kw) {
+      const input = document.getElementById("repo-search-input");
+      input.value = kw;
+      renderRepositoryItems();
+    }
+
+    function renderRepositoryItems() {
+      const container = document.getElementById("repo-items-container");
+      const countEl = document.getElementById("repo-results-count");
+      const q = (document.getElementById("repo-search-input")?.value || "").trim().toLowerCase();
+
+      const circleItems = repoItemsCache.filter(
+        it => (it.category || "").toLowerCase() === (activeRepoCircleName || "").toLowerCase()
+      );
+
+      const filtered = circleItems.filter(it => {
+        if (!q) return true;
+        const blob = [it.title, it.description, (it.keywords || []).join(" ")].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      countEl.textContent = `${filtered.length} από ${circleItems.length} στοιχεία`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-history-state">Δεν υπάρχουν στοιχεία σε αυτή την ομάδα ακόμη.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="repo-items-grid">
+          ${filtered.map((it, idx) => {
+            const theme = ITEM_CARD_PALETTE[idx % ITEM_CARD_PALETTE.length];
+            const kwChips = (it.keywords || []).map(kw => `
+              <button type="button" class="repo-kw-chip" onclick="applyKeywordSearch(${JSON.stringify(kw).replace(/"/g, "&quot;")})" title="Αναζήτηση λέξης-κλειδιού">
+                #${escapeHTML(kw)}
+              </button>
+            `).join("");
+
+            const linksHTML = renderMultipleLinkButtons(it.link, it.links);
+
+            return `
+              <article
+                class="repo-item-card"
+                style="--item-accent:${theme.accent}; --item-tint:${theme.tint}; --item-border:${theme.border}; --item-ink:${theme.ink};"
+              >
+                <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                  <div class="repo-item-header">
+                    <h4 class="repo-item-title">${escapeHTML(it.title)}</h4>
+                    <div class="card-icon-actions">
+                      <button type="button" class="btn-square-icon" onclick="editRepoItem('${escapeHTML(it.id)}')" title="Επεξεργασία">✏️</button>
+                      <button type="button" class="btn-square-icon delete-btn" onclick="deleteRepoItem('${escapeHTML(it.id)}')" title="Διαγραφή">🗑️</button>
+                    </div>
+                  </div>
+                  ${it.description ? `<p class="repo-item-desc">${escapeHTML(it.description)}</p>` : ""}
+                  ${kwChips ? `<div class="repo-keywords-wrap">${kwChips}</div>` : ""}
+                </div>
+
+                ${linksHTML ? `<div class="repo-item-footer">${linksHTML}</div>` : ""}
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    (async function boot() {
+      initSupabase();
+      loadUserRepoCircles();
+      repoItemsCache = getLocalRepoItems();
+      renderRepoLinkInputs();
+      updateHeaderCounts();
+      renderRepoCirclesHub();
+      await refreshRepositoryData();
+    })();
+  </script>
+</body>
+</html>
