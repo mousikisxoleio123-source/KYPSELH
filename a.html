@@ -913,6 +913,8 @@
       white-space: nowrap;
       flex-shrink: 0;
       border: 1px solid #cbd5e1;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .btn-delicate-link:hover {
@@ -1511,7 +1513,6 @@
       font-size: 0.85rem;
     }
 
-    /* Νυχτερινό πλάνο */
     html.theme-dark body {
       background-color: #0b1120;
       color: #f1f5f9;
@@ -1535,7 +1536,6 @@
       border-color: #334155 !important;
     }
 
-    /* Κινούμενο λογότυπο */
     #kypseli-animated-brand-logo {
       position: fixed;
       top: 84px;
@@ -1831,6 +1831,8 @@
     <section id="subpage-lesson-detail" class="lesson-detail-card" style="display:none;"></section>
   </main>
 
+  <input type="file" id="drive-file-picker" style="display:none;" onchange="handleDriveFileSelected(event)" />
+
   <div class="modal-backdrop" id="new-frame-modal">
     <div class="modal-box">
       <h3>Προσθήκη Νέου Πλαισίου</h3>
@@ -1884,6 +1886,87 @@
     const SB_CONFIG_KEY = "school_planner_supabase_cfg_v1";
     const MAX_LINKS_PER_ITEM = 10;
     const MAX_ITEMS_PER_CATEGORY = 4;
+
+    /* Σύνδεση Google Drive (Kypseli_Drive_Storage) */
+    const DRIVE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwrYC6ueO4AacvDUsglUXpEyCLwHt0dcnUlwEkXudH_hUixkUXf1tHQLR8OyeXn47k-nA/exec";
+    const DRIVE_SECRET_TOKEN = "kypseli197310";
+    let pendingDriveUploadTarget = null;
+
+    async function uploadFileToKypseliDrive(file, gradeFolder = GRADE_ID) {
+      if (!file) throw new Error("Δεν επιλέχθηκε αρχείο.");
+      const base64Data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const commaIndex = result.indexOf(",");
+          resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Αποτυχία ανάγνωσης αρχείου."));
+        reader.readAsDataURL(file);
+      });
+
+      const response = await fetch(DRIVE_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          token: DRIVE_SECRET_TOKEN,
+          action: "uploadFile",
+          grade: gradeFolder,
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          fileBase64: base64Data
+        })
+      });
+
+      const data = await response.json();
+      if (!data || !data.ok) {
+        throw new Error(data?.error || "Σφάλμα κατά το ανέβασμα στο Google Drive.");
+      }
+      return data;
+    }
+
+    function triggerDriveUploadForLink(catName, linkIdx) {
+      pendingDriveUploadTarget = { catName, linkIdx };
+      const picker = document.getElementById("drive-file-picker");
+      if (picker) {
+        picker.value = "";
+        picker.click();
+      }
+    }
+
+    async function handleDriveFileSelected(event) {
+      const file = event?.target?.files?.[0];
+      const target = pendingDriveUploadTarget;
+      pendingDriveUploadTarget = null;
+      if (!file || !target) return;
+
+      showToast(`Ανέβασμα «${file.name}» στο Drive...`);
+      try {
+        const uploaded = await uploadFileToKypseliDrive(file, GRADE_ID);
+        const fileUrl = uploaded.url || uploaded.viewUrl || uploaded.downloadUrl || "";
+        if (!fileUrl) {
+          throw new Error("Το Drive δεν επέστρεψε σύνδεσμο αρχείου.");
+        }
+
+        const slotIdx = activeSlot[target.catName] || 0;
+        const item = formState[target.catName]?.[slotIdx];
+        if (item) {
+          const links = ensureItemLinksArray(item);
+          links[target.linkIdx] = fileUrl;
+          item.links = links;
+          item.link = serializeLinksField(links);
+          if (!item.title || !item.title.trim()) {
+            item.title = file.name.replace(/\.[^/.]+$/, "");
+          }
+        }
+
+        renderSingleCategory(target.catName);
+        scheduleAutoSave();
+        showToast("Το αρχείο ανέβηκε στο Google Drive!");
+      } catch (err) {
+        showToast("Σφάλμα Drive: " + (err?.message || "Αποτυχία ανεβάσματος"));
+      }
+    }
 
     const HEX_ICONS = {
       home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>`,
@@ -2515,10 +2598,10 @@
         const updatedLinks = [];
         linkRowEls.forEach(rowEl => {
           const inp = rowEl.querySelector(".m-link-item");
-          const openBtn = rowEl.querySelector(".btn-delicate-link");
+          const openBtn = rowEl.querySelector("a.btn-delicate-link");
           const val = inp ? inp.value : "";
           updatedLinks.push(val);
-          if (openBtn && openBtn.tagName === "A") {
+          if (openBtn) {
             const validUrl = sanitizeUrl(val);
             if (validUrl) {
               openBtn.href = validUrl;
@@ -2720,6 +2803,7 @@
         return `
           <div class="link-input-group lesson-link-row">
             <input type="text" class="mat-input m-link-item" placeholder="${linksArr.length > 1 ? `Link #${lIdx + 1}...` : "https://..."}" value="${escapeHTML(lVal || "")}" oninput='syncActiveInputToState(${safeCatJs}, true)' />
+            <button type="button" class="btn-delicate-link input-btn" onclick='triggerDriveUploadForLink(${safeCatJs}, ${lIdx})' title="Ανέβασμα αρχείου στο Google Drive">📁</button>
             <a href="${validUrl ? escapeHTML(validUrl) : "#"}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link input-btn ${validUrl ? "" : "disabled"}" title="Άνοιγμα συνδέσμου">🔗</a>
             ${removeLinkHTML}
           </div>
