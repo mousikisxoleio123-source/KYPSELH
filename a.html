@@ -1907,7 +1907,7 @@
 
       const response = await fetch(DRIVE_WEB_APP_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
         body: JSON.stringify({
           token: DRIVE_SECRET_TOKEN,
           action: "uploadFile",
@@ -1918,7 +1918,14 @@
         })
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error(text || "Μη έγκυρη απάντηση από το Google Apps Script.");
+      }
+
       if (!data || !data.ok) {
         throw new Error(data?.error || "Σφάλμα κατά το ανέβασμα στο Google Drive.");
       }
