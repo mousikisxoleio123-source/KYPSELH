@@ -2074,312 +2074,203 @@
       pendingDriveUploadFile = file;
       tokenClient.requestAccessToken({ prompt: "" });
     }const HEX_ICONS = {
-      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>`,
-      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-      framePlus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
-      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
-      layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 2 8 12 13 22 8 12 3"/><polyline points="2 13 12 18 22 13"/><polyline points="2 18 12 23 22 18"/></svg>`
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>`,
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>`,
+      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      framePlus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`
     };
 
-    const LESSON_PALETTE = [
-      { bg: "#f0f9ff", border: "#bae6fd", accent: "#0284c7" },
-      { bg: "#f0fdf4", border: "#bbf7d0", accent: "#16a34a" },
-      { bg: "#fffbeb", border: "#fde68a", accent: "#d97706" },
-      { bg: "#faf5ff", border: "#e9d5ff", accent: "#9333ea" },
-      { bg: "#ecfeff", border: "#a5f3fc", accent: "#0891b2" }
-    ];
-
-    const CATEGORY_STRIPE_COLORS = {
-      "Βιβλίο": "#0d47a1",
-      "Τετράδιο Εργασιών": "#1b5e20",
-      "Μεταλλόφωνο": "#4a148c",
-      "Πεντάγραμμο": "#e65100",
-      "Τραγούδια": "#880e4f",
-      "Παρουσιάσεις": "#006064",
-      "Εφαρμογές": "#f57f17",
-      "Φύλλα εργασίας": "#3e2723",
-      "Παιχνίδια": "#1a237e"
-    };
-
-    const DEFAULT_FRAMES = [
-      {
-        name: "Βιβλίο",
-        addLabel: "+ Νέο",
-        className: "mat-vivlio",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#1976d2"/><rect x="10" y="4" width="19" height="28" rx="2" fill="#2196f3"/><rect x="11" y="26" width="17" height="4" fill="#e3f2fd"/><path d="M22 4v10l-3-2-3 2V4z" fill="#ff7043"/></svg>`
-      },
-      {
-        name: "Τετράδιο Εργασιών",
-        addLabel: "+ Νέο",
-        className: "mat-tetradio",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="8" y="4" width="21" height="28" rx="3" fill="#66bb6a"/><rect x="6" y="8" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="14" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="20" width="4" height="2" rx="1" fill="#37474f"/><rect x="6" y="26" width="4" height="2" rx="1" fill="#37474f"/><rect x="13" y="9" width="11" height="4" rx="1" fill="#e8f5e9"/></svg>`
-      },
-      {
-        name: "Μεταλλόφωνο",
-        addLabel: "+ Νέο",
-        className: "mat-metallofono",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><polygon points="4,13 32,9 32,27 4,23" fill="#8d6e63"/><rect x="7" y="13" width="3.5" height="10" rx="1" fill="#ef5350"/><rect x="12" y="12.5" width="3.5" height="11" rx="1" fill="#ffa726"/><rect x="17" y="12" width="3.5" height="12" rx="1" fill="#ffee58"/><rect x="22" y="11.5" width="3.5" height="13" rx="1" fill="#66bb6a"/><rect x="27" y="11" width="3.5" height="14" rx="1" fill="#42a5f5"/></svg>`
-      },
-      {
-        name: "Πεντάγραμμο",
-        addLabel: "+ Νέο",
-        className: "mat-pentagrammo",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="24" rx="3" fill="#fff8e1" stroke="#ffb74d" stroke-width="1.5"/><line x1="7" y1="12" x2="29" y2="12" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="16" x2="29" y2="16" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="20" x2="29" y2="20" stroke="#5d4037" stroke-width="1.2"/><line x1="7" y1="24" x2="29" y2="24" stroke="#5d4037" stroke-width="1.2"/><circle cx="14" cy="22" r="2.5" fill="#d84315"/><path d="M16.2 22V11l7-2v11" fill="none" stroke="#d84315" stroke-width="1.8"/><circle cx="21" cy="20" r="2.5" fill="#d84315"/></svg>`
-      },
-      {
-        name: "Τραγούδια",
-        addLabel: "+ Νέο",
-        className: "mat-tragoudia",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#f8bbd0"/><circle cx="13" cy="24" r="3.5" fill="#c2185b"/><circle cx="23" cy="21" r="3.5" fill="#c2185b"/><path d="M16 24V10l10-3v14" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round"/></svg>`
-      },
-      {
-        name: "Παρουσιάσεις",
-        addLabel: "+ Νέα",
-        className: "mat-parousiaseis",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="3" fill="#ffb300"/><rect x="11" y="12" width="14" height="10" rx="1.5" fill="#ffffff"/><rect x="13" y="14" width="10" height="6" fill="#ffe082"/></svg>`
-      },
-      {
-        name: "Εφαρμογές",
-        addLabel: "+ Νέα",
-        className: "mat-efarmoges",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="6" width="28" height="20" rx="3" fill="#455a64"/><rect x="6" y="8" width="24" height="15" fill="#ffffff"/><rect x="7" y="9" width="3.5" height="13" fill="#ef5350"/><rect x="10.8" y="9" width="3.5" height="13" fill="#ffa726"/><rect x="14.6" y="9" width="3.5" height="13" fill="#ffee58"/><rect x="18.4" y="9" width="3.5" height="13" fill="#66bb6a"/><rect x="22.2" y="9" width="3.5" height="13" fill="#29b6f6"/><rect x="26" y="9" width="3" height="13" fill="#ab47bc"/><rect x="14" y="26" width="8" height="3" fill="#78909c"/><rect x="10" y="29" width="16" height="2" rx="1" fill="#546e7a"/></svg>`
-      },
-      {
-        name: "Φύλλα εργασίας",
-        addLabel: "+ Νέο",
-        className: "mat-fylla",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M8 4h14l6 6v22H8z" fill="#eceff1" stroke="#b0bec5" stroke-width="1.5"/><path d="M22 4v6h6" fill="#cfd8dc"/><line x1="12" y1="14" x2="24" y2="14" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="19" x2="24" y2="19" stroke="#607d8b" stroke-width="1.8"/><line x1="12" y1="24" x2="20" y2="24" stroke="#607d8b" stroke-width="1.8"/></svg>`
-      },
-      {
-        name: "Παιχνίδια",
-        addLabel: "+ Νέο",
-        className: "mat-paixnidia",
-        isCustom: false,
-        icon: `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="4" y="4" width="28" height="28" rx="7" fill="#4dd0e1"/><circle cx="18" cy="14" r="5" fill="#ffe0b2"/><path d="M13 13c0-3 10-3 10 0" fill="#5d4037"/><rect x="12" y="20" width="12" height="9" rx="3" fill="#ff7043"/><circle cx="9" cy="10" r="2" fill="#ffeb3b"/><circle cx="27" cy="11" r="2" fill="#e91e63"/></svg>`
-      }
-    ];
-
-    const CUSTOM_THEMES = ["mat-custom-1", "mat-custom-2", "mat-custom-3", "mat-custom-4"];
-    const CUSTOM_ICON = `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="5" y="5" width="26" height="26" rx="7" fill="#26a69a"/><path d="M12 13h12M12 18h12M12 23h8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-
-    let supabaseClient = null;
-    let isSupabaseConnected = false;
-    let lastSupabaseError = "";
-    let currentSubPage = "editor";
-    let historyViewMode = "cards";
-    let gradeLessons = [];
-    let activeFrames = [];
-    let formState = {};
-    let activeSlot = {};
-    let autoSaveTimer = null;
-    let isSavingInProgress = false;
-    let pendingSaveAfterCurrent = false;
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2500);
-    }
-
-    function escapeHTML(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function jsStringLiteral(val) {
-      return JSON.stringify(String(val ?? "")).replace(/</g, "\\u003c");
-    }
-
-    function sanitizeUrl(url) {
-      if (!url) return "";
-      const trimmed = String(url).trim();
-      if (!trimmed) return "";
-      if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      if (trimmed.includes(".") && !trimmed.includes(" ")) {
-        return "https://" + trimmed;
-      }
-      return "";
-    }
-
-    function computeWorkWeekFromDate(isoDateStr) {
-      if (!isoDateStr) {
-        return { mondayIso: "", weekLabel: "" };
-      }
-      const parts = isoDateStr.split("-").map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) {
-        return { mondayIso: "", weekLabel: "" };
-      }
-
-      const picked = new Date(parts[0], parts[1] - 1, parts[2]);
-      const dayOfWeek = picked.getDay();
-      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-
-      const monday = new Date(picked);
-      monday.setDate(picked.getDate() + diffToMonday);
-
-      const friday = new Date(monday);
-      friday.setDate(monday.getDate() + 4);
-
-      const pad = n => String(n).padStart(2, "0");
-      const mondayIso = `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`;
-      const weekLabel = `${pad(monday.getDate())}/${pad(monday.getMonth() + 1)} - ${pad(friday.getDate())}/${pad(friday.getMonth() + 1)}`;
-
-      return { mondayIso, weekLabel };
-    }
-
-    function updateWeekDisplayPill(weekLabel) {
-      const pill = document.getElementById("week-span-display");
-      if (!pill) return;
-      if (weekLabel) {
-        pill.textContent = weekLabel;
-        pill.classList.remove("empty");
-      } else {
-        pill.textContent = "Δευτ.–Παρ.";
-        pill.classList.add("empty");
-      }
-    }
-
-    function onWeekDayPicked(isoDateStr) {
-      const { mondayIso, weekLabel } = computeWorkWeekFromDate(isoDateStr);
-      document.getElementById("f-mondayDate").value = mondayIso;
-      document.getElementById("f-date").value = weekLabel;
-      updateWeekDisplayPill(weekLabel);
-      scheduleAutoSave();
-    }
-
-    function parseLinksField(rawLink, rawLinksArr) {
-      if (Array.isArray(rawLinksArr) && rawLinksArr.length > 0) {
-        return rawLinksArr.map(x => String(x || "").trim()).filter(Boolean);
-      }
-      if (Array.isArray(rawLink)) {
-        return rawLink.map(x => String(x || "").trim()).filter(Boolean);
-      }
-      if (typeof rawLink === "string") {
-        const trimmed = rawLink.trim();
-        if (!trimmed) return [];
-        if (trimmed.startsWith("[")) {
-          try {
-            const parsed = JSON.parse(trimmed);
-            if (Array.isArray(parsed)) {
-              return parsed.map(x => String(x || "").trim()).filter(Boolean);
-            }
-          } catch (e) {}
-        }
-        return [trimmed];
-      }
-      return [];
-    }
-
-    function serializeLinksField(linksArr) {
-      const cleaned = (linksArr || []).map(x => String(x || "").trim()).filter(Boolean);
-      if (cleaned.length === 0) return "";
-      if (cleaned.length === 1) return cleaned[0];
-      return JSON.stringify(cleaned);
-    }
-
-    function renderDelicateLinkButton(url, titleText = "Άνοιγμα συνδέσμου", extraClass = "", labelText = "🔗") {
-      const safeUrl = sanitizeUrl(url);
-      if (!safeUrl) {
-        return `<span class="btn-delicate-link ${extraClass} disabled" title="Δεν έχει οριστεί σύνδεσμος">${labelText}</span>`;
-      }
-      return `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link ${extraClass}" title="${escapeHTML(titleText)}">${labelText}</a>`;
-    }
-
-    function renderMultipleLinkButtons(rawLink, rawLinksArr) {
-      const links = parseLinksField(rawLink, rawLinksArr).filter(u => Boolean(sanitizeUrl(u)));
-      if (links.length === 0) return "";
-      if (links.length === 1) {
-        return renderDelicateLinkButton(links[0], links[0]);
-      }
-      return links.map((u, idx) => renderDelicateLinkButton(u, u, "", `🔗 ${idx + 1}`)).join("");
-    }
-
-    function hydrateHexButtons() {
-      const count = gradeLessons.length;
-      document.querySelectorAll(".btn-home-sq .hex-inner").forEach(el => {
+    function hydrateHexIcons() {
+      document.querySelectorAll(".btn-home-sq .hex-inner").forEach((el) => {
         el.innerHTML = HEX_ICONS.home;
       });
-      document.querySelectorAll(".btn-new-lesson-sq .hex-inner").forEach(el => {
-        el.innerHTML = HEX_ICONS.plus;
-      });
-      document.querySelectorAll(".btn-frame-sq .hex-inner").forEach(el => {
-        el.innerHTML = HEX_ICONS.framePlus;
-      });
-      document.querySelectorAll(".btn-tab-edit .hex-inner").forEach(el => {
+      document.querySelectorAll(".btn-tab-edit .hex-inner").forEach((el) => {
         el.innerHTML = HEX_ICONS.edit;
       });
-      document.querySelectorAll(".btn-tab-hist .hex-inner").forEach((el, idx) => {
-        const badgeId = idx === 0 ? "subnav-history-count" : "footer-history-count";
-        el.innerHTML = `${HEX_ICONS.layers}<span class="tab-badge" id="${badgeId}">${count}</span>`;
+      document.querySelectorAll(".btn-tab-hist .hex-inner").forEach((el) => {
+        const badge = el.querySelector(".tab-badge");
+        const countText = badge ? badge.textContent : "0";
+        el.innerHTML = `${HEX_ICONS.history}<span class="tab-badge">${countText}</span>`;
+      });
+      document.querySelectorAll(".btn-new-lesson-sq .hex-inner").forEach((el) => {
+        el.innerHTML = HEX_ICONS.plus;
+      });
+      document.querySelectorAll(".btn-frame-sq .hex-inner").forEach((el) => {
+        el.innerHTML = HEX_ICONS.framePlus;
       });
     }
 
-    function updateSupabaseStatusUI(state, labelText, errMessage = "") {
-      const btn = document.getElementById("sb-status-btn");
-      lastSupabaseError = errMessage || "";
-      if (!btn) return;
-      btn.classList.remove("connected", "disconnected");
-      btn.classList.add(state === "connected" ? "connected" : "disconnected");
-      btn.title = labelText;
-    }
-
-    function getSupabaseCredentials() {
+    function applyThemeMode(mode) {
+      const normalized = mode === "dark" ? "dark" : "light";
+      document.documentElement.classList.remove("theme-light", "theme-dark");
+      document.documentElement.classList.add(`theme-${normalized}`);
       try {
-        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "{}");
-        return {
-          url: (saved.url || DEFAULT_SUPABASE_URL || "").trim(),
-          key: (saved.key || DEFAULT_SUPABASE_ANON_KEY || "").trim()
-        };
-      } catch (e) {
-        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+        localStorage.setItem(THEME_KEY, normalized);
+      } catch (_) {}
+    }
+
+    function initThemeSync() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") {
+          applyThemeMode(saved);
+        }
+      } catch (_) {}
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_KEY && (e.newValue === "dark" || e.newValue === "light")) {
+          applyThemeMode(e.newValue);
+        }
+      });
+
+      window.addEventListener("message", (event) => {
+        if (event?.data?.type === "kypseli-theme-change") {
+          applyThemeMode(event.data.theme);
+        }
+      });
+    }
+
+    function initAnimatedBrandLogo() {
+      if (document.getElementById("kypseli-animated-brand-logo")) return;
+      const logoLink = document.createElement("a");
+      logoLink.id = "kypseli-animated-brand-logo";
+      logoLink.href = "./index.html";
+      logoLink.title = "Κυψέλη — Αρχική σελίδα";
+      logoLink.onclick = (e) => {
+        e.preventDefault();
+        navigateToHome();
+      };
+
+      const img = document.createElement("img");
+      img.src = "https://lh3.googleusercontent.com/d/1iT2z7n5e4tM-kB1i5xM5w6f6v8K3s9P2";
+      img.alt = "Κυψέλη";
+      img.onerror = function () {
+        this.style.display = "none";
+        document.body.classList.remove("has-animated-brand-logo");
+      };
+
+      logoLink.appendChild(img);
+      document.body.appendChild(logoLink);
+      document.body.classList.add("has-animated-brand-logo");
+    }
+
+    const DEFAULT_CATEGORIES = [
+      { key: "vivlio", name: "Βιβλίο", color: "#1565c0" },
+      { key: "tetradio", name: "Τετράδιο", color: "#2e7d32" },
+      { key: "metallofono", name: "Μεταλλόφωνο", color: "#6a1b9a" },
+      { key: "pentagrammo", name: "Πεντάγραμμο", color: "#ef6c00" },
+      { key: "tragoudia", name: "Τραγούδια", color: "#ad1457" },
+      { key: "parousiaseis", name: "Παρουσιάσεις", color: "#00838f" },
+      { key: "efarmoges", name: "Εφαρμογές", color: "#d97706" },
+      { key: "fylla", name: "Φύλλα Εργασίας", color: "#4e342e" },
+      { key: "paixnidia", name: "Παιχνίδια", color: "#283593" }
+    ];
+
+    const CUSTOM_PALETTES = [
+      { key: "custom-1", color: "#0f766e" },
+      { key: "custom-2", color: "#b45309" },
+      { key: "custom-3", color: "#be123c" },
+      { key: "custom-4", color: "#4338ca" }
+    ];
+
+    const CARD_THEMES = [
+      { bg: "#eff6ff", border: "#bfdbfe", accent: "#2563eb", stripe: "#1d4ed8" },
+      { bg: "#f0fdf4", border: "#bbf7d0", accent: "#16a34a", stripe: "#15803d" },
+      { bg: "#fefce8", border: "#fef08a", accent: "#ca8a04", stripe: "#a16207" },
+      { bg: "#fdf2f8", border: "#fbcfe8", accent: "#db2777", stripe: "#be185d" },
+      { bg: "#eef2ff", border: "#c7d2fe", accent: "#4f46e5", stripe: "#4338ca" },
+      { bg: "#ecfeff", border: "#a5f3fc", accent: "#0891b2", stripe: "#0e7490" },
+      { bg: "#fff7ed", border: "#fed7aa", accent: "#ea580c", stripe: "#c2410c" }
+    ];
+
+    function getLessonCardTheme(index) {
+      return CARD_THEMES[index % CARD_THEMES.length];
+    }
+
+    let activeCategories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+    let savedLessons = [];
+    let formState = {};
+    let activeSlot = {};
+    let currentEditingId = null;
+    let activeDetailLessonId = null;
+    let historyViewMode = "cards";
+    let autoSaveTimer = null;
+    let isHydratingForm = false;
+
+    let sbClient = null;
+    let isSupabaseConnected = false;
+
+    function getSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url && parsed.key) {
+            return { url: parsed.url.trim(), key: parsed.key.trim() };
+          }
+        }
+      } catch (_) {}
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+    }
+
+    function setSupabaseStatusUI(connected, message = "") {
+      isSupabaseConnected = connected;
+      const btn = document.getElementById("sb-status-btn");
+      const errBox = document.getElementById("sb-error-box");
+      if (btn) {
+        btn.classList.remove("connected", "disconnected");
+        if (connected) {
+          btn.classList.add("connected");
+          btn.title = "Supabase: Συνδεδεμένο";
+        } else {
+          btn.classList.add("disconnected");
+          btn.title = message ? `Supabase: Σφάλμα (${message})` : "Supabase: Εκτός σύνδεσης";
+        }
+      }
+      if (errBox) {
+        if (!connected && message) {
+          errBox.textContent = `Σφάλμα σύνδεσης Supabase: ${message}`;
+          errBox.style.display = "block";
+        } else {
+          errBox.textContent = "";
+          errBox.style.display = "none";
+        }
       }
     }
 
-    function initSupabase() {
-      const { url, key } = getSupabaseCredentials();
-      if (url && key && window.supabase) {
-        try {
-          supabaseClient = window.supabase.createClient(url, key);
-          isSupabaseConnected = true;
-          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
-          return true;
-        } catch (e) {
-          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", e.message || String(e));
-        }
-      } else {
-        updateSupabaseStatusUI("local", "Supabase (Μη συνδεδεμένο)", !window.supabase ? "Δεν φορτώθηκε η βιβλιοθήκη Supabase." : "");
+    async function initSupabase(showFeedback = false) {
+      const cfg = getSupabaseConfig();
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        sbClient = null;
+        setSupabaseStatusUI(false, "Δεν φορτώθηκε η βιβλιοθήκη @supabase/supabase-js.");
+        return false;
       }
-      supabaseClient = null;
-      isSupabaseConnected = false;
-      return false;
+      try {
+        sbClient = window.supabase.createClient(cfg.url, cfg.key);
+        const { error } = await sbClient.from("lessons").select("id").limit(1);
+        if (error) {
+          setSupabaseStatusUI(false, error.message || "Αποτυχία ελέγχου πίνακα lessons.");
+          if (showFeedback) showToast("Σφάλμα σύνδεσης στο Supabase.");
+          return false;
+        }
+        setSupabaseStatusUI(true);
+        if (showFeedback) showToast("Επιτυχής σύνδεση με το Supabase!");
+        return true;
+      } catch (err) {
+        setSupabaseStatusUI(false, err?.message || "Άγνωστο σφάλμα.");
+        if (showFeedback) showToast("Αδυναμία σύνδεσης στο Supabase.");
+        return false;
+      }
     }
 
     function openSupabaseModal() {
-      const { url, key } = getSupabaseCredentials();
-      document.getElementById("sb-url-input").value = url;
-      document.getElementById("sb-key-input").value = key;
-      const errBox = document.getElementById("sb-error-box");
-      if (lastSupabaseError) {
-        errBox.textContent = "Λεπτομέρειες σφάλματος: " + lastSupabaseError;
-        errBox.style.display = "block";
-      } else {
-        errBox.style.display = "none";
-      }
+      const cfg = getSupabaseConfig();
+      const urlInput = document.getElementById("sb-url-input");
+      const keyInput = document.getElementById("sb-key-input");
+      if (urlInput) urlInput.value = cfg.url;
+      if (keyInput) keyInput.value = cfg.key;
+      setSupabaseStatusUI(isSupabaseConnected, document.getElementById("sb-error-box")?.textContent?.replace(/^Σφάλμα σύνδεσης Supabase:\s*/, "") || "");
       document.getElementById("supabase-modal").classList.add("open");
     }
 
@@ -2388,390 +2279,213 @@
     }
 
     async function saveSupabaseConfig() {
-      const url = document.getElementById("sb-url-input").value.trim();
-      const key = document.getElementById("sb-key-input").value.trim();
-      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
-      const ok = initSupabase();
-      closeSupabaseModal();
-      await refreshGradeLessons();
-      showToast(ok && isSupabaseConnected ? "Συνδεδεμένο στο Supabase!" : "Αποθηκεύτηκε τοπικά.");
-    }
-
-    function getLocalStorageKey() {
-      return `dimotiko_ylh_lessons_${GRADE_ID}_v1`;
-    }
-
-    function getLocalLessons() {
+      const url = (document.getElementById("sb-url-input")?.value || "").trim();
+      const key = (document.getElementById("sb-key-input")?.value || "").trim();
+      if (!url || !key) {
+        showToast("Συμπληρώστε URL και Key.");
+        return;
+      }
       try {
-        const raw = localStorage.getItem(getLocalStorageKey());
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
+        localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+      } catch (_) {}
+      const ok = await initSupabase(true);
+      if (ok) {
+        await loadLessonsFromSupabase();
+        renderSavedList();
+        updateHistoryCountBadges();
+        closeSupabaseModal();
+      }
+    }
+
+    function getLocalBackupKey() {
+      return `kypseli_lessons_backup_${GRADE_ID}`;
+    }
+
+    function saveLocalBackup(lessons) {
+      try {
+        localStorage.setItem(getLocalBackupKey(), JSON.stringify(lessons || []));
+      } catch (_) {}
+    }
+
+    function readLocalBackup() {
+      try {
+        const raw = localStorage.getItem(getLocalBackupKey());
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
         return [];
       }
     }
 
-    function setLocalLessons(list) {
-      localStorage.setItem(getLocalStorageKey(), JSON.stringify(list));
-    }
-
-    function sortLessonsNewestFirst(list) {
-      return [...(list || [])].sort((a, b) => {
-        const dateA = a.mondayDate ? new Date(a.mondayDate + "T00:00:00").getTime() : null;
-        const dateB = b.mondayDate ? new Date(b.mondayDate + "T00:00:00").getTime() : null;
-        if (dateA !== null && dateB !== null && dateA !== dateB) return dateB - dateA;
-        if (dateA !== null && dateB === null) return -1;
-        if (dateA === null && dateB !== null) return 1;
-        const idA = String(a.id || "");
-        const idB = String(b.id || "");
-        const numA = Number(idA.replace(/\D+/g, "")) || 0;
-        const numB = Number(idB.replace(/\D+/g, "")) || 0;
-        if (numA !== numB) return numB - numA;
-        return idB.localeCompare(idA);
-      });
-    }
-
-    function updateHistoryBadge() {
-      const count = gradeLessons.length;
-      const topBadge = document.getElementById("subnav-history-count");
-      const bottomBadge = document.getElementById("footer-history-count");
-      if (topBadge) topBadge.textContent = count;
-      if (bottomBadge) bottomBadge.textContent = count;
-    }
-
-    async function refreshGradeLessons() {
-      if (isSupabaseConnected && supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient
-            .from("school_lessons")
-            .select("*")
-            .eq("grade_id", GRADE_ID)
-            .order("monday_date", { ascending: false, nullsFirst: false })
-            .order("created_at", { ascending: false });
-
-          if (error) throw error;
-
-          updateSupabaseStatusUI("connected", "Supabase: Συνδεδεμένο", "");
-          gradeLessons = sortLessonsNewestFirst((data || []).map(row => ({
-            id: row.id,
-            gradeId: row.grade_id,
-            schoolYear: row.school_year || "2026-2027",
-            mondayDate: row.monday_date || "",
-            date: row.week_label || "",
-            lessonTitle: row.lesson_title || "",
-            description: row.description || "",
-            notes: row.notes || "",
-            content: row.content || {}
-          })));
-        } catch (err) {
-          isSupabaseConnected = false;
-          updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", err.message || String(err));
-          gradeLessons = sortLessonsNewestFirst(getLocalLessons());
-        }
-      } else {
-        gradeLessons = sortLessonsNewestFirst(getLocalLessons());
+    function normalizeCategoryName(rawName) {
+      const trimmed = String(rawName || "").trim();
+      if (!trimmed) return "";
+      const lower = trimmed.toLowerCase();
+      if (lower === "φύλλο εργασίας" || lower === "φύλλα εργασίας" || lower === "fylla") {
+        return "Φύλλα Εργασίας";
       }
+      const matchDefault = DEFAULT_CATEGORIES.find((c) => c.name.toLowerCase() === lower);
+      return matchDefault ? matchDefault.name : trimmed;
+    }
 
-      updateHistoryBadge();
-      if (currentSubPage === "history") {
-        renderSavedList();
+    function getCategoryMeta(catName) {
+      const norm = normalizeCategoryName(catName);
+      const found = activeCategories.find((c) => c.name.toLowerCase() === norm.toLowerCase());
+      if (found) return found;
+      const defFound = DEFAULT_CATEGORIES.find((c) => c.name.toLowerCase() === norm.toLowerCase());
+      if (defFound) return defFound;
+      return { key: "custom-1", name: norm || "Πλαίσιο", color: "#0f766e" };
+    }
+
+    function getCategoryIconSvg(catName) {
+      const meta = getCategoryMeta(catName);
+      const color = meta.color || "#0f766e";
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>`;
+    }
+
+    function createEmptyItem() {
+      return { title: "", desc: "", link: "", links: [""], done: false };
+    }
+
+    function parseLinksField(item) {
+      if (!item) return [""];
+      if (Array.isArray(item.links)) {
+        const cleaned = item.links.map((x) => String(x || "").trim()).filter(Boolean);
+        return cleaned.length > 0 ? cleaned.slice(0, MAX_LINKS_PER_ITEM) : [""];
       }
-    }
-
-    async function syncLocalToSupabase() {
-      if (!isSupabaseConnected || !supabaseClient) {
-        showToast("Δεν υπάρχει ενεργή σύνδεση Supabase.");
-        return;
-      }
-      const list = getLocalLessons();
-      let uploaded = 0;
-      for (const item of list) {
-        const payload = {
-          grade_id: GRADE_ID,
-          school_year: item.schoolYear || "2026-2027",
-          monday_date: item.mondayDate || null,
-          week_label: item.date || "",
-          lesson_title: item.lessonTitle || "Χωρίς τίτλο",
-          description: item.description || "",
-          notes: item.notes || "",
-          content: item.content || {}
-        };
-        const { error } = await supabaseClient.from("school_lessons").insert(payload);
-        if (!error) uploaded++;
-      }
-      if (list.length > 0) setLocalLessons([]);
-      await refreshGradeLessons();
-      showToast(uploaded > 0 ? `Ανέβηκαν ${uploaded} μαθήματα στο Supabase!` : "Δεν υπήρχαν τοπικά μαθήματα.");
-    }
-
-    async function navigateToHome() {
-      await flushAutoSave();
-      window.location.href = "./index.html";
-    }
-
-    function scheduleAutoSave() {
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        performAutoSave();
-      }, 950);
-    }
-
-    async function flushAutoSave() {
-      if (autoSaveTimer) {
-        clearTimeout(autoSaveTimer);
-        autoSaveTimer = null;
-        await performAutoSave();
-      }
-    }
-
-    function hasAnyContent(lessonObj) {
-      if (lessonObj.mondayDate) return true;
-      if (lessonObj.date) return true;
-      if (lessonObj.lessonTitle) return true;
-      if (lessonObj.description) return true;
-      if (lessonObj.notes) return true;
-      if (Object.keys(lessonObj.content || {}).length > 0) return true;
-      return false;
-    }
-
-    function collectCurrentFormLesson() {
-      syncAllCategoriesToState();
-      const content = {};
-
-      activeFrames.forEach(frame => {
-        const filledItems = formState[frame.name].filter(
-          it => (it.title && it.title.trim()) ||
-                (it.description && it.description.trim()) ||
-                parseLinksField(it.link, it.links).length > 0 ||
-                it.isDone
-        );
-        if (filledItems.length > 0) {
-          content[frame.name] = filledItems.map(it => {
-            const cleanLinks = parseLinksField(it.link, it.links);
-            return {
-              title: it.title || "",
-              description: it.description || "",
-              link: serializeLinksField(cleanLinks),
-              links: cleanLinks,
-              isDone: Boolean(it.isDone)
-            };
-          });
-        }
-      });
-
-      return {
-        gradeId: GRADE_ID,
-        schoolYear: document.getElementById("f-schoolYear").value || "2026-2027",
-        mondayDate: document.getElementById("f-mondayDate").value || "",
-        date: document.getElementById("f-date").value.trim(),
-        lessonTitle: document.getElementById("f-lessonTitle").value.trim(),
-        description: document.getElementById("f-description").value.trim(),
-        notes: document.getElementById("f-notes").value.trim(),
-        content
-      };
-    }
-
-    async function performAutoSave() {
-      if (isSavingInProgress) {
-        pendingSaveAfterCurrent = true;
-        return;
-      }
-
-      const editId = document.getElementById("edit-id").value;
-      const lessonObj = collectCurrentFormLesson();
-
-      if (!editId && !hasAnyContent(lessonObj)) {
-        return;
-      }
-
-      const finalTitle = lessonObj.lessonTitle || "Χωρίς τίτλο";
-      isSavingInProgress = true;
-
-      try {
-        if (isSupabaseConnected && supabaseClient) {
-          const dbPayload = {
-            grade_id: lessonObj.gradeId,
-            school_year: lessonObj.schoolYear,
-            monday_date: lessonObj.mondayDate || null,
-            week_label: lessonObj.date,
-            lesson_title: finalTitle,
-            description: lessonObj.description,
-            notes: lessonObj.notes,
-            content: lessonObj.content,
-            updated_at: new Date().toISOString()
-          };
-
-          if (editId) {
-            const { error } = await supabaseClient
-              .from("school_lessons")
-              .update(dbPayload)
-              .eq("id", editId);
-            if (error) throw error;
-          } else {
-            const { data, error } = await supabaseClient
-              .from("school_lessons")
-              .insert(dbPayload)
-              .select("id")
-              .single();
-            if (error) throw error;
-            if (data && data.id) {
-              document.getElementById("edit-id").value = data.id;
-              document.getElementById("form-heading").textContent = "Επεξεργασία Μαθήματος";
-            }
-          }
-
-          await refreshGradeLessons();
-        } else {
-          const localList = getLocalLessons();
-          if (editId) {
-            const idx = localList.findIndex(x => String(x.id) === String(editId));
-            if (idx >= 0) localList[idx] = { ...lessonObj, lessonTitle: finalTitle, id: editId };
-          } else {
-            const newLocalId = "local_" + Date.now();
-            localList.unshift({ ...lessonObj, lessonTitle: finalTitle, id: newLocalId });
-            document.getElementById("edit-id").value = newLocalId;
-            document.getElementById("form-heading").textContent = "Επεξεργασία Μαθήματος";
-          }
-          setLocalLessons(localList);
-          gradeLessons = sortLessonsNewestFirst(localList);
-          updateHistoryBadge();
-          renderSavedList();
-        }
-      } catch (err) {
-        const msg = err && err.message ? err.message : "Άγνωστο σφάλμα";
-        updateSupabaseStatusUI("error", "Supabase (Σφάλμα)", msg);
-      } finally {
-        isSavingInProgress = false;
-        if (pendingSaveAfterCurrent) {
-          pendingSaveAfterCurrent = false;
-          performAutoSave();
-        }
-      }
-    }
-
-    function createCustomFrameObj(name, indexOffset = 0) {
-      return {
-        name,
-        addLabel: "+ Νέο",
-        className: CUSTOM_THEMES[indexOffset % CUSTOM_THEMES.length],
-        isCustom: true,
-        icon: CUSTOM_ICON
-      };
-    }
-
-    function initEmptyFormState() {
-      activeFrames = DEFAULT_FRAMES.map(f => ({ ...f }));
-      formState = {};
-      activeSlot = {};
-      activeFrames.forEach(frame => {
-        formState[frame.name] = [{ title: "", description: "", link: "", links: [""], isDone: false }];
-        activeSlot[frame.name] = 0;
-      });
+      const raw = String(item.link || "").trim();
+      if (!raw) return [""];
+      const parts = raw
+        .split(/\r?\n|\s+\|\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return parts.length > 0 ? parts.slice(0, MAX_LINKS_PER_ITEM) : [""];
     }
 
     function ensureItemLinksArray(item) {
+      if (!item) return [""];
       if (!Array.isArray(item.links) || item.links.length === 0) {
-        const parsed = parseLinksField(item.link, item.links);
-        item.links = parsed.length > 0 ? [...parsed] : [""];
+        item.links = parseLinksField(item);
       }
       return item.links;
     }
 
-    function syncActiveInputToState(catName, triggerSave = false) {
-      const wrapper = Array.from(document.querySelectorAll(".category-wrapper"))
-        .find(el => el.dataset.category === catName);
-      if (!wrapper) return;
-      const idx = activeSlot[catName] || 0;
-      const item = formState[catName]?.[idx];
-      if (!item) return;
+    function serializeLinksField(linksArr) {
+      if (!Array.isArray(linksArr)) return "";
+      return linksArr
+        .map((s) => String(s || "").trim())
+        .filter(Boolean)
+        .join("\n");
+    }
 
-      const boxEl = wrapper.querySelector(".active-item-box");
-      const doneEl = wrapper.querySelector(".m-done");
-      const doneTextEl = wrapper.querySelector(".done-label-text");
-      const titleEl = wrapper.querySelector(".m-title");
-      const descEl = wrapper.querySelector(".m-desc");
-      const linkRowEls = wrapper.querySelectorAll(".lesson-link-row");
+    function normalizeItem(raw) {
+      const links = parseLinksField(raw);
+      return {
+        title: String(raw?.title || "").trim(),
+        desc: String(raw?.desc || "").trim(),
+        link: serializeLinksField(links),
+        links,
+        done: Boolean(raw?.done)
+      };
+    }
 
-      if (doneEl) {
-        item.isDone = doneEl.checked;
-        if (boxEl) boxEl.classList.toggle("is-completed", item.isDone);
-        if (doneTextEl) doneTextEl.textContent = item.isDone ? "✓ Ολοκληρώθηκε" : "Ολοκληρώθηκε";
+    function initEmptyFormState() {
+      formState = {};
+      activeSlot = {};
+      activeCategories.forEach((cat) => {
+        formState[cat.name] = [createEmptyItem()];
+        activeSlot[cat.name] = 0;
+      });
+    }
+
+    function ensureCategoryInFormState(catName) {
+      if (!Array.isArray(formState[catName]) || formState[catName].length === 0) {
+        formState[catName] = [createEmptyItem()];
       }
-      if (titleEl) item.title = titleEl.value;
-      if (descEl) item.description = descEl.value;
-
-      if (linkRowEls.length > 0) {
-        const updatedLinks = [];
-        linkRowEls.forEach(rowEl => {
-          const inp = rowEl.querySelector(".m-link-item");
-          const openBtn = rowEl.querySelector("a.btn-delicate-link");
-          const val = inp ? inp.value : "";
-          updatedLinks.push(val);
-          if (openBtn) {
-            const validUrl = sanitizeUrl(val);
-            if (validUrl) {
-              openBtn.href = validUrl;
-              openBtn.classList.remove("disabled");
-            } else {
-              openBtn.href = "#";
-              openBtn.classList.add("disabled");
-            }
-          }
-        });
-        item.links = updatedLinks;
-        item.link = serializeLinksField(updatedLinks);
-      }
-
-      if (triggerSave) {
-        scheduleAutoSave();
+      if (typeof activeSlot[catName] !== "number") {
+        activeSlot[catName] = 0;
       }
     }
 
-    function syncAllCategoriesToState() {
-      activeFrames.forEach(f => syncActiveInputToState(f.name, false));
+    function getMondayOfDateStr(dateStr) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return "";
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return "";
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const da = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${da}`;
     }
 
-    function addLessonItemLink(catName) {
-      syncActiveInputToState(catName, false);
-      const idx = activeSlot[catName] || 0;
-      const item = formState[catName]?.[idx];
-      if (!item) return;
-      const links = ensureItemLinksArray(item);
-      if (links.length >= MAX_LINKS_PER_ITEM) {
-        showToast(`Έως ${MAX_LINKS_PER_ITEM} links ανά δραστηριότητα.`);
-        return;
-      }
-      links.push("");
-      renderSingleCategory(catName);
-      const wrapper = Array.from(document.querySelectorAll(".category-wrapper"))
-        .find(el => el.dataset.category === catName);
-      if (wrapper) {
-        const inputs = wrapper.querySelectorAll(".m-link-item");
-        if (inputs.length > 0) inputs[inputs.length - 1].focus();
-      }
+    function getFridayOfMondayStr(mondayStr) {
+      if (!mondayStr) return "";
+      const parts = mondayStr.split("-");
+      if (parts.length !== 3) return "";
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return "";
+      d.setDate(d.getDate() + 4);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const da = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${da}`;
     }
 
-    function removeLessonItemLink(catName, linkIdx) {
-      syncActiveInputToState(catName, false);
-      const idx = activeSlot[catName] || 0;
-      const item = formState[catName]?.[idx];
-      if (!item) return;
-      const links = ensureItemLinksArray(item);
-      if (links.length <= 1) {
-        item.links = [""];
+    function formatShortDateGR(isoDateStr) {
+      if (!isoDateStr) return "";
+      const parts = isoDateStr.split("-");
+      if (parts.length !== 3) return isoDateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatWeekSpanGR(mondayStr) {
+      if (!mondayStr) return "";
+      const fridayStr = getFridayOfMondayStr(mondayStr);
+      return `${formatShortDateGR(mondayStr)} – ${formatShortDateGR(fridayStr)}`;
+    }
+
+    function updateWeekSpanUI(mondayStr) {
+      const pill = document.getElementById("week-span-display");
+      const mondayInput = document.getElementById("f-mondayDate");
+      const dateInput = document.getElementById("f-date");
+      const pickerInput = document.getElementById("f-anyDayPicker");
+
+      if (mondayInput) mondayInput.value = mondayStr || "";
+      if (dateInput) dateInput.value = mondayStr || "";
+
+      if (mondayStr) {
+        if (pickerInput && pickerInput.value !== mondayStr) {
+          pickerInput.value = mondayStr;
+        }
+        if (pill) {
+          pill.textContent = formatWeekSpanGR(mondayStr);
+          pill.classList.remove("empty");
+        }
       } else {
-        links.splice(linkIdx, 1);
+        if (pickerInput) pickerInput.value = "";
+        if (pill) {
+          pill.textContent = "Δευτ.–Παρ.";
+          pill.classList.add("empty");
+        }
       }
-      item.link = serializeLinksField(item.links);
-      renderSingleCategory(catName);
+    }
+
+    function onWeekDayPicked(pickedDateStr) {
+      const mondayStr = getMondayOfDateStr(pickedDateStr);
+      updateWeekSpanUI(mondayStr);
       scheduleAutoSave();
     }
 
     function openNewFrameModal() {
-      const modal = document.getElementById("new-frame-modal");
       const input = document.getElementById("new-frame-name");
-      input.value = "";
-      modal.classList.add("open");
-      setTimeout(() => input.focus(), 50);
+      if (input) input.value = "";
+      document.getElementById("new-frame-modal").classList.add("open");
+      setTimeout(() => input?.focus(), 50);
     }
 
     function closeNewFrameModal() {
@@ -2780,666 +2494,923 @@
 
     function confirmAddNewFrame() {
       const input = document.getElementById("new-frame-name");
-      const name = input.value.trim();
-      if (!name) {
-        input.focus();
+      const rawName = (input?.value || "").trim();
+      if (!rawName) {
+        showToast("Δώστε ένα όνομα για το πλαίσιο.");
         return;
       }
-
-      const exists = activeFrames.some(f => f.name.toLowerCase() === name.toLowerCase());
+      const normName = normalizeCategoryName(rawName);
+      const exists = activeCategories.some((c) => c.name.toLowerCase() === normName.toLowerCase());
       if (exists) {
-        showToast(`Το πλαίσιο «${name}» υπάρχει ήδη!`);
+        showToast("Υπάρχει ήδη πλαίσιο με αυτό το όνομα.");
         return;
       }
-
-      syncAllCategoriesToState();
-      const customCount = activeFrames.filter(f => f.isCustom).length;
-      const newFrame = createCustomFrameObj(name, customCount);
-      activeFrames.push(newFrame);
-      formState[name] = [{ title: "", description: "", link: "", links: [""], isDone: false }];
-      activeSlot[name] = 0;
-
-      renderAllFrames();
+      const customIndex = activeCategories.filter((c) => c.key.startsWith("custom-")).length;
+      const palette = CUSTOM_PALETTES[customIndex % CUSTOM_PALETTES.length];
+      activeCategories.push({
+        key: palette.key,
+        name: normName,
+        color: palette.color
+      });
+      formState[normName] = [createEmptyItem()];
+      activeSlot[normName] = 0;
       closeNewFrameModal();
-      showToast(`Προστέθηκε το πλαίσιο «${name}»!`);
+      renderAllFrames();
+      scheduleAutoSave();
+      showToast(`Προστέθηκε το πλαίσιο «${normName}».`);
     }
 
-    function removeCustomFrame(catName) {
-      if (confirm(`Θέλετε να αφαιρέσετε το πλαίσιο «${catName}»;`)) {
-        activeFrames = activeFrames.filter(f => f.name !== catName);
-        delete formState[catName];
-        delete activeSlot[catName];
-        renderAllFrames();
-        scheduleAutoSave();
-        showToast(`Το πλαίσιο «${catName}» αφαιρέθηκε.`);
-      }
-    }
-
-    function addSubItem(catName) {
-      syncActiveInputToState(catName, false);
-      const list = formState[catName];
-      if (list.length >= MAX_ITEMS_PER_CATEGORY) {
-        showToast(`Έχετε φτάσει το όριο των ${MAX_ITEMS_PER_CATEGORY} στοιχείων.`);
+    function removeFrame(catName) {
+      if (activeCategories.length <= 1) {
+        showToast("Πρέπει να παραμένει τουλάχιστον ένα πλαίσιο.");
         return;
       }
-      list.push({ title: "", description: "", link: "", links: [""], isDone: false });
-      activeSlot[catName] = list.length - 1;
+      activeCategories = activeCategories.filter((c) => c.name !== catName);
+      delete formState[catName];
+      delete activeSlot[catName];
+      renderAllFrames();
+      scheduleAutoSave();
+      showToast(`Αφαιρέθηκε το πλαίσιο «${catName}».`);
+    }
+
+    function renderAllFrames() {
+      const container = document.getElementById("nine-frames-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      activeCategories.forEach((cat) => {
+        ensureCategoryInFormState(cat.name);
+        const wrapper = document.createElement("div");
+        wrapper.className = `category-wrapper mat-${cat.key}`;
+        wrapper.id = `frame-box-${encodeURIComponent(cat.name)}`;
+        container.appendChild(wrapper);
+        renderSingleCategory(cat.name);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSingleCategory(catName) {
+      ensureCategoryInFormState(catName);
+      const wrapper = document.getElementById(`frame-box-${encodeURIComponent(catName)}`);
+      if (!wrapper) return;
+
+      const meta = getCategoryMeta(catName);
+      const items = formState[catName];
+      const curSlot = Math.min(activeSlot[catName] || 0, items.length - 1);
+      activeSlot[catName] = curSlot;
+      const currentItem = items[curSlot] || createEmptyItem();
+      const linksArr = ensureItemLinksArray(currentItem);
+      const encodedCat = encodeURIComponent(catName);
+      const isCustom = !DEFAULT_CATEGORIES.some((d) => d.name.toLowerCase() === catName.toLowerCase());
+
+      let dockedHtml = "";
+      if (items.length > 1) {
+        dockedHtml = `<div class="docked-bar">`;
+        items.forEach((it, idx) => {
+          const isActive = idx === curSlot;
+          const labelTitle = (it.title || "").trim() || `Στοιχείο #${idx + 1}`;
+          dockedHtml += `
+            <button type="button" class="docked-card ${it.done ? "is-completed" : ""}" style="${isActive ? "outline: 2px solid var(--cat-color);" : ""}" onclick="selectSlot('${encodedCat}', ${idx})">
+              <div class="docked-card-top">
+                <span>#${idx + 1}</span>
+                <span>${it.done ? "✓" : ""}</span>
+              </div>
+              <div class="docked-card-title">${escapeHtml(labelTitle)}</div>
+            </button>
+          `;
+        });
+        dockedHtml += `</div>`;
+      }
+
+      let linksRowsHtml = "";
+      linksArr.forEach((lnk, lIdx) => {
+        const trimmed = String(lnk || "").trim();
+        const hasLink = trimmed.length > 0;
+        const canRemoveLink = linksArr.length > 1;
+        linksRowsHtml += `
+          <div class="link-input-group">
+            <input type="text" class="mat-input m-link" value="${escapeHtml(lnk)}" placeholder="https://... ή σύνδεσμος υλικού" oninput="updateCurrentItemLink('${encodedCat}', ${lIdx}, this.value)" />
+            <button type="button" class="btn-delicate-link input-btn" onclick="triggerDriveUploadForLink('${encodedCat}', ${lIdx})" title="Ανέβασμα αρχείου στο Google Drive">☁️ Drive</button>
+            <a class="btn-delicate-link input-btn ${hasLink ? "" : "disabled"}" href="${hasLink ? escapeHtml(trimmed) : "javascript:void(0)"}" target="_blank" rel="noopener noreferrer" title="Άνοιγμα συνδέσμου">↗</a>
+            ${canRemoveLink ? `<button type="button" class="mini-remove-btn" onclick="removeLinkFromCurrentItem('${encodedCat}', ${lIdx})" title="Αφαίρεση συνδέσμου">✕</button>` : ""}
+          </div>
+        `;
+      });
+
+      wrapper.innerHTML = `
+        <div class="cat-top-bar">
+          <div class="cat-identity">
+            <span class="mat-icon">${getCategoryIconSvg(catName)}</span>
+            <span class="mat-title">${escapeHtml(catName)}</span>
+          </div>
+          <div class="cat-top-actions">
+            <span class="count-pill">${items.length}/${MAX_ITEMS_PER_CATEGORY}</span>
+            ${items.length < MAX_ITEMS_PER_CATEGORY ? `<button type="button" class="btn-add-sub" onclick="addSubItem('${encodedCat}')">+ Προσθήκη</button>` : ""}
+            ${isCustom ? `<button type="button" class="btn-remove-frame" onclick="removeFrame('${encodedCat}')" title="Διαγραφή πλαισίου">✕</button>` : ""}
+          </div>
+        </div>
+        <div class="cat-stage">
+          ${dockedHtml}
+          <div class="active-item-box ${currentItem.done ? "is-completed" : ""}">
+            <div class="active-item-header">
+              <div class="active-item-left">
+                <span class="slot-badge">#${curSlot + 1}</span>
+                <label class="mat-checkbox-label">
+                  <input type="checkbox" ${currentItem.done ? "checked" : ""} onchange="toggleCurrentItemDone('${encodedCat}', this.checked)" />
+                  <span>Ολοκληρώθηκε</span>
+                </label>
+              </div>
+              <div class="mat-actions">
+                <button type="button" class="btn-mat-copy" onclick="copyCurrentItem('${encodedCat}')" title="Αντιγραφή στοιχείου">Αντιγραφή</button>
+                <button type="button" class="btn-mat-delete" onclick="deleteCurrentItem('${encodedCat}')" title="Διαγραφή στοιχείου">Διαγραφή</button>
+              </div>
+            </div>
+
+            <div class="mat-fields-stack">
+              <div class="mat-field-inline">
+                <label>Τίτλος</label>
+                <input type="text" class="mat-input m-title" value="${escapeHtml(currentItem.title)}" placeholder="Τίτλος στοιχείου..." oninput="updateCurrentItemField('${encodedCat}', 'title', this.value)" />
+              </div>
+
+              <div class="mat-field-inline is-desc">
+                <label>Περιγραφή</label>
+                <textarea class="mat-textarea m-desc" placeholder="Περιγραφή, σελίδες, οδηγίες..." oninput="updateCurrentItemField('${encodedCat}', 'desc', this.value)">${escapeHtml(currentItem.desc)}</textarea>
+              </div>
+
+              <div class="mat-field-inline is-links">
+                <div class="link-label-header">
+                  <label>Σύνδεσμος</label>
+                  ${linksArr.length < MAX_LINKS_PER_ITEM ? `<button type="button" class="mini-plus-btn" onclick="addLinkToCurrentItem('${encodedCat}')" title="Προσθήκη συνδέσμου">+</button>` : ""}
+                </div>
+                <div class="links-stack-list">
+                  ${linksRowsHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSlot(encodedCat, slotIdx) {
+      const catName = decodeURIComponent(encodedCat);
+      activeSlot[catName] = slotIdx;
       renderSingleCategory(catName);
     }
 
-    function switchSubItem(catName, targetIdx) {
-      syncActiveInputToState(catName, false);
-      activeSlot[catName] = targetIdx;
+    function addSubItem(encodedCat) {
+      const catName = decodeURIComponent(encodedCat);
+      ensureCategoryInFormState(catName);
+      if (formState[catName].length >= MAX_ITEMS_PER_CATEGORY) {
+        showToast(`Έως ${MAX_ITEMS_PER_CATEGORY} στοιχεία ανά πλαίσιο.`);
+        return;
+      }
+      formState[catName].push(createEmptyItem());
+      activeSlot[catName] = formState[catName].length - 1;
       renderSingleCategory(catName);
+      scheduleAutoSave();
     }
 
-    function deleteActiveSubItem(catName) {
-      const list = formState[catName];
-      const idx = activeSlot[catName] || 0;
-
-      if (list.length > 1) {
-        list.splice(idx, 1);
-        activeSlot[catName] = Math.max(0, idx - 1);
-        showToast("Το πλαίσιο διαγράφηκε.");
-      } else {
-        list[0] = { title: "", description: "", link: "", links: [""], isDone: false };
-        activeSlot[catName] = 0;
-        showToast("Το πλαίσιο καθαρίστηκε.");
+    function toggleCurrentItemDone(encodedCat, checked) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      if (formState[catName]?.[slotIdx]) {
+        formState[catName][slotIdx].done = Boolean(checked);
       }
       renderSingleCategory(catName);
       scheduleAutoSave();
     }
 
-    function copyActiveSubItem(catName) {
-      syncActiveInputToState(catName, false);
-      const item = formState[catName][activeSlot[catName] || 0];
-      const linksList = parseLinksField(item.link, item.links);
-      const text = [item.title, item.description, ...linksList].filter(Boolean).join("\n");
-      navigator.clipboard.writeText(text).then(() => {
-        showToast("Αντιγράφηκε στο πρόχειρο!");
+    function updateCurrentItemField(encodedCat, field, value) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      if (formState[catName]?.[slotIdx]) {
+        formState[catName][slotIdx][field] = value;
+      }
+      scheduleAutoSave();
+    }
+
+    function updateCurrentItemLink(encodedCat, linkIdx, value) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[slotIdx];
+      if (!item) return;
+      const links = ensureItemLinksArray(item);
+      links[linkIdx] = value;
+      item.link = serializeLinksField(links);
+      scheduleAutoSave();
+    }
+
+    function addLinkToCurrentItem(encodedCat) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[slotIdx];
+      if (!item) return;
+      const links = ensureItemLinksArray(item);
+      if (links.length >= MAX_LINKS_PER_ITEM) return;
+      links.push("");
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+    }
+
+    function removeLinkFromCurrentItem(encodedCat, linkIdx) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[slotIdx];
+      if (!item) return;
+      const links = ensureItemLinksArray(item);
+      if (links.length <= 1) {
+        links[0] = "";
+      } else {
+        links.splice(linkIdx, 1);
+      }
+      item.link = serializeLinksField(links);
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+    }
+
+    function copyCurrentItem(encodedCat) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      const item = formState[catName]?.[slotIdx];
+      if (!item) return;
+      if (formState[catName].length >= MAX_ITEMS_PER_CATEGORY) {
+        showToast(`Έως ${MAX_ITEMS_PER_CATEGORY} στοιχεία ανά πλαίσιο.`);
+        return;
+      }
+      const cloned = normalizeItem(item);
+      formState[catName].splice(slotIdx + 1, 0, cloned);
+      activeSlot[catName] = slotIdx + 1;
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+      showToast("Το στοιχείο αντιγράφηκε.");
+    }
+
+    function deleteCurrentItem(encodedCat) {
+      const catName = decodeURIComponent(encodedCat);
+      const slotIdx = activeSlot[catName] || 0;
+      if (!Array.isArray(formState[catName])) return;
+      if (formState[catName].length <= 1) {
+        formState[catName][0] = createEmptyItem();
+        activeSlot[catName] = 0;
+      } else {
+        formState[catName].splice(slotIdx, 1);
+        activeSlot[catName] = Math.max(0, Math.min(slotIdx, formState[catName].length - 1));
+      }
+      renderSingleCategory(catName);
+      scheduleAutoSave();
+      showToast("Το στοιχείο διαγράφηκε.");
+    }
+
+    function collectActivitiesFromForm() {
+      const activities = [];
+      activeCategories.forEach((cat) => {
+        const items = formState[cat.name] || [];
+        items.forEach((it) => {
+          const links = parseLinksField(it);
+          const title = String(it.title || "").trim();
+          const desc = String(it.desc || "").trim();
+          const done = Boolean(it.done);
+          if (title || desc || links.some(Boolean) || done) {
+            activities.push({
+              category: cat.name,
+              title,
+              desc,
+              link: serializeLinksField(links),
+              links,
+              done
+            });
+          }
+        });
       });
+      return activities;
     }
 
-    function buildCategoryHTML(frame) {
-      const catName = frame.name;
-      const list = formState[catName];
-      const currentIdx = activeSlot[catName] || 0;
-      const activeItem = list[currentIdx];
-      const linksArr = ensureItemLinksArray(activeItem);
-      const safeCatJs = jsStringLiteral(catName);
-
-      const addButtonHTML = list.length < MAX_ITEMS_PER_CATEGORY
-        ? `<button type="button" class="btn-add-sub" onclick='addSubItem(${safeCatJs})' title="Προσθήκη νέου στοιχείου">${escapeHTML(frame.addLabel)} (${list.length}/${MAX_ITEMS_PER_CATEGORY})</button>`
-        : `<span class="count-pill">${MAX_ITEMS_PER_CATEGORY}/${MAX_ITEMS_PER_CATEGORY}</span>`;
-
-      const removeFrameBtnHTML = frame.isCustom
-        ? `<button type="button" class="btn-remove-frame" onclick='removeCustomFrame(${safeCatJs})' title="Αφαίρεση πλαισίου">✕</button>`
-        : "";
-
-      const dockedItems = list
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ idx }) => idx !== currentIdx);
-
-      const dockedBarHTML = dockedItems.length > 0
-        ? `
-          <div class="docked-bar">
-            ${dockedItems.map(({ item, idx }) => `
-              <button type="button" class="docked-card ${item.isDone ? "is-completed" : ""}" onclick='switchSubItem(${safeCatJs}, ${idx})' title="Κλικ για άνοιγμα και επεξεργασία">
-                <div class="docked-card-top">
-                  <span>#${idx + 1}</span>
-                  <span>${item.isDone ? "✓" : "↗"}</span>
-                </div>
-                <div class="docked-card-title">${escapeHTML(item.title || "Κενό")}</div>
-              </button>
-            `).join("")}
-          </div>
-        `
-        : "";
-
-      const addLinkPlusHTML = linksArr.length < MAX_LINKS_PER_ITEM
-        ? `<button type="button" class="mini-plus-btn" onclick='addLessonItemLink(${safeCatJs})' title="Προσθήκη επιπλέον link (έως 10)">+</button>`
-        : "";
-
-      const linkRowsHTML = linksArr.map((lVal, lIdx) => {
-        const validUrl = sanitizeUrl(lVal);
-        const removeLinkHTML = linksArr.length > 1
-          ? `<button type="button" class="mini-remove-btn" onclick='removeLessonItemLink(${safeCatJs}, ${lIdx})' title="Αφαίρεση link">✕</button>`
-          : "";
-        return `
-          <div class="link-input-group lesson-link-row">
-            <input type="text" class="mat-input m-link-item" placeholder="${linksArr.length > 1 ? `Link #${lIdx + 1}...` : "https://..."}" value="${escapeHTML(lVal || "")}" oninput='syncActiveInputToState(${safeCatJs}, true)' />
-            <button type="button" class="btn-delicate-link input-btn" onclick='triggerDriveUploadForLink(${safeCatJs}, ${lIdx})' title="Ανέβασμα αρχείου στο Google Drive">📁</button>
-            <a href="${validUrl ? escapeHTML(validUrl) : "#"}" target="_blank" rel="noopener noreferrer" class="btn-delicate-link input-btn ${validUrl ? "" : "disabled"}" title="Άνοιγμα συνδέσμου">🔗</a>
-            ${removeLinkHTML}
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="category-wrapper ${frame.className}" data-category="${escapeHTML(catName)}">
-          <div class="cat-top-bar">
-            <div class="cat-identity">
-              <div class="mat-icon">${frame.icon}</div>
-              <span class="mat-title" title="${escapeHTML(catName)}">${escapeHTML(catName)}</span>
-            </div>
-            <div class="cat-top-actions">
-              ${addButtonHTML}
-              ${removeFrameBtnHTML}
-            </div>
-          </div>
-
-          <div class="cat-stage">
-            ${dockedBarHTML}
-
-            <div class="active-item-box ${activeItem.isDone ? "is-completed" : ""}">
-              <div class="active-item-header">
-                <div class="active-item-left">
-                  ${list.length > 1 ? `<span class="slot-badge">#${currentIdx + 1}</span>` : ""}
-                  <label class="mat-checkbox-label">
-                    <input type="checkbox" class="m-done" ${activeItem.isDone ? "checked" : ""} onchange='syncActiveInputToState(${safeCatJs}, true)' />
-                    <span class="done-label-text">${activeItem.isDone ? "✓ Ολοκληρώθηκε" : "Ολοκληρώθηκε"}</span>
-                  </label>
-                </div>
-                <div class="mat-actions">
-                  <button type="button" class="btn-mat-copy" onclick='copyActiveSubItem(${safeCatJs})'>Αντιγραφή</button>
-                  <button type="button" class="btn-mat-delete" onclick='deleteActiveSubItem(${safeCatJs})'>Διαγραφή</button>
-                </div>
-              </div>
-
-              <div class="mat-fields-stack">
-                <div class="mat-field-inline">
-                  <label>Τίτλος</label>
-                  <input type="text" class="mat-input m-title" placeholder="Τίτλος δραστηριότητας..." value="${escapeHTML(activeItem.title || "")}" oninput='syncActiveInputToState(${safeCatJs}, true)' />
-                </div>
-
-                <div class="mat-field-inline is-desc">
-                  <label>Περιγραφή</label>
-                  <textarea class="mat-textarea m-desc" rows="4" placeholder="Αναλυτική περιγραφή δραστηριότητας, στόχων ή οδηγιών..." oninput='syncActiveInputToState(${safeCatJs}, true)'>${escapeHTML(activeItem.description || "")}</textarea>
-                </div>
-
-                <div class="mat-field-inline is-links">
-                  <div class="link-label-header">
-                    <label>Link</label>
-                    ${addLinkPlusHTML}
-                  </div>
-                  <div class="links-stack-list">
-                    ${linkRowsHTML}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+    function hasAnyLessonContent() {
+      const title = (document.getElementById("f-lessonTitle")?.value || "").trim();
+      const desc = (document.getElementById("f-description")?.value || "").trim();
+      const notes = (document.getElementById("f-notes")?.value || "").trim();
+      const mondayDate = (document.getElementById("f-mondayDate")?.value || "").trim();
+      const acts = collectActivitiesFromForm();
+      return Boolean(title || desc || notes || mondayDate || acts.length > 0);
     }
 
-    function renderSingleCategory(catName) {
-      const frame = activeFrames.find(f => f.name === catName);
-      const existingEl = Array.from(document.querySelectorAll(".category-wrapper"))
-        .find(el => el.dataset.category === catName);
-      if (frame && existingEl) {
-        existingEl.outerHTML = buildCategoryHTML(frame);
+    function buildLessonPayload() {
+      const schoolYear = document.getElementById("f-schoolYear")?.value || "2026-2027";
+      const mondayDate = (document.getElementById("f-mondayDate")?.value || "").trim();
+      const dateVal = mondayDate || (document.getElementById("f-date")?.value || "").trim();
+      const title = (document.getElementById("f-lessonTitle")?.value || "").trim();
+      const description = (document.getElementById("f-description")?.value || "").trim();
+      const notes = (document.getElementById("f-notes")?.value || "").trim();
+      const activities = collectActivitiesFromForm();
+
+      return {
+        id: currentEditingId || `lesson_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        grade: GRADE_ID,
+        school_year: schoolYear,
+        monday_date: mondayDate,
+        date: dateVal,
+        title: title || (mondayDate ? `Μάθημα (${formatWeekSpanGR(mondayDate)})` : "Μάθημα χωρίς τίτλο"),
+        description,
+        notes,
+        activities,
+        custom_frames: activeCategories.map((c) => c.name),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function persistLessonRecord(payload) {
+      const idx = savedLessons.findIndex((x) => x.id === payload.id);
+      if (idx >= 0) {
+        savedLessons[idx] = payload;
+      } else {
+        savedLessons.unshift(payload);
+      }
+      saveLocalBackup(savedLessons);
+      updateHistoryCountBadges();
+
+      if (!sbClient) {
+        await initSupabase(false);
+      }
+      if (sbClient) {
+        try {
+          const { error } = await sbClient.from("lessons").upsert(payload, { onConflict: "id" });
+          if (error) {
+            setSupabaseStatusUI(false, error.message);
+          } else {
+            setSupabaseStatusUI(true);
+          }
+        } catch (err) {
+          setSupabaseStatusUI(false, err?.message || "Σφάλμα αποθήκευσης");
+        }
       }
     }
 
-    function renderAllFrames() {
-      const container = document.getElementById("nine-frames-container");
-      container.innerHTML = activeFrames.map(frame => buildCategoryHTML(frame)).join("");
+    function scheduleAutoSave() {
+      if (isHydratingForm) return;
+      if (autoSaveTimer) clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        flushAutoSave();
+      }, 650);
     }
 
-    function resetBlankForm() {
-      document.getElementById("edit-id").value = "";
-      document.getElementById("f-mondayDate").value = "";
-      document.getElementById("f-date").value = "";
-      document.getElementById("form-heading").textContent = "Νέο Μάθημα";
-      document.getElementById("lesson-form").reset();
-      document.getElementById("f-schoolYear").value = "2026-2027";
-      updateWeekDisplayPill("");
-      initEmptyFormState();
-      renderAllFrames();
-    }
-
-    async function switchGradeSubPage(pageName) {
-      if (currentSubPage === "editor" && pageName !== "editor") {
-        await flushAutoSave();
+    async function flushAutoSave() {
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
       }
-      currentSubPage = pageName;
-
-      document.getElementById("subpage-editor").style.display = pageName === "editor" ? "block" : "none";
-      document.getElementById("subpage-history").style.display = pageName === "history" ? "block" : "none";
-      document.getElementById("subpage-lesson-detail").style.display = pageName === "detail" ? "block" : "none";
-
-      document.getElementById("tab-btn-editor").classList.toggle("active", pageName === "editor");
-      document.getElementById("tab-btn-history").classList.toggle("active", pageName === "history" || pageName === "detail");
-
-      if (pageName === "history") {
-        renderSavedList();
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function syncSwitchVisuals() {
-      const pill = document.getElementById("view-mode-switch");
-      const cardsIcon = document.getElementById("switch-icon-cards");
-      const tableIcon = document.getElementById("switch-icon-table");
-      if (!pill || !cardsIcon || !tableIcon) return;
-
-      const isTable = historyViewMode === "table";
-      pill.classList.toggle("is-table", isTable);
-      cardsIcon.classList.toggle("active", !isTable);
-      tableIcon.classList.toggle("active", isTable);
-    }
-
-    function toggleHistoryViewMode() {
-      historyViewMode = historyViewMode === "cards" ? "table" : "cards";
-      syncSwitchVisuals();
-      renderSavedList();
+      if (isHydratingForm || !hasAnyLessonContent()) return;
+      const payload = buildLessonPayload();
+      currentEditingId = payload.id;
+      const editIdInput = document.getElementById("edit-id");
+      if (editIdInput) editIdInput.value = payload.id;
+      await persistLessonRecord(payload);
     }
 
     async function startBrandNewLesson() {
       await flushAutoSave();
-      resetBlankForm();
-      await switchGradeSubPage("editor");
-      showToast("Έτοιμο για νέο μάθημα!");
-    }
+      isHydratingForm = true;
+      currentEditingId = null;
+      const editIdInput = document.getElementById("edit-id");
+      if (editIdInput) editIdInput.value = "";
 
-    function hydrateSavedSubItem(rawItem) {
-      const copy = JSON.parse(JSON.stringify(rawItem || {}));
-      const parsedLinks = parseLinksField(copy.link, copy.links);
-      copy.links = parsedLinks.length > 0 ? parsedLinks : [""];
-      copy.link = serializeLinksField(parsedLinks);
-      return copy;
-    }
+      const titleEl = document.getElementById("f-lessonTitle");
+      const descEl = document.getElementById("f-description");
+      const notesEl = document.getElementById("f-notes");
+      const headingEl = document.getElementById("form-heading");
 
-    async function editSavedLesson(lessonId) {
-      await flushAutoSave();
-      const l = gradeLessons.find(item => String(item.id) === String(lessonId));
-      if (!l) return;
+      if (titleEl) titleEl.value = "";
+      if (descEl) descEl.value = "";
+      if (notesEl) notesEl.value = "";
+      if (headingEl) headingEl.textContent = "Νέο Μάθημα";
 
-      document.getElementById("edit-id").value = l.id;
-      document.getElementById("form-heading").textContent = "Επεξεργασία Μαθήματος";
-      document.getElementById("f-schoolYear").value = l.schoolYear || "2026-2027";
-
-      if (l.mondayDate) {
-        const { mondayIso, weekLabel } = computeWorkWeekFromDate(l.mondayDate);
-        document.getElementById("f-anyDayPicker").value = l.mondayDate;
-        document.getElementById("f-mondayDate").value = mondayIso;
-        document.getElementById("f-date").value = l.date || weekLabel;
-        updateWeekDisplayPill(l.date || weekLabel);
-      } else {
-        document.getElementById("f-anyDayPicker").value = "";
-        document.getElementById("f-mondayDate").value = "";
-        document.getElementById("f-date").value = l.date || "";
-        updateWeekDisplayPill(l.date || "");
-      }
-
-      document.getElementById("f-lessonTitle").value = l.lessonTitle || "";
-      document.getElementById("f-description").value = l.description || "";
-      document.getElementById("f-notes").value = l.notes || "";
-
+      updateWeekSpanUI("");
+      activeCategories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
       initEmptyFormState();
+      renderAllFrames();
+      isHydratingForm = false;
+      switchGradeSubPage("editor");
+      showToast("Δημιουργήθηκε νέο κενό μάθημα.");
+    }
 
+    function loadLessonIntoEditor(lesson) {
+      isHydratingForm = true;
+      currentEditingId = lesson.id;
+      const editIdInput = document.getElementById("edit-id");
+      if (editIdInput) editIdInput.value = lesson.id;
+
+      const yearEl = document.getElementById("f-schoolYear");
+      const titleEl = document.getElementById("f-lessonTitle");
+      const descEl = document.getElementById("f-description");
+      const notesEl = document.getElementById("f-notes");
+      const headingEl = document.getElementById("form-heading");
+
+      if (yearEl && lesson.school_year) yearEl.value = lesson.school_year;
+      if (titleEl) titleEl.value = lesson.title || "";
+      if (descEl) descEl.value = lesson.description || "";
+      if (notesEl) notesEl.value = lesson.notes || "";
+      if (headingEl) headingEl.textContent = "Επεξεργασία Μαθήματος";
+
+      const mondayStr = lesson.monday_date || getMondayOfDateStr(lesson.date) || "";
+      updateWeekSpanUI(mondayStr);
+
+      activeCategories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+      const extraNames = new Set();
+      if (Array.isArray(lesson.custom_frames)) {
+        lesson.custom_frames.forEach((fn) => {
+          const norm = normalizeCategoryName(fn);
+          if (norm && !activeCategories.some((c) => c.name.toLowerCase() === norm.toLowerCase())) {
+            extraNames.add(norm);
+          }
+        });
+      }
+      if (Array.isArray(lesson.activities)) {
+        lesson.activities.forEach((act) => {
+          const norm = normalizeCategoryName(act.category);
+          if (norm && !activeCategories.some((c) => c.name.toLowerCase() === norm.toLowerCase())) {
+            extraNames.add(norm);
+          }
+        });
+      }
       let customIdx = 0;
-      Object.entries(l.content || {}).forEach(([catName, savedCat]) => {
-        let frame = activeFrames.find(f => f.name === catName);
-        if (!frame) {
-          frame = createCustomFrameObj(catName, customIdx++);
-          activeFrames.push(frame);
-        }
-        if (Array.isArray(savedCat) && savedCat.length > 0) {
-          formState[catName] = savedCat.map(hydrateSavedSubItem);
-          activeSlot[catName] = 0;
-        } else if (savedCat && typeof savedCat === "object") {
-          formState[catName] = [hydrateSavedSubItem(savedCat)];
-          activeSlot[catName] = 0;
-        }
+      extraNames.forEach((norm) => {
+        const pal = CUSTOM_PALETTES[customIdx % CUSTOM_PALETTES.length];
+        customIdx++;
+        activeCategories.push({ key: pal.key, name: norm, color: pal.color });
       });
 
-      renderAllFrames();
-      await switchGradeSubPage("editor");
-      showToast("Το μάθημα άνοιξε για επεξεργασία!");
-    }
-
-    async function deleteSavedLesson(lessonId) {
-      if (!confirm("Οριστική διαγραφή αυτού του αποθηκευμένου μαθήματος;")) return;
-
-      const backupLessons = [...gradeLessons];
-      const backupLocal = getLocalLessons();
-
-      gradeLessons = gradeLessons.filter(item => String(item.id) !== String(lessonId));
-      updateHistoryBadge();
-
-      if (document.getElementById("edit-id").value === String(lessonId)) {
-        resetBlankForm();
+      initEmptyFormState();
+      if (Array.isArray(lesson.activities)) {
+        const grouped = {};
+        lesson.activities.forEach((act) => {
+          const norm = normalizeCategoryName(act.category);
+          if (!norm) return;
+          if (!grouped[norm]) grouped[norm] = [];
+          if (grouped[norm].length < MAX_ITEMS_PER_CATEGORY) {
+            grouped[norm].push(normalizeItem(act));
+          }
+        });
+        Object.keys(grouped).forEach((norm) => {
+          if (grouped[norm].length > 0) {
+            formState[norm] = grouped[norm];
+            activeSlot[norm] = 0;
+          }
+        });
       }
 
-      if (currentSubPage === "detail") {
-        await switchGradeSubPage("history");
+      renderAllFrames();
+      isHydratingForm = false;
+      switchGradeSubPage("editor");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteLessonRecord(lessonId) {
+      savedLessons = savedLessons.filter((x) => x.id !== lessonId);
+      saveLocalBackup(savedLessons);
+      updateHistoryCountBadges();
+
+      if (currentEditingId === lessonId) {
+        currentEditingId = null;
+        const editIdInput = document.getElementById("edit-id");
+        if (editIdInput) editIdInput.value = "";
+      }
+
+      if (sbClient) {
+        try {
+          await sbClient.from("lessons").delete().eq("id", lessonId);
+        } catch (_) {}
+      }
+
+      if (activeDetailLessonId === lessonId) {
+        switchGradeSubPage("history");
       } else {
         renderSavedList();
       }
       showToast("Το μάθημα διαγράφηκε.");
+    }
 
-      try {
-        if (isSupabaseConnected && supabaseClient && !String(lessonId).startsWith("local_")) {
-          const { error } = await supabaseClient
-            .from("school_lessons")
-            .delete()
-            .eq("id", lessonId);
-          if (error) throw error;
-        } else {
-          const updatedLocal = backupLocal.filter(x => String(x.id) !== String(lessonId));
-          setLocalLessons(updatedLocal);
-        }
-      } catch (err) {
-        gradeLessons = backupLessons;
-        if (String(lessonId).startsWith("local_")) {
-          setLocalLessons(backupLocal);
-        }
-        updateHistoryBadge();
-        if (currentSubPage === "history") {
-          renderSavedList();
-        }
-        showToast("Σφάλμα κατά τη διαγραφή στο Supabase.");
+    function updateHistoryCountBadges() {
+      const total = savedLessons.length;
+      const subnavBadge = document.getElementById("subnav-history-count");
+      const footerBadge = document.getElementById("footer-history-count");
+      const totalBadge = document.getElementById("history-total-badge");
+      if (subnavBadge) subnavBadge.textContent = String(total);
+      if (footerBadge) footerBadge.textContent = String(total);
+      if (totalBadge) totalBadge.textContent = `${total} ${total === 1 ? "μάθημα" : "μαθήματα"}`;
+    }
+
+    async function switchGradeSubPage(subpage) {
+      if (subpage !== "editor") {
+        await flushAutoSave();
+      }
+
+      const editorSec = document.getElementById("subpage-editor");
+      const historySec = document.getElementById("subpage-history");
+      const detailSec = document.getElementById("subpage-lesson-detail");
+      const tabEdit = document.getElementById("tab-btn-editor");
+      const tabHist = document.getElementById("tab-btn-history");
+
+      if (editorSec) editorSec.style.display = subpage === "editor" ? "block" : "none";
+      if (historySec) historySec.style.display = subpage === "history" ? "block" : "none";
+      if (detailSec) detailSec.style.display = subpage === "detail" ? "block" : "none";
+
+      if (tabEdit) tabEdit.classList.toggle("active", subpage === "editor");
+      if (tabHist) tabHist.classList.toggle("active", subpage === "history");
+
+      if (subpage === "history") {
+        renderSavedList();
       }
     }
 
-    function formatGreekDate(isoDate) {
-      if (!isoDate) return "";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    function toggleHistoryViewMode() {
+      historyViewMode = historyViewMode === "cards" ? "table" : "cards";
+      const pill = document.getElementById("view-mode-switch");
+      const iconCards = document.getElementById("switch-icon-cards");
+      const iconTable = document.getElementById("switch-icon-table");
+      if (pill) pill.classList.toggle("is-table", historyViewMode === "table");
+      if (iconCards) iconCards.classList.toggle("active", historyViewMode === "cards");
+      if (iconTable) iconTable.classList.toggle("active", historyViewMode === "table");
+      renderSavedList();
     }
 
-    async function viewSingleLessonPage(lessonId) {
-      const l = gradeLessons.find(item => String(item.id) === String(lessonId));
-      if (!l) return;
+    function getFilteredLessons() {
+      const yearFilter = document.getElementById("filter-year")?.value || "ALL";
+      const monthFilter = document.getElementById("filter-month")?.value || "ALL";
+      const searchQuery = (document.getElementById("filter-search")?.value || "").trim().toLowerCase();
 
-      const detailEl = document.getElementById("subpage-lesson-detail");
-      const categories = Object.entries(l.content || {});
-      const safeIdJs = jsStringLiteral(l.id);
-
-      const framesHTML = categories.map(([catName, items]) => {
-        const frameDef = DEFAULT_FRAMES.find(f => f.name === catName);
-        const className = frameDef ? frameDef.className : "mat-custom-1";
-        const icon = frameDef ? frameDef.icon : CUSTOM_ICON;
-        const arr = Array.isArray(items) ? items : [items];
-
-        const subItemsHTML = arr.map((it, idx) => {
-          const linksHTML = renderMultipleLinkButtons(it.link, it.links);
-          return `
-            <div class="detail-subitem ${it.isDone ? "is-done" : ""}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <span class="detail-subitem-title">${arr.length > 1 ? `#${idx + 1} • ` : ""}${escapeHTML(it.title || "Χωρίς τίτλο")}</span>
-                <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
-                  ${linksHTML}
-                  ${it.isDone ? `<span class="saved-done-tag">✓</span>` : ""}
-                </div>
-              </div>
-              ${it.description ? `<div class="detail-subitem-desc">${escapeHTML(it.description)}</div>` : ""}
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="detail-frame-box ${className}">
-            <div class="detail-frame-header">
-              <div class="mat-icon">${icon}</div>
-              <span>${escapeHTML(catName)}</span>
-            </div>
-            ${subItemsHTML}
-          </div>
-        `;
-      }).join("");
-
-      detailEl.innerHTML = `
-        <div class="lesson-detail-topbar">
-          <button type="button" class="btn" onclick="switchGradeSubPage('history')">← Επιστροφή στο Ιστορικό</button>
-          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick='editSavedLesson(${safeIdJs})'>✏️ Επεξεργασία στη Φόρμα</button>
-            <button type="button" class="btn" style="color:#dc2626;" onclick='deleteSavedLesson(${safeIdJs})'>🗑️ Διαγραφή</button>
-          </div>
-        </div>
-
-        <div class="lesson-detail-hero">
-          <div class="saved-meta-badges">
-            <span class="meta-badge" style="background:var(--gradient); color:#ffffff; border:none;">${escapeHTML(GRADE_SHORT)}</span>
-            <span class="meta-badge year">${escapeHTML(l.schoolYear || "2026-2027")}</span>
-            ${l.date ? `<span class="meta-badge">📅 Εβδομάδα: ${escapeHTML(l.date)}</span>` : (l.mondayDate ? `<span class="meta-badge">📅 ${formatGreekDate(l.mondayDate)}</span>` : "")}
-          </div>
-          <h2>${escapeHTML(l.lessonTitle)}</h2>
-          ${l.description ? `<p class="lesson-detail-desc">${escapeHTML(l.description)}</p>` : ""}
-          ${l.notes ? `<div class="lesson-detail-notes"><strong>Σημειώσεις:</strong> ${escapeHTML(l.notes)}</div>` : ""}
-        </div>
-
-        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">Υλικό & Δραστηριότητες Μαθήματος</h3>
-        ${framesHTML
-          ? `<div class="detail-frames-grid">${framesHTML}</div>`
-          : `<div class="empty-history-state">Δεν έχουν καταχωρηθεί δραστηριότητες ή links σε αυτό το μάθημα.</div>`
+      return savedLessons.filter((lesson) => {
+        if (yearFilter !== "ALL" && lesson.school_year !== yearFilter) {
+          return false;
         }
-      `;
-
-      await switchGradeSubPage("detail");
-    }
-
-    function renderSavedList() {
-      syncSwitchVisuals();
-      const containerEl = document.getElementById("saved-lessons-container");
-      const totalBadge = document.getElementById("history-total-badge");
-
-      const yearFilter = document.getElementById("filter-year").value;
-      const monthFilter = document.getElementById("filter-month").value;
-      const searchQuery = document.getElementById("filter-search").value.trim().toLowerCase();
-
-      const filtered = gradeLessons.filter(l => {
-        if (yearFilter !== "ALL" && (l.schoolYear || "2026-2027") !== yearFilter) return false;
         if (monthFilter !== "ALL") {
-          const m = l.mondayDate ? l.mondayDate.split("-")[1] : "";
-          if (m !== monthFilter) return false;
+          const refDate = lesson.monday_date || lesson.date || "";
+          const parts = refDate.split("-");
+          if (parts.length < 2 || parts[1] !== monthFilter) {
+            return false;
+          }
         }
         if (searchQuery) {
           const haystack = [
-            l.lessonTitle,
-            l.description,
-            l.notes,
-            l.date,
-            JSON.stringify(l.content || {})
-          ].join(" ").toLowerCase();
+            lesson.title || "",
+            lesson.description || "",
+            lesson.notes || "",
+            ...(Array.isArray(lesson.activities)
+              ? lesson.activities.flatMap((a) => [a.category || "", a.title || "", a.desc || ""])
+              : [])
+          ]
+            .join(" ")
+            .toLowerCase();
           if (!haystack.includes(searchQuery)) return false;
         }
         return true;
       });
+    }
 
-      totalBadge.textContent = `${filtered.length} από ${gradeLessons.length} μαθήματα`;
+    function renderSavedList() {
+      const container = document.getElementById("saved-lessons-container");
+      if (!container) return;
 
+      const filtered = getFilteredLessons();
       if (filtered.length === 0) {
-        containerEl.innerHTML = `
-          <div class="empty-history-state">
-            Δεν βρέθηκαν καταχωρημένα μαθήματα για τα επιλεγμένα κριτήρια.
-          </div>
-        `;
+        container.innerHTML = `<div class="empty-history-state">Δεν βρέθηκαν μαθήματα με τα επιλεγμένα φίλτρα.</div>`;
         return;
       }
 
       if (historyViewMode === "table") {
-        const rowsHTML = filtered.map((l, rowIdx) => {
-          const theme = LESSON_PALETTE[rowIdx % LESSON_PALETTE.length];
-          const categories = Object.entries(l.content || {});
-          const safeIdJs = jsStringLiteral(l.id);
+        let rowsHtml = "";
+        filtered.forEach((lesson, idx) => {
+          const theme = getLessonCardTheme(idx);
+          const mondayStr = lesson.monday_date || getMondayOfDateStr(lesson.date) || "";
+          const weekLabel = mondayStr ? formatWeekSpanGR(mondayStr) : "—";
+          const acts = Array.isArray(lesson.activities) ? lesson.activities : [];
 
-          const linksAndActs = categories.map(([catName, items]) => {
-            const arr = Array.isArray(items) ? items : [items];
-            const stripeColor = CATEGORY_STRIPE_COLORS[catName] || "#0f766e";
+          const chipsHtml = acts.length
+            ? `<div class="table-links-wrap">${acts
+                .map((a) => {
+                  const meta = getCategoryMeta(a.category);
+                  const links = parseLinksField(a).filter(Boolean);
+                  const linksBtns = links
+                    .map(
+                      (u, lIdx) =>
+                        `<a class="btn-delicate-link" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">↗ Σύνδεσμος ${links.length > 1 ? lIdx + 1 : ""}</a>`
+                    )
+                    .join("");
+                  return `
+                    <div class="table-cat-chip" style="--chip-stripe: ${meta.color};">
+                      <span class="table-cat-name">${escapeHtml(a.category)}</span>
+                      <span>${escapeHtml(a.title || a.desc || "")}</span>
+                      ${a.done ? `<span class="saved-done-tag">✓</span>` : ""}
+                      ${linksBtns}
+                    </div>
+                  `;
+                })
+                .join("")}</div>`
+            : `<span style="color:#94a3b8;">—</span>`;
 
-            return arr.map(it => {
-              const titleText = it.title ? ` — ${it.title}` : "";
-              const doneBadge = it.isDone ? `<span class="saved-done-tag" style="margin-left:0.2rem;">✓</span>` : "";
-              const linksHTML = renderMultipleLinkButtons(it.link, it.links);
-
-              return `
-                <div class="table-cat-chip" style="--chip-stripe: ${stripeColor};">
-                  <span class="table-cat-name">${escapeHTML(catName)}</span>
-                  <span>${escapeHTML(titleText)}</span>
-                  ${doneBadge}
-                  ${linksHTML}
-                </div>
-              `;
-            }).join("");
-          }).join("");
-
-          return `
+          rowsHtml += `
             <tr class="colored-row" style="--row-tint: ${theme.bg}; --row-border: ${theme.border}; --row-accent: ${theme.accent};">
-              <td style="white-space:nowrap;">
-                <span class="meta-badge lesson-accent" style="background:${theme.accent}; display:inline-block; margin-bottom:0.25rem;">#${rowIdx + 1}</span><br>
-                <strong>${escapeHTML(l.date || formatGreekDate(l.mondayDate) || "—")}</strong><br>
-                <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(l.schoolYear || "2026-2027")}</span>
-              </td>
+              <td><strong>${escapeHtml(weekLabel)}</strong></td>
+              <td><span class="meta-badge year">${escapeHtml(lesson.school_year || "")}</span></td>
+              <td><strong>${escapeHtml(lesson.title || "Μάθημα")}</strong><div style="font-size:0.82rem;color:#475569;margin-top:0.2rem;">${escapeHtml(lesson.description || "")}</div></td>
+              <td>${chipsHtml}</td>
               <td>
-                <a href="javascript:void(0)" onclick='viewSingleLessonPage(${safeIdJs})' style="font-weight:800; color:#0f172a; text-decoration:none; font-size:0.98rem;">
-                  ${escapeHTML(l.lessonTitle)}
-                </a>
-                ${l.description ? `<div style="font-size:0.84rem; color:#334155; margin-top:0.2rem; white-space:pre-line;">${escapeHTML(l.description)}</div>` : ""}
-                ${l.notes ? `<div style="font-size:0.79rem; color:#92400e; margin-top:0.18rem; font-style:italic;">Σημ: ${escapeHTML(l.notes)}</div>` : ""}
-              </td>
-              <td><div class="table-links-wrap">${linksAndActs || "—"}</div></td>
-              <td style="white-space:nowrap; text-align:right;">
                 <div class="table-actions-group">
-                  <button type="button" class="btn-square-icon view-btn" style="--card-accent:${theme.accent};" onclick='viewSingleLessonPage(${safeIdJs})' title="Παρουσίαση Μαθήματος">👁️</button>
-                  <button type="button" class="btn-square-icon" onclick='editSavedLesson(${safeIdJs})' title="Επεξεργασία">✏️</button>
-                  <button type="button" class="btn-square-icon delete-btn" onclick='deleteSavedLesson(${safeIdJs})' title="Διαγραφή">🗑️</button>
+                  <button type="button" class="btn-square-icon view-btn" onclick="openLessonDetail('${encodeURIComponent(lesson.id)}')" title="Πλήρης προβολή">👁</button>
+                  <button type="button" class="btn-square-icon" onclick="editLessonById('${encodeURIComponent(lesson.id)}')" title="Επεξεργασία">✏️</button>
+                  <button type="button" class="btn-square-icon delete-btn" onclick="deleteLessonRecord('${encodeURIComponent(lesson.id)}')" title="Διαγραφή">🗑</button>
                 </div>
               </td>
             </tr>
           `;
-        }).join("");
+        });
 
-        containerEl.innerHTML = `
+        container.innerHTML = `
           <div class="history-table-wrap">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th>Εβδομάδα (Δευτ. - Παρ.)</th>
-                  <th>Τίτλος & Περιγραφή Μαθήματος</th>
-                  <th>Δραστηριότητες & Άμεσα Links</th>
-                  <th style="text-align:right;">Ενέργειες</th>
+                  <th>Εβδομάδα</th>
+                  <th>Έτος</th>
+                  <th>Μάθημα</th>
+                  <th>Υλικό & Δραστηριότητες</th>
+                  <th>Ενέργειες</th>
                 </tr>
               </thead>
-              <tbody>${rowsHTML}</tbody>
+              <tbody>${rowsHtml}</tbody>
             </table>
           </div>
         `;
         return;
       }
 
-      const cardsHTML = filtered.map((l, cardIdx) => {
-        const theme = LESSON_PALETTE[cardIdx % LESSON_PALETTE.length];
-        const categories = Object.entries(l.content || {});
-        const safeIdJs = jsStringLiteral(l.id);
+      let cardsHtml = `<div class="saved-grid">`;
+      filtered.forEach((lesson, idx) => {
+        const theme = getLessonCardTheme(idx);
+        const mondayStr = lesson.monday_date || getMondayOfDateStr(lesson.date) || "";
+        const weekLabel = mondayStr ? formatWeekSpanGR(mondayStr) : "";
+        const acts = Array.isArray(lesson.activities) ? lesson.activities : [];
 
-        const activitiesHTML = categories.map(([catName, items]) => {
-          const arr = Array.isArray(items) ? items : [items];
-          const stripeColor = CATEGORY_STRIPE_COLORS[catName] || "#0f766e";
-
-          return arr.map((it, idx) => {
-            const subBadge = arr.length > 1 ? ` #${idx + 1}` : "";
-            const linksHTML = renderMultipleLinkButtons(it.link, it.links);
-
-            return `
-              <div class="saved-activity-row ${it.isDone ? "is-done" : ""}" style="--cat-stripe: ${stripeColor};">
-                <div class="saved-activity-top">
-                  <span class="saved-cat-label">${escapeHTML(catName)}${subBadge}</span>
-                  <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
-                    ${linksHTML}
-                    ${it.isDone ? `<span class="saved-done-tag">✓</span>` : ""}
+        const actsHtml = acts.length
+          ? `<div class="saved-activities-list">${acts
+              .map((a) => {
+                const meta = getCategoryMeta(a.category);
+                const links = parseLinksField(a).filter(Boolean);
+                const linksHtml = links.length
+                  ? `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.25rem;">${links
+                      .map(
+                        (u, lIdx) =>
+                          `<a class="btn-delicate-link" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">↗ Σύνδεσμος ${links.length > 1 ? lIdx + 1 : ""}</a>`
+                      )
+                      .join("")}</div>`
+                  : "";
+                return `
+                  <div class="saved-activity-row ${a.done ? "is-done" : ""}" style="--cat-stripe: ${meta.color};">
+                    <div class="saved-activity-top">
+                      <span class="saved-cat-label">${escapeHtml(a.category)}</span>
+                      ${a.done ? `<span class="saved-done-tag">✓ Ολοκληρώθηκε</span>` : ""}
+                    </div>
+                    ${a.title ? `<div class="saved-activity-title">${escapeHtml(a.title)}</div>` : ""}
+                    ${a.desc ? `<div class="saved-activity-desc">${escapeHtml(a.desc)}</div>` : ""}
+                    ${linksHtml}
                   </div>
-                </div>
-                ${it.title ? `<div class="saved-activity-title">${escapeHTML(it.title)}</div>` : ""}
-                ${it.description ? `<div class="saved-activity-desc">${escapeHTML(it.description)}</div>` : ""}
-              </div>
-            `;
-          }).join("");
-        }).join("");
+                `;
+              })
+              .join("")}</div>`
+          : "";
 
-        return `
+        cardsHtml += `
           <article class="saved-card" style="--card-bg: ${theme.bg}; --card-border: ${theme.border}; --card-accent: ${theme.accent};">
             <div class="saved-card-top-bar">
               <div class="saved-meta-badges">
-                <span class="meta-badge lesson-accent">${cardIdx === 0 ? "Νεότερο" : "#" + (cardIdx + 1)}</span>
-                <span class="meta-badge year">${escapeHTML(l.schoolYear || "2026-2027")}</span>
-                ${l.date ? `<span class="meta-badge">📅 Εβδ: ${escapeHTML(l.date)}</span>` : (l.mondayDate ? `<span class="meta-badge">📅 ${formatGreekDate(l.mondayDate)}</span>` : "")}
+                <span class="meta-badge lesson-accent">${GRADE_SHORT}</span>
+                ${lesson.school_year ? `<span class="meta-badge year">${escapeHtml(lesson.school_year)}</span>` : ""}
+                ${weekLabel ? `<span class="meta-badge">📅 ${escapeHtml(weekLabel)}</span>` : ""}
               </div>
-
               <div class="card-icon-actions">
-                <button type="button" class="btn-square-icon view-btn" onclick='viewSingleLessonPage(${safeIdJs})' title="Παρουσίαση Μαθήματος">👁️</button>
-                <button type="button" class="btn-square-icon" onclick='editSavedLesson(${safeIdJs})' title="Επεξεργασία Μαθήματος">✏️</button>
-                <button type="button" class="btn-square-icon delete-btn" onclick='deleteSavedLesson(${safeIdJs})' title="Διαγραφή Μαθήματος">🗑️</button>
+                <button type="button" class="btn-square-icon view-btn" onclick="openLessonDetail('${encodeURIComponent(lesson.id)}')" title="Πλήρης προβολή">👁</button>
+                <button type="button" class="btn-square-icon" onclick="editLessonById('${encodeURIComponent(lesson.id)}')" title="Επεξεργασία">✏️</button>
+                <button type="button" class="btn-square-icon delete-btn" onclick="deleteLessonRecord('${encodeURIComponent(lesson.id)}')" title="Διαγραφή">🗑</button>
               </div>
             </div>
-
             <div class="saved-info">
-              <h4>${escapeHTML(l.lessonTitle)}</h4>
-              ${l.description ? `<p>${escapeHTML(l.description)}</p>` : ""}
-              ${l.notes ? `<p style="font-style:italic; margin-top:0.2rem; color:#92400e;">Σημειώσεις: ${escapeHTML(l.notes)}</p>` : ""}
+              <h4>${escapeHtml(lesson.title || "Μάθημα")}</h4>
+              ${lesson.description ? `<p>${escapeHtml(lesson.description)}</p>` : ""}
             </div>
-
-            ${activitiesHTML ? `<div class="saved-activities-list">${activitiesHTML}</div>` : ""}
+            ${actsHtml}
           </article>
         `;
-      }).join("");
-
-      containerEl.innerHTML = `<div class="saved-grid">${cardsHTML}</div>`;
+      });
+      cardsHtml += `</div>`;
+      container.innerHTML = cardsHtml;
     }
 
-    function applySavedTheme() {
-      let isDark = false;
+    function editLessonById(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      const found = savedLessons.find((x) => x.id === id);
+      if (found) loadLessonIntoEditor(found);
+    }
+
+    function openLessonDetail(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      const lesson = savedLessons.find((x) => x.id === id);
+      if (!lesson) return;
+      activeDetailLessonId = id;
+
+      const detailSec = document.getElementById("subpage-lesson-detail");
+      if (!detailSec) return;
+
+      const mondayStr = lesson.monday_date || getMondayOfDateStr(lesson.date) || "";
+      const weekLabel = mondayStr ? formatWeekSpanGR(mondayStr) : "";
+      const acts = Array.isArray(lesson.activities) ? lesson.activities : [];
+
+      const byCat = {};
+      acts.forEach((a) => {
+        const norm = normalizeCategoryName(a.category);
+        if (!byCat[norm]) byCat[norm] = [];
+        byCat[norm].push(a);
+      });
+
+      const framesHtml = Object.keys(byCat)
+        .map((catName) => {
+          const meta = getCategoryMeta(catName);
+          const listHtml = byCat[catName]
+            .map((item) => {
+              const links = parseLinksField(item).filter(Boolean);
+              const linksHtml = links.length
+                ? `<div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.35rem;">${links
+                    .map(
+                      (u, lIdx) =>
+                        `<a class="btn-delicate-link" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">↗ Σύνδεσμος ${links.length > 1 ? lIdx + 1 : ""}</a>`
+                    )
+                    .join("")}</div>`
+                : "";
+              return `
+                <div class="detail-subitem ${item.done ? "is-done" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                    <div class="detail-subitem-title">${escapeHtml(item.title || "Στοιχείο")}</div>
+                    ${item.done ? `<span class="saved-done-tag">✓ Ολοκληρώθηκε</span>` : ""}
+                  </div>
+                  ${item.desc ? `<div class="detail-subitem-desc">${escapeHtml(item.desc)}</div>` : ""}
+                  ${linksHtml}
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="detail-frame-box" style="--cat-color:${meta.color}; --cat-bg:#f8fafc; --cat-border:#cbd5e1;">
+              <div class="detail-frame-header">
+                <span>${getCategoryIconSvg(catName)}</span>
+                <span>${escapeHtml(catName)}</span>
+              </div>
+              ${listHtml}
+            </div>
+          `;
+        })
+        .join("");
+
+      detailSec.innerHTML = `
+        <div class="lesson-detail-topbar">
+          <button type="button" class="btn" onclick="switchGradeSubPage('history')">← Επιστροφή στο Ιστορικό</button>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-primary" onclick="editLessonById('${encodeURIComponent(lesson.id)}')">✏️ Επεξεργασία</button>
+          </div>
+        </div>
+        <div class="lesson-detail-hero">
+          <div class="saved-meta-badges">
+            <span class="meta-badge lesson-accent">${GRADE_SHORT}</span>
+            ${lesson.school_year ? `<span class="meta-badge year">${escapeHtml(lesson.school_year)}</span>` : ""}
+            ${weekLabel ? `<span class="meta-badge">📅 ${escapeHtml(weekLabel)}</span>` : ""}
+          </div>
+          <h2>${escapeHtml(lesson.title || "Μάθημα")}</h2>
+          ${lesson.description ? `<div class="lesson-detail-desc">${escapeHtml(lesson.description)}</div>` : ""}
+          ${lesson.notes ? `<div class="lesson-detail-notes"><strong>Σημειώσεις:</strong>\n${escapeHtml(lesson.notes)}</div>` : ""}
+        </div>
+        ${framesHtml ? `<div class="detail-frames-grid">${framesHtml}</div>` : `<div class="empty-history-state">Δεν έχουν καταχωρηθεί επιμέρους στοιχεία σε πλαίσια για αυτό το μάθημα.</div>`}
+      `;
+
+      switchGradeSubPage("detail");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadLessonsFromSupabase() {
+      const localRows = readLocalBackup();
+      if (!sbClient) {
+        await initSupabase(false);
+      }
+      if (!sbClient) {
+        savedLessons = localRows;
+        updateHistoryCountBadges();
+        return;
+      }
+
       try {
-        isDark = localStorage.getItem(THEME_KEY) === "dark";
-      } catch (e) {}
-      document.documentElement.classList.toggle("theme-dark", isDark);
-      if (document.body) {
-        document.body.classList.toggle("theme-dark", isDark);
+        const { data, error } = await sbClient
+          .from("lessons")
+          .select("*")
+          .eq("grade", GRADE_ID)
+          .order("updated_at", { ascending: false });
+
+        if (error) {
+          setSupabaseStatusUI(false, error.message);
+          savedLessons = localRows;
+        } else {
+          setSupabaseStatusUI(true);
+          const remoteRows = Array.isArray(data) ? data : [];
+          const mergedMap = new Map();
+          remoteRows.forEach((r) => mergedMap.set(r.id, r));
+          localRows.forEach((l) => {
+            if (!mergedMap.has(l.id)) {
+              mergedMap.set(l.id, l);
+            } else {
+              const existing = mergedMap.get(l.id);
+              if (new Date(l.updated_at || 0) > new Date(existing.updated_at || 0)) {
+                mergedMap.set(l.id, l);
+              }
+            }
+          });
+          savedLessons = Array.from(mergedMap.values()).sort(
+            (a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0)
+          );
+          saveLocalBackup(savedLessons);
+        }
+      } catch (err) {
+        setSupabaseStatusUI(false, err?.message || "Σφάλμα φόρτωσης");
+        savedLessons = localRows;
+      }
+
+      updateHistoryCountBadges();
+    }
+
+    async function syncLocalToSupabase() {
+      const localRows = readLocalBackup();
+      if (!localRows.length) {
+        showToast("Δεν υπάρχουν τοπικά μαθήματα για συγχρονισμό.");
+        return;
+      }
+      if (!sbClient) {
+        await initSupabase(false);
+      }
+      if (!sbClient) {
+        showToast("Δεν υπάρχει ενεργή σύνδεση με το Supabase.");
+        return;
+      }
+      try {
+        const { error } = await sbClient.from("lessons").upsert(localRows, { onConflict: "id" });
+        if (error) {
+          setSupabaseStatusUI(false, error.message);
+          showToast("Σφάλμα κατά τον συγχρονισμό.");
+          return;
+        }
+        setSupabaseStatusUI(true);
+        await loadLessonsFromSupabase();
+        renderSavedList();
+        showToast(`Συγχρονίστηκαν ${localRows.length} μαθήματα στο Supabase!`);
+      } catch (_) {
+        showToast("Αποτυχία συγχρονισμού.");
       }
     }
 
-    function mountAnimatedBrandLogo() {
-      if (document.getElementById("kypseli-animated-brand-logo")) return;
-      if (!document.body) return;
-
-      const link = document.createElement("a");
-      link.id = "kypseli-animated-brand-logo";
-      link.href = "./index.html";
-      link.title = "Επιστροφή στην πρώτη σελίδα";
-
-      const img = document.createElement("img");
-      img.src = "logoy.png";
-      img.alt = "Λογότυπο εφαρμογής";
-
-      link.appendChild(img);
-      document.body.prepend(link);
-      document.body.classList.add("has-animated-brand-logo");
+    function navigateToHome() {
+      flushAutoSave();
+      window.location.href = "./index.html";
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        flushAutoSave();
-      }
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      initThemeSync();
+      initAnimatedBrandLogo();
+      hydrateHexIcons();
+      initEmptyFormState();
+      renderAllFrames();
+      await loadLessonsFromSupabase();
+      renderSavedList();
     });
 
-    window.addEventListener("storage", function (ev) {
-      if (!ev || ev.key === THEME_KEY || ev.key === null) {
-        applySavedTheme();
+    window.addEventListener("beforeunload", () => {
+      if (hasAnyLessonContent()) {
+        const payload = buildLessonPayload();
+        saveLocalBackup(
+          savedLessons.some((x) => x.id === payload.id)
+            ? savedLessons.map((x) => (x.id === payload.id ? payload : x))
+            : [payload, ...savedLessons]
+        );
       }
     });
-
-    (async function boot() {
-      applySavedTheme();
-      mountAnimatedBrandLogo();
-      hydrateHexButtons();
-      initSupabase();
-      resetBlankForm();
-      syncSwitchVisuals();
-      await refreshGradeLessons();
-    })();
   </script>
 </body>
 </html>
