@@ -333,13 +333,29 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease, filter 0.2s ease;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.2s ease, filter 0.2s ease, opacity 0.15s ease;
       filter: drop-shadow(0 9px 16px var(--hex-shadow));
+    }
+
+    .repo-circle-wrapper:active {
+      cursor: grabbing;
     }
 
     .repo-circle-wrapper:hover {
       transform: translateY(-3px) scale(1.03);
       filter: drop-shadow(0 13px 22px var(--hex-shadow-hover));
+    }
+
+    .repo-circle-wrapper.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
+    .repo-circle-wrapper.drag-over {
+      transform: translateY(-4px) scale(1.06);
+      filter: drop-shadow(0 0 0 3px #0d9488) drop-shadow(0 14px 24px rgba(13, 148, 136, 0.35));
     }
 
     .repo-circle-btn {
@@ -678,12 +694,29 @@
       justify-content: space-between;
       gap: 0.65rem;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.15s ease, outline 0.15s ease;
+    }
+
+    .repo-item-card:active {
+      cursor: grabbing;
     }
 
     .repo-item-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
+    }
+
+    .repo-item-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .repo-item-card.drag-over {
+      outline: 2.5px dashed var(--item-accent, #0d9488);
+      outline-offset: 2px;
+      transform: translateY(-3px);
     }
 
     .repo-item-header {
@@ -1111,6 +1144,7 @@
 
     const REPO_CIRCLES_STORAGE_KEY = "school_repo_user_circles_v2";
     const REPO_ITEMS_STORAGE_KEY = "school_repo_items_v2";
+    const REPO_ITEM_ORDER_STORAGE_KEY = "school_repo_item_order_v1";
 
     const REPO_HEX_PALETTE = [
       { color: "#0d9488", stroke: "#5eead4" },
@@ -1203,6 +1237,7 @@
 
     let repoUserCircles = [];
     let repoItemsCache = [];
+    let repoItemOrderMap = {};
     let activeRepoCircleName = null;
     let repoFormLinks = [""];
 
@@ -1351,6 +1386,47 @@
 
     function saveUserRepoCircles() {
       localStorage.setItem(REPO_CIRCLES_STORAGE_KEY, JSON.stringify(repoUserCircles));
+    }
+
+    function loadRepoItemOrder() {
+      try {
+        repoItemOrderMap = JSON.parse(localStorage.getItem(REPO_ITEM_ORDER_STORAGE_KEY) || "{}") || {};
+      } catch (e) {
+        repoItemOrderMap = {};
+      }
+    }
+
+    function saveRepoItemOrder() {
+      localStorage.setItem(REPO_ITEM_ORDER_STORAGE_KEY, JSON.stringify(repoItemOrderMap));
+    }
+
+    function getGroupOrderKey(groupName) {
+      return String(groupName || "").trim().toLowerCase();
+    }
+
+    function getOrderedCircleItems(groupName, sourceItems = repoItemsCache) {
+      const key = getGroupOrderKey(groupName);
+      const circleItems = sourceItems.filter(
+        it => (it.category || "").trim().toLowerCase() === key
+      );
+      const savedIds = Array.isArray(repoItemOrderMap[key]) ? repoItemOrderMap[key].map(String) : [];
+      if (savedIds.length === 0) return circleItems;
+
+      const indexMap = new Map();
+      savedIds.forEach((id, idx) => indexMap.set(id, idx));
+
+      return [...circleItems].sort((a, b) => {
+        const idxA = indexMap.has(String(a.id)) ? indexMap.get(String(a.id)) : Number.MAX_SAFE_INTEGER;
+        const idxB = indexMap.has(String(b.id)) ? indexMap.get(String(b.id)) : Number.MAX_SAFE_INTEGER;
+        if (idxA !== idxB) return idxA - idxB;
+        return 0;
+      });
+    }
+
+    function syncGroupOrderIds(groupName, orderedIds) {
+      const key = getGroupOrderKey(groupName);
+      repoItemOrderMap[key] = orderedIds.map(String);
+      saveRepoItemOrder();
     }
 
     function mergeCirclesFromItems(items) {
@@ -1678,7 +1754,12 @@
         const idx = list.findIndex(x => String(x.id) === String(editId));
         if (idx >= 0) list[idx] = { ...itemObj, id: editId };
       } else {
-        list.unshift({ ...itemObj, id: "repo_" + Date.now() });
+        const newId = "repo_" + Date.now();
+        list.unshift({ ...itemObj, id: newId });
+        const key = getGroupOrderKey(itemObj.category);
+        const existingOrder = Array.isArray(repoItemOrderMap[key]) ? repoItemOrderMap[key] : [];
+        repoItemOrderMap[key] = [newId, ...existingOrder.filter(id => id !== newId)];
+        saveRepoItemOrder();
       }
       setLocalRepoItems(list);
       repoItemsCache = list;
@@ -1702,11 +1783,19 @@
 
       try {
         if (isSupabaseConnected && supabaseClient) {
-          const query = editId
-            ? supabaseClient.from("repository_items").update(itemObj).eq("id", editId)
-            : supabaseClient.from("repository_items").insert(itemObj);
-          const { error } = await query;
-          if (error) throw error;
+          if (editId) {
+            const { error } = await supabaseClient.from("repository_items").update(itemObj).eq("id", editId);
+            if (error) throw error;
+          } else {
+            const { data, error } = await supabaseClient.from("repository_items").insert(itemObj).select().single();
+            if (error) throw error;
+            if (data && data.id != null) {
+              const key = getGroupOrderKey(activeRepoCircleName);
+              const existingOrder = Array.isArray(repoItemOrderMap[key]) ? repoItemOrderMap[key] : [];
+              repoItemOrderMap[key] = [String(data.id), ...existingOrder.filter(id => id !== String(data.id))];
+              saveRepoItemOrder();
+            }
+          }
           await refreshRepositoryData();
         } else {
           upsertLocalRepoItem(itemObj, editId);
@@ -1731,6 +1820,14 @@
       const backupLocal = getLocalRepoItems();
 
       repoItemsCache = repoItemsCache.filter(x => String(x.id) !== String(itemId));
+      if (activeRepoCircleName) {
+        const key = getGroupOrderKey(activeRepoCircleName);
+        if (Array.isArray(repoItemOrderMap[key])) {
+          repoItemOrderMap[key] = repoItemOrderMap[key].filter(id => String(id) !== String(itemId));
+          saveRepoItemOrder();
+        }
+      }
+
       if (document.getElementById("repo-edit-id").value === String(itemId)) resetRepoForm();
       updateHeaderCounts();
       renderRepositoryItems();
@@ -1758,14 +1855,130 @@
       renderRepositoryItems();
     }
 
+    function attachPointerReorder(containerSelector, cardSelector, onCommitOrder) {
+      const container = document.querySelector(containerSelector);
+      if (!container) return;
+
+      container.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest("button, a, input, textarea, select")) return;
+
+        const card = e.target.closest(cardSelector);
+        if (!card || !container.contains(card)) return;
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let activeDrag = false;
+        let currentOverCard = null;
+
+        const clearOver = () => {
+          container.querySelectorAll(cardSelector).forEach(el => el.classList.remove("drag-over"));
+          currentOverCard = null;
+        };
+
+        const onPointerMove = (mv) => {
+          const dist = Math.hypot(mv.clientX - startX, mv.clientY - startY);
+          if (!activeDrag && dist < 6) return;
+
+          if (!activeDrag) {
+            activeDrag = true;
+            card.classList.add("dragging");
+            document.body.style.userSelect = "none";
+          }
+
+          const allCards = Array.from(container.querySelectorAll(cardSelector));
+          let found = null;
+          for (const candidate of allCards) {
+            if (candidate === card) continue;
+            const r = candidate.getBoundingClientRect();
+            if (mv.clientX >= r.left && mv.clientX <= r.right && mv.clientY >= r.top && mv.clientY <= r.bottom) {
+              found = candidate;
+              break;
+            }
+          }
+
+          if (found !== currentOverCard) {
+            clearOver();
+            currentOverCard = found;
+            if (currentOverCard) currentOverCard.classList.add("drag-over");
+          }
+        };
+
+        const onPointerUp = () => {
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+          document.body.style.userSelect = "";
+
+          const wasDragging = activeDrag;
+          const targetCard = currentOverCard;
+
+          card.classList.remove("dragging");
+          clearOver();
+
+          if (wasDragging) {
+            card.dataset.justDragged = "1";
+            setTimeout(() => { delete card.dataset.justDragged; }, 80);
+
+            if (targetCard) {
+              onCommitOrder(card, targetCard);
+            }
+          }
+        };
+
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+      }, true);
+
+      container.addEventListener("click", (e) => {
+        const card = e.target.closest(cardSelector);
+        if (card && card.dataset.justDragged === "1") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    function initPointerReordering() {
+      attachPointerReorder("#repo-circles-strip", ".repo-circle-wrapper", (sourceCard, targetCard) => {
+        const all = Array.from(document.querySelectorAll("#repo-circles-strip .repo-circle-wrapper"));
+        const fromIdx = all.indexOf(sourceCard);
+        const toIdx = all.indexOf(targetCard);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+        const [moved] = repoUserCircles.splice(fromIdx, 1);
+        repoUserCircles.splice(toIdx, 0, moved);
+        saveUserRepoCircles();
+        renderRepoCirclesHub();
+      });
+
+      attachPointerReorder("#repo-items-container", ".repo-item-card", (sourceCard, targetCard) => {
+        if (!activeRepoCircleName) return;
+        const q = (document.getElementById("repo-search-input")?.value || "").trim();
+        if (q) return;
+
+        const sourceId = String(sourceCard.dataset.id || "");
+        const targetId = String(targetCard.dataset.id || "");
+        if (!sourceId || !targetId || sourceId === targetId) return;
+
+        const orderedGroupItems = getOrderedCircleItems(activeRepoCircleName);
+        const ids = orderedGroupItems.map(it => String(it.id));
+        const fromIdx = ids.indexOf(sourceId);
+        const toIdx = ids.indexOf(targetId);
+        if (fromIdx === -1 || toIdx === -1) return;
+
+        const [movedId] = ids.splice(fromIdx, 1);
+        ids.splice(toIdx, 0, movedId);
+        syncGroupOrderIds(activeRepoCircleName, ids);
+        renderRepositoryItems();
+      });
+    }
+
     function renderRepositoryItems() {
       const container = document.getElementById("repo-items-container");
       const countEl = document.getElementById("repo-results-count");
       const q = (document.getElementById("repo-search-input")?.value || "").trim().toLowerCase();
 
-      const circleItems = repoItemsCache.filter(
-        it => (it.category || "").toLowerCase() === (activeRepoCircleName || "").toLowerCase()
-      );
+      const circleItems = getOrderedCircleItems(activeRepoCircleName || "");
 
       const filtered = circleItems.filter(it => {
         if (!q) return true;
@@ -1791,18 +2004,20 @@
             `).join("");
 
             const linksHTML = renderMultipleLinkButtons(it.link, it.links);
+            const safeIdAttr = escapeHTML(it.id);
 
             return `
               <article
                 class="repo-item-card"
+                data-id="${safeIdAttr}"
                 style="--item-accent:${theme.accent}; --item-tint:${theme.tint}; --item-border:${theme.border}; --item-ink:${theme.ink};"
               >
                 <div style="display:flex; flex-direction:column; gap:0.5rem;">
                   <div class="repo-item-header">
                     <h4 class="repo-item-title">${escapeHTML(it.title)}</h4>
                     <div class="card-icon-actions">
-                      <button type="button" class="btn-square-icon" onclick="editRepoItem('${escapeHTML(it.id)}')" title="Επεξεργασία">✏️</button>
-                      <button type="button" class="btn-square-icon delete-btn" onclick="deleteRepoItem('${escapeHTML(it.id)}')" title="Διαγραφή">🗑️</button>
+                      <button type="button" class="btn-square-icon" onclick="editRepoItem('${safeIdAttr}')" title="Επεξεργασία">✏️</button>
+                      <button type="button" class="btn-square-icon delete-btn" onclick="deleteRepoItem('${safeIdAttr}')" title="Διαγραφή">🗑️</button>
                     </div>
                   </div>
                   ${it.description ? `<p class="repo-item-desc">${escapeHTML(it.description)}</p>` : ""}
@@ -1820,7 +2035,9 @@
     (async function boot() {
       initSupabase();
       loadUserRepoCircles();
+      loadRepoItemOrder();
       repoItemsCache = getLocalRepoItems();
+      initPointerReordering();
       renderRepoLinkInputs();
       updateHeaderCounts();
       renderRepoCirclesHub();
