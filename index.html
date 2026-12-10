@@ -280,11 +280,13 @@
     }
 
     .hex-tile[data-id="NIP"] .hex-body,
+    .hex-tile[data-id="MATH"] .hex-body,
     .hex-tile[data-id="REPO"] .hex-body {
       padding-top: 4.35rem;
     }
 
     .hex-tile[data-id="NIP"] .hex-art-slot,
+    .hex-tile[data-id="MATH"] .hex-art-slot,
     .hex-tile[data-id="REPO"] .hex-art-slot {
       width: 146px;
       height: 146px;
@@ -1088,6 +1090,7 @@
         padding: 2.45rem 1.6rem 1.35rem;
       }
       .hex-tile[data-id="NIP"] .hex-body,
+      .hex-tile[data-id="MATH"] .hex-body,
       .hex-tile[data-id="REPO"] .hex-body {
         padding-top: 3.35rem;
       }
@@ -1099,6 +1102,7 @@
         height: 126px;
       }
       .hex-tile[data-id="NIP"] .hex-art-slot,
+      .hex-tile[data-id="MATH"] .hex-art-slot,
       .hex-tile[data-id="REPO"] .hex-art-slot {
         width: 112px;
         height: 112px;
@@ -1305,7 +1309,7 @@
   <div class="toast" id="toast">Έτοιμο!</div>
 
   <footer>
-    Προγραμματισμός Διδακτέας Ύλης • Α' - ΣΤ' Δημοτικού, Νηπιαγωγείο & Αποθετήριο
+    Προγραμματισμός Διδακτέας Ύλης • Α' - ΣΤ' Δημοτικού, Νηπιαγωγείο, Μαθητολόγιο & Αποθετήριο
   </footer>
 
   <script>
@@ -1395,6 +1399,7 @@
       E: "e.html",
       ST: "st.html",
       NIP: "nip.html",
+      MATH: "mathitologio.html",
       REPO: "apothetirio.html"
     };
 
@@ -1563,6 +1568,20 @@
               <ellipse cx="105" cy="104" rx="14" ry="10.5" transform="rotate(-15 105 104)" fill="${inkColor}" fill-opacity="0.18" />
             </svg>
           `;
+        case "roster":
+          return `
+            <svg ${baseAttrs}>
+              <rect x="26" y="22" width="108" height="116" rx="14" fill="${inkColor}" fill-opacity="0.09" />
+              <circle cx="52" cy="52" r="8.5" fill="${inkColor}" fill-opacity="0.18" />
+              <path d="M37 70 C39 62 65 62 67 70" fill="${inkColor}" fill-opacity="0.12" />
+              <line x1="78" y1="50" x2="118" y2="50" stroke-width="1.7" />
+              <line x1="78" y1="62" x2="108" y2="62" stroke-width="1.4" />
+              <circle cx="52" cy="96" r="8.5" fill="${inkColor}" fill-opacity="0.18" />
+              <path d="M37 114 C39 106 65 106 67 114" fill="${inkColor}" fill-opacity="0.12" />
+              <line x1="78" y1="94" x2="118" y2="94" stroke-width="1.7" />
+              <line x1="78" y1="106" x2="112" y2="106" stroke-width="1.4" />
+            </svg>
+          `;
         case "lists":
           return `
             <svg ${baseAttrs}>
@@ -1625,6 +1644,7 @@
 
     const ROW_3 = [
       { id: "NIP", href: SECTION_ROUTES.NIP, label: "Νηπιαγωγείο", color: "#d9486b", stroke: "#fda4af", ink: "#881337", iconKind: "note" },
+      { id: "MATH", href: SECTION_ROUTES.MATH, label: "Μαθητολόγιο", color: "#b45309", stroke: "#fde68a", ink: "#78350f", iconKind: "roster" },
       { id: "REPO", href: SECTION_ROUTES.REPO, label: "Αποθετήριο", color: "#2a7868", stroke: "#6ee7b7", ink: "#134e4a", iconKind: "basket", isRepo: true }
     ];
 
@@ -2209,6 +2229,9 @@
     function getCounterText(item) {
       if (item.isRepo) {
         return String(repoItemsCount || 0);
+      }
+      if (item.id === "MATH") {
+        return "→";
       }
       return String(lessonCounts[item.id] || 0);
     }
